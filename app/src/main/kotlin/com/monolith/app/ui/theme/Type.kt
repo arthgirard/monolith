@@ -9,19 +9,19 @@ import androidx.compose.ui.unit.sp
 import com.monolith.app.R
 
 val MonolithFontFamily = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_bold, FontWeight.Bold),
+    Font(R.font.geist_regular, FontWeight.Normal),
+    Font(R.font.geist_medium, FontWeight.Medium),
+    Font(R.font.geist_semibold, FontWeight.SemiBold),
+    Font(R.font.geist_bold, FontWeight.Bold),
 )
 
 /**
  * Monospace as a material for data only: durations, counts, codes, one-word states ("blocked")
- * and the waiver's copy-typing target. Never headings or body copy, where Inter stays. Fixed width also keeps a ticking streak from shifting its neighbours.
+ * and the waiver's copy-typing target. Never headings or body copy, where Geist stays. Fixed width also keeps a ticking streak from shifting its neighbours.
  */
 val MonolithMonoFamily = FontFamily(
-    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
-    Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
+    Font(R.font.geist_mono_regular, FontWeight.Normal),
+    Font(R.font.geist_mono_medium, FontWeight.Medium),
 )
 
 /**
@@ -34,7 +34,7 @@ val MonolithSerifFamily = FontFamily(
 
 /**
  * The brand voice: the "monolith" wordmark and the blocked app's name on the wall. Nothing else is
- * set in the serif; every title is Inter, so the app reads as a tool, not a slide.
+ * set in the serif; every title is Geist, so the app reads as a tool, not a slide.
  */
 val MonolithBrandStyle = TextStyle(
     fontFamily = MonolithSerifFamily,
@@ -72,11 +72,13 @@ val MonolithTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
     ),
+    // Screen titles: tight tracking, as the mockups set them.
     headlineSmall = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
+        letterSpacing = (-0.48).sp,
     ),
     titleLarge = TextStyle(
         fontFamily = MonolithFontFamily,
@@ -139,10 +141,10 @@ val MonolithTypography = Typography(
 )
 
 /**
- * Tabular figures. Inter's default numerals are proportional, so a value that ticks -- a streak
+ * Tabular figures. Geist's default numerals are proportional, so a value that ticks -- a streak
  * counting up, a countdown counting down -- reflows every time a 1 replaces a 4, and the text
  * around it jitters. This is also the app's "this is data, not prose" signal: the design
- * direction asks for monospace on figures, and Inter's `tnum` gets the even rhythm without
+ * direction asks for monospace on figures, and Geist's `tnum` gets the even rhythm without
  * shipping a second font family.
  */
 fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")

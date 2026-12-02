@@ -136,4 +136,4 @@ with D1, tested with Vitest.
 
 ## License
 
-[MIT](LICENSE). Inter and JetBrains Mono are under the SIL Open Font License.
+[MIT](LICENSE). Geist, Geist Mono and Fraunces are under the SIL Open Font License.
