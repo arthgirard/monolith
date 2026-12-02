@@ -1,5 +1,6 @@
 package com.monolith.app.ui.home
 
+import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Rect
@@ -11,7 +12,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.glass.PlainIconButton
-import com.monolith.app.ui.components.glass.GlassSurface
 import com.monolith.app.ui.components.glass.SceneBox
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
 import com.monolith.app.ui.components.stone.StoneGeometry
@@ -19,9 +19,6 @@ import com.monolith.app.ui.components.stone.StoneLightFrame
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
 import com.monolith.app.ui.components.stone.stoneSlabRect
 import com.monolith.app.ui.components.streakValue
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.foundation.BorderStroke
 import com.monolith.app.ui.theme.MonolithBrandStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,7 +68,6 @@ import com.monolith.app.R
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.stone.rememberStoneLight
-import com.monolith.app.ui.theme.MonolithButtonShape
 import com.monolith.app.ui.theme.mono
 import com.monolith.app.ui.theme.tabular
 import com.monolith.app.util.appLocale
@@ -130,7 +126,7 @@ fun HomeScreen(
     }
     val light = holdLight ?: if (heldLit && !isActive) StoneLightFrame.Lit else lockLight
 
-    // The stone stands in the space above the panel; its foot sinks a little behind the glass.
+    // The stone stands in its room, its foot on the horizon; the words sit on the ground below.
     var stoneArea by remember { mutableStateOf(Rect.Zero) }
     val sceneDraw = rememberStoneSceneDraw(
         light = light,
@@ -138,7 +134,7 @@ fun HomeScreen(
         showSky = isActive,
         daySky = true,
         nightAtLeast = holdLight?.climb ?: 0f,
-        slabIn = { canvas -> homeSlab(stoneArea, canvas, StoneTopGap.toPx(), StoneFootOverlap.toPx()) },
+        slabIn = { canvas -> homeSlab(stoneArea, canvas, StoneTopGap.toPx()) },
     )
     val holdLabel = stringResource(R.string.home_lock_in_cta)
 
@@ -190,19 +186,14 @@ fun HomeScreen(
                         ),
                 )
 
-                GlassSurface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
+                // On the ground, no panel. The top gap clears the glow at the stone's foot.
+                Column(
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
-                    }
+                    HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
                 }
-                Spacer(Modifier.height(TabPillReservedHeight + 10.dp))
+                Spacer(Modifier.height(TabPillReservedHeight + 16.dp))
             }
         }
     }
@@ -232,17 +223,17 @@ fun HomeScreen(
 /** Room above the stone, under the header. */
 private val StoneTopGap = 8.dp
 
-/** How far the stone's foot runs behind the panel's top edge. */
-private val StoneFootOverlap = 20.dp
+/** Room between the horizon and the first line of words, clear of the glow at the stone's foot. */
+private val GroundTopGap = 28.dp
 
 /**
- * The slab for Home: as tall as the stone's room allows (its foot [overlap] below the room, under
- * the glass), the stone's own proportions, centred. Before the room is measured, the classic fit.
+ * The slab for Home: as tall as the stone's room allows, its foot on the room's floor (the
+ * horizon), the stone's own proportions, centred. Before the room is measured, the classic fit.
  */
-private fun homeSlab(area: Rect, canvas: Size, topGap: Float, overlap: Float): Rect {
+internal fun homeSlab(area: Rect, canvas: Size, topGap: Float): Rect {
     if (area.height <= 0f) return stoneSlabRect(canvas, 0f)
     val top = area.top + topGap
-    val bottom = area.bottom + overlap
+    val bottom = area.bottom
     val height = (bottom - top).coerceAtLeast(1f)
     val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
     val centre = canvas.width / 2f
@@ -287,15 +278,8 @@ private fun HomePanel(
             PanelTitle(stringResource(R.string.home_ready_title))
             Text(stringResource(R.string.block_mode_needs_tag_desc), style = MaterialTheme.typography.bodyMedium, color = muted)
             Spacer(Modifier.height(4.dp))
-            OutlinedButton(
-                onClick = onLinkTag,
-                shape = MonolithButtonShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(R.string.link_tag_cta), style = MaterialTheme.typography.labelLarge)
-            }
+            // Without a tag the stone can't be held, so linking one is the main action here.
+            GlassButton(text = stringResource(R.string.link_tag_cta), onClick = onLinkTag, modifier = Modifier.fillMaxWidth())
         }
         is HomeStatus.LockedIn -> {
             PanelTitle(stringResource(R.string.home_locked_title))
@@ -454,8 +438,8 @@ private fun rememberAppLabel(packageName: String): String {
 @androidx.compose.ui.tooling.preview.Preview(widthDp = 360, fontScale = 1.5f, showBackground = true, backgroundColor = 0xFFE9EAEE)
 @Composable
 private fun HomePanelLargeFontPreview() {
-    GlassSurface(Modifier.fillMaxWidth().padding(12.dp)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomePanel(
                 status = HomeStatus.Ready,
                 state = HomeUiState(todaySavedMillis = 65 * 60_000L, streakMillis = 3 * 86_400_000L, loaded = true),
