@@ -387,7 +387,7 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <plurals name="wall_can_wait">
-        <item quantity="one">pode esperar. Hoje você já resistiu uma vez.</item>
+        <item quantity="one">pode esperar. Hoje você já resistiu %1$d vez.</item>
         <item quantity="other">pode esperar. Hoje você já resistiu %1$d vezes.</item>
     </plurals>
 </resources>

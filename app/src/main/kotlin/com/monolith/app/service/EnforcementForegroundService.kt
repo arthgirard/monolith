@@ -265,17 +265,18 @@ class EnforcementForegroundService : Service() {
     ): RemoteViews {
         val views = RemoteViews(packageName, R.layout.notification_enforcement)
 
-        // Amber marks the wall that is open right now; a pause already closed recedes to a hole.
-        // All three are resolved here rather than left to the shade because none has a night
-        // variant to resolve wrongly, the same exemption the widget's mark relies on.
-        val muted = ContextCompat.getColor(this, R.color.widget_muted)
+        // Pearl marks the wall that is open right now; a pause already closed recedes to a hole.
+        // All three are mid tones resolved here: the bitmap sits on the shade, light or dark,
+        // and has no night variant to pick from.
+        val muted = ContextCompat.getColor(this, R.color.monolith_muted)
+        val pearl = ContextCompat.getColor(this, R.color.monolith_pearl_mid)
         views.setImageViewBitmap(
             R.id.notification_segments,
             SessionPortraitRenderer.render(
                 spans = spans,
                 heldColor = muted,
                 pausedColor = ColorUtils.setAlphaComponent(muted, PAST_PAUSE_ALPHA),
-                livePausedColor = ContextCompat.getColor(this, R.color.monolith_pearl),
+                livePausedColor = pearl,
             ),
         )
 
@@ -288,7 +289,7 @@ class EnforcementForegroundService : Service() {
                 R.id.notification_minutes,
                 MinuteSegmentRenderer.render(
                     row = minutes,
-                    litColor = ContextCompat.getColor(this, R.color.monolith_pearl),
+                    litColor = pearl,
                     spentColor = ColorUtils.setAlphaComponent(muted, PAST_PAUSE_ALPHA),
                 ),
             )

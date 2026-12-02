@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nested squares: two carved rings and the core, the monolith's mark. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#F5F5F0"
-        android:pathData="M34.128,34.128h39.744v5.184h-39.744z M68.688,34.128h5.184v39.744h-5.184z M34.128,68.688h39.744v5.184h-39.744z M34.128,42.768h5.184v31.104h-5.184z M34.128,42.768h13.824v5.184h-13.824z M42.768,42.768h22.464v5.184h-22.464z M60.048,42.768h5.184v22.464h-5.184z M42.768,60.048h22.464v5.184h-22.464z M42.768,42.768h5.184v22.464h-5.184z" />
-    <path
-        android:fillColor="#D97706"
-        android:pathData="M51.408,51.408h5.184v5.184h-5.184z" />
+    <group android:scaleX="1.0870"
+        android:scaleY="1.0870"
+        android:translateX="21.391"
+        android:translateY="21.391">
+        <path
+            android:strokeColor="@color/monolith_ink"
+            android:strokeWidth="6"
+            android:strokeLineJoin="miter"
+            android:pathData="M10,10 H50 V50 H10 Z M20,20 H40 V40 H20 Z" />
+        <path
+            android:fillColor="@color/monolith_ink"
+            android:pathData="M27,27 H33 V33 H27 Z" />
+    </group>
 </vector>
