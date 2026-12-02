@@ -300,14 +300,6 @@
     <string name="friends_offline">Offline. Die letzte Rangliste wird angezeigt.</string>
     <string name="friends_board_failed">Rangliste konnte nicht geladen werden.</string>
     <string name="friends_retry">Erneut versuchen</string>
-    <string name="friends_hidden">–</string>
-    <string name="friends_tip_streak">Aktuelle Serie</string>
-    <string name="friends_tip_bypasses_day">Freigaben heute</string>
-    <string name="friends_tip_bypasses_week">Freigaben diese Woche</string>
-    <string name="friends_tip_bypasses_month">Freigaben diesen Monat</string>
-    <string name="friends_tip_unlocks_day">App-Entsperrungen heute</string>
-    <string name="friends_tip_unlocks_week">App-Entsperrungen diese Woche</string>
-    <string name="friends_tip_unlocks_month">App-Entsperrungen diesen Monat</string>
     <string name="friends_row_not_sharing">Teilt keine Statistiken</string>
     <string name="friends_invite_share">Einladung teilen</string>
     <string name="friends_invite_message">Tritt meiner Gruppe auf Monolith bei. Einladungscode: %1$s</string>
@@ -369,7 +361,7 @@
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
-    <string name="friends_live_caption">● gerade fokussiert</string>
+    <string name="friends_live_caption">gerade fokussiert</string>
     <string name="settings_group_lock">Deine Sperre</string>
     <string name="settings_group_tag">Tag und Backup</string>
     <string name="settings_group_app">App</string>
@@ -395,4 +387,17 @@
     <string name="time_saved_stat_total">Insgesamt</string>
     <string name="time_saved_stat_longest">Am längsten</string>
     <string name="time_saved_stat_streak">Serie</string>
+    <string name="friends_detail_streak">Serie %1$s</string>
+    <plurals name="friends_detail_bypasses">
+        <item quantity="one">%d Bypass</item>
+        <item quantity="other">%d Bypässe</item>
+    </plurals>
+    <plurals name="friends_detail_unlocks">
+        <item quantity="one">%d Freigabe</item>
+        <item quantity="other">%d Freigaben</item>
+    </plurals>
+    <plurals name="friends_detail_apps">
+        <item quantity="one">%d gesperrte App</item>
+        <item quantity="other">%d gesperrte Apps</item>
+    </plurals>
 </resources>

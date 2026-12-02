@@ -303,14 +303,6 @@
     <string name="friends_offline">Offline. Showing the last board.</string>
     <string name="friends_board_failed">Couldn\'t load the board.</string>
     <string name="friends_retry">Retry</string>
-    <string name="friends_hidden">–</string>
-    <string name="friends_tip_streak">Current streak</string>
-    <string name="friends_tip_bypasses_day">Bypasses today</string>
-    <string name="friends_tip_bypasses_week">Bypasses this week</string>
-    <string name="friends_tip_bypasses_month">Bypasses this month</string>
-    <string name="friends_tip_unlocks_day">App unlocks today</string>
-    <string name="friends_tip_unlocks_week">App unlocks this week</string>
-    <string name="friends_tip_unlocks_month">App unlocks this month</string>
     <string name="friends_row_not_sharing">Not sharing stats</string>
     <string name="friends_invite_share">Share invite</string>
     <string name="friends_invite_message">Join my group on Monolith. Invite code: %1$s</string>
@@ -373,7 +365,7 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="friends_live_caption">● locked in now</string>
+    <string name="friends_live_caption">locked in now</string>
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
     <string name="settings_group_app">App</string>
@@ -399,4 +391,17 @@
     <string name="time_saved_stat_total">All time</string>
     <string name="time_saved_stat_longest">Longest</string>
     <string name="time_saved_stat_streak">Streak</string>
+    <string name="friends_detail_streak">%1$s streak</string>
+    <plurals name="friends_detail_bypasses">
+        <item quantity="one">%d bypass</item>
+        <item quantity="other">%d bypasses</item>
+    </plurals>
+    <plurals name="friends_detail_unlocks">
+        <item quantity="one">%d unlock</item>
+        <item quantity="other">%d unlocks</item>
+    </plurals>
+    <plurals name="friends_detail_apps">
+        <item quantity="one">%d blocked app</item>
+        <item quantity="other">%d blocked apps</item>
+    </plurals>
 </resources>

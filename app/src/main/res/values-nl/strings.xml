@@ -300,14 +300,6 @@
     <string name="friends_offline">Offline. De laatste ranglijst wordt getoond.</string>
     <string name="friends_board_failed">Ranglijst kon niet worden geladen.</string>
     <string name="friends_retry">Opnieuw</string>
-    <string name="friends_hidden">–</string>
-    <string name="friends_tip_streak">Huidige reeks</string>
-    <string name="friends_tip_bypasses_day">Noodontgrendelingen vandaag</string>
-    <string name="friends_tip_bypasses_week">Noodontgrendelingen deze week</string>
-    <string name="friends_tip_bypasses_month">Noodontgrendelingen deze maand</string>
-    <string name="friends_tip_unlocks_day">App-ontgrendelingen vandaag</string>
-    <string name="friends_tip_unlocks_week">App-ontgrendelingen deze week</string>
-    <string name="friends_tip_unlocks_month">App-ontgrendelingen deze maand</string>
     <string name="friends_row_not_sharing">Deelt geen statistieken</string>
     <string name="friends_invite_share">Uitnodiging delen</string>
     <string name="friends_invite_message">Word lid van mijn groep op Monolith. Uitnodigingscode: %1$s</string>
@@ -369,7 +361,7 @@
         <item quantity="one">%d dag</item>
         <item quantity="other">%d dagen</item>
     </plurals>
-    <string name="friends_live_caption">● nu gefocust</string>
+    <string name="friends_live_caption">nu gefocust</string>
     <string name="settings_group_lock">Jouw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>
     <string name="settings_group_app">App</string>
@@ -395,4 +387,17 @@
     <string name="time_saved_stat_total">Totaal</string>
     <string name="time_saved_stat_longest">Langste</string>
     <string name="time_saved_stat_streak">Reeks</string>
+    <string name="friends_detail_streak">reeks van %1$s</string>
+    <plurals name="friends_detail_bypasses">
+        <item quantity="one">%d noodontgrendeling</item>
+        <item quantity="other">%d noodontgrendelingen</item>
+    </plurals>
+    <plurals name="friends_detail_unlocks">
+        <item quantity="one">%d app ontgrendeld</item>
+        <item quantity="other">%d apps ontgrendeld</item>
+    </plurals>
+    <plurals name="friends_detail_apps">
+        <item quantity="one">%d geblokkeerde app</item>
+        <item quantity="other">%d geblokkeerde apps</item>
+    </plurals>
 </resources>

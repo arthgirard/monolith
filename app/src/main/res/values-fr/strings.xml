@@ -301,14 +301,6 @@
     <string name="friends_offline">Hors ligne. Dernier classement affiché.</string>
     <string name="friends_board_failed">Impossible de charger le classement.</string>
     <string name="friends_retry">Réessayer</string>
-    <string name="friends_hidden">–</string>
-    <string name="friends_tip_streak">Série en cours</string>
-    <string name="friends_tip_bypasses_day">Déblocages aujourd\'hui</string>
-    <string name="friends_tip_bypasses_week">Déblocages cette semaine</string>
-    <string name="friends_tip_bypasses_month">Déblocages ce mois-ci</string>
-    <string name="friends_tip_unlocks_day">Déverrouillages d\'applis aujourd\'hui</string>
-    <string name="friends_tip_unlocks_week">Déverrouillages d\'applis cette semaine</string>
-    <string name="friends_tip_unlocks_month">Déverrouillages d\'applis ce mois-ci</string>
     <string name="friends_row_not_sharing">Ne partage aucune stat</string>
     <string name="friends_invite_share">Partager l\'invitation</string>
     <string name="friends_invite_message">Rejoins mon groupe sur Monolith. Code d\'invitation : %1$s</string>
@@ -370,7 +362,7 @@
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
     </plurals>
-    <string name="friends_live_caption">● concentré en ce moment</string>
+    <string name="friends_live_caption">concentré en ce moment</string>
     <string name="settings_group_lock">Ton verrou</string>
     <string name="settings_group_tag">Tag et sauvegarde</string>
     <string name="settings_group_app">App</string>
@@ -396,4 +388,17 @@
     <string name="time_saved_stat_total">Au total</string>
     <string name="time_saved_stat_longest">Plus longue</string>
     <string name="time_saved_stat_streak">Série</string>
+    <string name="friends_detail_streak">série de %1$s</string>
+    <plurals name="friends_detail_bypasses">
+        <item quantity="one">%d contournement</item>
+        <item quantity="other">%d contournements</item>
+    </plurals>
+    <plurals name="friends_detail_unlocks">
+        <item quantity="one">%d déverrouillage</item>
+        <item quantity="other">%d déverrouillages</item>
+    </plurals>
+    <plurals name="friends_detail_apps">
+        <item quantity="one">%d app bloquée</item>
+        <item quantity="other">%d apps bloquées</item>
+    </plurals>
 </resources>

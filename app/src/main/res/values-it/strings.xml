@@ -301,14 +301,6 @@
     <string name="friends_offline">Offline. Viene mostrata l\'ultima classifica.</string>
     <string name="friends_board_failed">Impossibile caricare la classifica.</string>
     <string name="friends_retry">Riprova</string>
-    <string name="friends_hidden">–</string>
-    <string name="friends_tip_streak">Serie in corso</string>
-    <string name="friends_tip_bypasses_day">Sblocchi oggi</string>
-    <string name="friends_tip_bypasses_week">Sblocchi questa settimana</string>
-    <string name="friends_tip_bypasses_month">Sblocchi questo mese</string>
-    <string name="friends_tip_unlocks_day">Aperture di app oggi</string>
-    <string name="friends_tip_unlocks_week">Aperture di app questa settimana</string>
-    <string name="friends_tip_unlocks_month">Aperture di app questo mese</string>
     <string name="friends_row_not_sharing">Non condivide statistiche</string>
     <string name="friends_invite_share">Condividi invito</string>
     <string name="friends_invite_message">Unisciti al mio gruppo su Monolith. Codice d\'invito: %1$s</string>
@@ -370,7 +362,7 @@
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>
     </plurals>
-    <string name="friends_live_caption">● concentrato ora</string>
+    <string name="friends_live_caption">concentrato ora</string>
     <string name="settings_group_lock">Il tuo blocco</string>
     <string name="settings_group_tag">Tag e backup</string>
     <string name="settings_group_app">App</string>
@@ -396,4 +388,17 @@
     <string name="time_saved_stat_total">In totale</string>
     <string name="time_saved_stat_longest">Più lunga</string>
     <string name="time_saved_stat_streak">Serie</string>
+    <string name="friends_detail_streak">serie di %1$s</string>
+    <plurals name="friends_detail_bypasses">
+        <item quantity="one">%d sblocco di emergenza</item>
+        <item quantity="other">%d sblocchi di emergenza</item>
+    </plurals>
+    <plurals name="friends_detail_unlocks">
+        <item quantity="one">%d app sbloccata</item>
+        <item quantity="other">%d app sbloccate</item>
+    </plurals>
+    <plurals name="friends_detail_apps">
+        <item quantity="one">%d app bloccata</item>
+        <item quantity="other">%d app bloccate</item>
+    </plurals>
 </resources>
