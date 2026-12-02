@@ -212,13 +212,8 @@
     <string name="waiver_continue">Verder</string>
 
     <!-- Transient feedback (snackbars) -->
-    <string name="snack_tag_locked">Monolith geblokkeerd.</string>
-    <string name="snack_tag_unlocked">Monolith ontgrendeld.</string>
     <string name="snack_tag_unknown">Die tag is niet van Monolith.</string>
     <string name="snack_tag_none_linked">Koppel eerst een tag vanaf het startscherm.</string>
-    <string name="snack_bypass_started">Ontgrendeling actief · 15 minuten</string>
-    <string name="snack_bypass_ended">Ontgrendeling voorbij. Monolith blokkeert weer.</string>
-    <string name="snack_blocking_resumed">Blokkeren hervat. Monolith blokkeert weer.</string>
     <string name="bypass_used_caption">Eén ontgrendeling per blok. Houd uw tag ertegen.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->

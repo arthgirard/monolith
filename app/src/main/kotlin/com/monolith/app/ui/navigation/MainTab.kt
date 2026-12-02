@@ -28,3 +28,6 @@ fun NavController.selectTab(tab: MainTab) {
         restoreState = true
     }
 }
+
+/** Whether going [from] one route [to] another is a switch between tabs (no transition). */
+fun isTabSwitch(from: String?, to: String?): Boolean = MainTab.forRoute(from) != null && MainTab.forRoute(to) != null

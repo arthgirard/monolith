@@ -101,18 +101,8 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
-            val message = context.getString(
-                when (event) {
-                    HomeEvent.UnknownTag -> R.string.snack_tag_unknown
-                    HomeEvent.NoTagLinked -> R.string.snack_tag_none_linked
-                    HomeEvent.BypassStarted -> R.string.snack_bypass_started
-                    HomeEvent.BypassEnded -> R.string.snack_bypass_ended
-                    HomeEvent.Resumed -> R.string.snack_blocking_resumed
-                    is HomeEvent.Toggled ->
-                        if (event.nowActive) R.string.snack_tag_locked else R.string.snack_tag_unlocked
-                },
-            )
-            scope.launch { snackbarHostState.showSnackbar(message) }
+            val notice = homeEventNotice(event) ?: return@collect
+            scope.launch { snackbarHostState.showSnackbar(context.getString(notice)) }
         }
     }
 
@@ -476,4 +466,15 @@ private fun HomePanelLargeFontPreview() {
             )
         }
     }
+}
+
+/**
+ * What Home says after [event], or null to say nothing. An action that worked shows itself (the
+ * stone lights, the panel changes), so only a tap that did nothing gets a word, saying why.
+ */
+@androidx.annotation.StringRes
+internal fun homeEventNotice(event: HomeEvent): Int? = when (event) {
+    HomeEvent.UnknownTag -> R.string.snack_tag_unknown
+    HomeEvent.NoTagLinked -> R.string.snack_tag_none_linked
+    HomeEvent.BypassStarted, HomeEvent.BypassEnded, HomeEvent.Resumed, is HomeEvent.Toggled -> null
 }

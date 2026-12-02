@@ -215,13 +215,8 @@
     <string name="waiver_continue">Continue</string>
 
     <!-- Transient feedback (snackbars) -->
-    <string name="snack_tag_locked">Monolith locked in.</string>
-    <string name="snack_tag_unlocked">Monolith unlocked.</string>
     <string name="snack_tag_unknown">That tag isn\'t linked to Monolith.</string>
     <string name="snack_tag_none_linked">Link a tag first from the home screen.</string>
-    <string name="snack_bypass_started">Bypass running · 15 minutes</string>
-    <string name="snack_bypass_ended">Bypass ended. Monolith is enforcing again.</string>
-    <string name="snack_blocking_resumed">Blocking resumed. Monolith is enforcing again.</string>
     <string name="bypass_used_caption">One bypass per lock. Tap your tag to reset.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->

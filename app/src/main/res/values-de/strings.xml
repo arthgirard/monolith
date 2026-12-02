@@ -212,13 +212,8 @@
     <string name="waiver_continue">Weiter</string>
 
     <!-- Transient feedback (snackbars) -->
-    <string name="snack_tag_locked">Monolith gesperrt.</string>
-    <string name="snack_tag_unlocked">Monolith entsperrt.</string>
     <string name="snack_tag_unknown">Dieser Tag gehört nicht zu Monolith.</string>
     <string name="snack_tag_none_linked">Erst einen Tag auf dem Startbildschirm verknüpfen.</string>
-    <string name="snack_bypass_started">Freigabe läuft · 15 Minuten</string>
-    <string name="snack_bypass_ended">Freigabe vorbei. Monolith blockiert wieder.</string>
-    <string name="snack_blocking_resumed">Blockieren fortgesetzt. Monolith blockiert wieder.</string>
     <string name="bypass_used_caption">Eine Freigabe pro Sperre. Tag antippen zum Zurücksetzen.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->

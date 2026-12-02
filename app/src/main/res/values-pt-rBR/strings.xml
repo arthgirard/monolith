@@ -212,13 +212,8 @@
     <string name="waiver_continue">Continuar</string>
 
     <!-- Transient feedback (snackbars) -->
-    <string name="snack_tag_locked">Monolith bloqueado.</string>
-    <string name="snack_tag_unlocked">Monolith desbloqueado.</string>
     <string name="snack_tag_unknown">Essa tag não é do Monolith.</string>
     <string name="snack_tag_none_linked">Vincule uma tag pela tela inicial primeiro.</string>
-    <string name="snack_bypass_started">Desbloqueio ativo · 15 minutos</string>
-    <string name="snack_bypass_ended">Desbloqueio acabou. O Monolith voltou a bloquear.</string>
-    <string name="snack_blocking_resumed">Bloqueio retomado. O Monolith voltou a bloquear.</string>
     <string name="bypass_used_caption">Um desbloqueio por bloqueio. Aproxime a tag.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->

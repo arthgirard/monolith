@@ -1,6 +1,8 @@
 package com.monolith.app.ui.navigation
 
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
@@ -42,10 +44,20 @@ fun MonolithNavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
-        enterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
-        exitTransition = { fadeOut(tween(TRANSITION_DURATION_MILLIS)) },
-        popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
-        popExitTransition = { fadeOut(tween(TRANSITION_DURATION_MILLIS)) },
+        // Tabs swap in place: a crossfade between two scenes dips through the window behind them
+        // and flashes. Pushed screens still fade in and out.
+        enterTransition = {
+            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) EnterTransition.None else fadeIn(tween(TRANSITION_DURATION_MILLIS))
+        },
+        exitTransition = {
+            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) ExitTransition.None else fadeOut(tween(TRANSITION_DURATION_MILLIS))
+        },
+        popEnterTransition = {
+            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) EnterTransition.None else fadeIn(tween(TRANSITION_DURATION_MILLIS))
+        },
+        popExitTransition = {
+            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) ExitTransition.None else fadeOut(tween(TRANSITION_DURATION_MILLIS))
+        },
     ) {
         composable(MonolithDestination.Onboarding.route) {
             OnboardingScreen(

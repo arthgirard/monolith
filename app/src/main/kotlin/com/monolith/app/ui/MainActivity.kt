@@ -1,5 +1,7 @@
 package com.monolith.app.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -72,7 +74,8 @@ class MainActivity : ComponentActivity() {
                 val backStack by navController.currentBackStackEntryAsState()
                 val currentTab = MainTab.forRoute(backStack?.destination?.route)
                 // The tab pill floats over the screens; each tab screen leaves room for it.
-                Box(Modifier.fillMaxSize()) {
+                // The theme's own background under the screens, so no transition shows the window's.
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     MonolithNavHost(
                         navController = navController,
                         startDestination = route,
