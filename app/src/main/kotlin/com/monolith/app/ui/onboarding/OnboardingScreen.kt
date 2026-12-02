@@ -2,7 +2,7 @@ package com.monolith.app.ui.onboarding
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.SceneBox
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -90,23 +89,25 @@ fun OnboardingScreen(
     }
 
     // The Home scene, the stone dark on its horizon: the first thing a new user sees is the object
-    // the whole app turns on. The steps sit on one glass panel rising over its foot.
+    // the whole app turns on. The horizon is high and the stone small, so the steps read on flat
+    // ground below it. The stone scrolls away with the page, so the list never passes over it.
+    val scroll = rememberScrollState()
     val sceneDraw = rememberStoneSceneDraw(
         light = StoneLightFrame.Dark,
         breathing = false,
         showSky = false,
         daySky = true,
-        slabIn = { canvas -> onboardingSlab(canvas, StoneTop.toPx(), StoneHeight.toPx()) },
+        slabIn = { canvas -> onboardingSlab(canvas, StoneTop.toPx() - scroll.value, StoneHeight.toPx()) },
     )
     SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
         ) {
-            Spacer(Modifier.height(StoneTop + StoneHeight - PanelOverlap))
-            GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                Column(Modifier.padding(20.dp)) {
+            Spacer(Modifier.height(StoneTop + StoneHeight))
+            run {
+                Column(Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap, bottom = 16.dp)) {
                     Text(
                         text = stringResource(
                             if (recovery) R.string.permissions_recovery_title else R.string.onboarding_title,
@@ -196,18 +197,14 @@ fun OnboardingScreen(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Button(
-                        shape = MonolithButtonShape,
+                    GlassButton(
+                        text = stringResource(
+                            if (recovery) R.string.permissions_recovery_continue else R.string.onboarding_continue,
+                        ),
                         onClick = onFinished,
                         enabled = uiState.allGranted,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (recovery) R.string.permissions_recovery_continue else R.string.onboarding_continue,
-                            ),
-                        )
-                    }
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -215,9 +212,11 @@ fun OnboardingScreen(
     }
 }
 
-private val StoneTop = 24.dp
-private val StoneHeight = 170.dp
-private val PanelOverlap = 28.dp
+private val StoneTop = 40.dp
+private val StoneHeight = 120.dp
+
+/** Room between the horizon and the title, so the first words sit on flat ground. */
+private val GroundTopGap = 28.dp
 
 /** The slab standing [height] tall from [top], centred. */
 private fun onboardingSlab(canvas: Size, top: Float, height: Float): Rect {
