@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget's panel at night: WidgetPalette's locked-in background and border. -->
+<!-- The widget's panel in the system's dark theme: WidgetPalette's night background and border. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#D1181E30" />

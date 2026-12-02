@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -85,8 +86,9 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         showProgress: Boolean = false,
     ) {
         // All three entry points funnel through here, and the context each of them arrives with
-        // came from the launcher, built on the system language rather than Monolith's.
-        val context = AppLocale.wrap(base)
+        // came from the launcher, built on the system language rather than Monolith's. wrapAlways,
+        // not wrap: on Android 13+ a broadcast's context can still be on the system language.
+        val context = AppLocale.wrapAlways(base)
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
@@ -112,7 +114,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
                 val sizes = appWidgetIds.associateWith { sizeOf(context, manager, it) }
                 // A bypass pauses enforcement without ending the session, and the mark shouldn't claim to
                 // be holding the line while it's paused.
-                val detail = detailFor(sizes.values, ongoing, blockState.isActive, blockState.isEnforcing(now), now)
+                val detail = detailFor(sizes.values, ongoing, blockState.isEnforcing(now), now)
 
                 // Reading a day of sessions is usually quicker than the eye can register, so
                 // without a floor the spinner is a flicker that reads as a glitch rather than as
@@ -168,13 +170,12 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     private suspend fun detailFor(
         sizes: Collection<WidgetSize>,
         ongoing: List<BlockSession>,
-        lockedIn: Boolean,
         enforcing: Boolean,
         now: Long,
     ): WidgetDetail {
         // The mark is coloured at every size, so that flag survives the early return the bands
         // don't need.
-        if (sizes.none { it.tier.showStats }) return WidgetDetail(lockedIn = lockedIn, enforcing = enforcing)
+        if (sizes.none { it.tier.showStats }) return WidgetDetail(enforcing = enforcing)
 
         val hits = observeBlockHits().first()
         val topApps = if (sizes.any { it.tier.showApps }) {
@@ -208,7 +209,6 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
             // end up with two definitions of the same streak.
             streakMillis = GetCurrentStreakUseCase.streakOf(ongoing),
             topApps = topApps,
-            lockedIn = lockedIn,
             enforcing = enforcing,
         )
     }
@@ -220,7 +220,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
      * render left on screen -- which is how the refresh spinner once got stuck on.
      */
     private fun applyDetail(context: Context, views: RemoteViews, appRows: Int, detail: WidgetDetail, tier: WidgetTier) {
-        applyPalette(views, detail.lockedIn, detail.enforcing)
+        applyPalette(context, views, detail.enforcing)
 
         val statsVisibility = if (tier.showStats) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_divider, statsVisibility)
@@ -256,27 +256,33 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * Colours every view by state, light when off and Midnight with Pearl while on (paused included), the
-     * same switch the app's theme makes. Stated on every update: the host reuses inflated views,
-     * so a colour left unmentioned would keep whatever the last render set. The bitmaps are white
-     * masks, so the colour filter is what gives them their colour. The refresh spinner keeps the
-     * neutral grey from the layout: its tint can't be set remotely below API 31.
+     * Colours every view from the system theme, light by day and Midnight at night; Monolith's
+     * state only sets the mark. From Android 12 each colour carries both variants and the launcher
+     * picks one as the theme changes, with no update from here; below that the widget takes the
+     * theme of its last update. The background is a resource with a night twin, so the launcher
+     * resolves it on every API level. Stated on every update: the host reuses inflated views, so a
+     * colour left unmentioned would keep whatever the last render set. The bitmaps are white
+     * masks, so the colour filter is what gives them their colour.
      */
-    private fun applyPalette(views: RemoteViews, lockedIn: Boolean, enforcing: Boolean) {
-        val palette = widgetPalette(lockedIn, enforcing)
-        // A second drawable rather than a tint keeps the rounded corners on every API level.
-        views.setInt(
-            R.id.widget_root,
-            "setBackgroundResource",
-            if (lockedIn) R.drawable.widget_background_on else R.drawable.widget_background,
-        )
-        TEXT_IDS.forEach { views.setTextColor(it, palette.text) }
-        MUTED_IDS.forEach { views.setTextColor(it, palette.muted) }
-        views.setInt(R.id.widget_refresh_icon, "setColorFilter", palette.muted)
-        views.setInt(R.id.widget_mark, "setColorFilter", palette.accent)
-        views.setInt(R.id.widget_chart, "setColorFilter", palette.bar)
-        APP_ROW_IDS.forEach { views.setInt(it.barId, "setColorFilter", palette.bar) }
-        views.setInt(R.id.widget_divider, "setBackgroundColor", (palette.text and 0x00FFFFFF) or (HAIRLINE_ALPHA shl 24))
+    private fun applyPalette(context: Context, views: RemoteViews, enforcing: Boolean) {
+        val day = widgetPalette(night = false, enforcing = enforcing)
+        val night = widgetPalette(night = true, enforcing = enforcing)
+        val nowNight = isNightMode(context.resources.configuration.uiMode)
+        fun colour(viewId: Int, method: String, pick: (WidgetPalette) -> Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setColorInt(viewId, method, pick(day), pick(night))
+            } else {
+                views.setInt(viewId, method, pick(if (nowNight) night else day))
+            }
+        }
+        views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_background)
+        TEXT_IDS.forEach { colour(it, "setTextColor") { p -> p.text } }
+        MUTED_IDS.forEach { colour(it, "setTextColor") { p -> p.muted } }
+        colour(R.id.widget_refresh_icon, "setColorFilter") { it.muted }
+        colour(R.id.widget_mark, "setColorFilter") { it.accent }
+        colour(R.id.widget_chart, "setColorFilter") { it.bar }
+        APP_ROW_IDS.forEach { row -> colour(row.barId, "setColorFilter") { it.bar } }
+        colour(R.id.widget_divider, "setBackgroundColor") { (it.text and 0x00FFFFFF) or (HAIRLINE_ALPHA shl 24) }
     }
 
     /**
@@ -294,8 +300,6 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         val topApps: List<TopApp> = emptyList(),
         /** Whether Monolith is actually holding the line right now, which colours the mark. */
         val enforcing: Boolean = false,
-        /** Whether Monolith is on at all, paused or not, which picks the palette. */
-        val lockedIn: Boolean = false,
     )
 
     private data class TopApp(val label: String, val icon: Bitmap?, val count: Int, val barFraction: Float)
@@ -318,6 +322,12 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.widget_label, context.getString(R.string.widget_time_saved_label))
         views.setTextViewText(R.id.widget_stat_blocks_label, context.getString(R.string.widget_stat_blocks))
         views.setTextViewText(R.id.widget_stat_held_label, context.getString(R.string.widget_stat_held))
+        // TalkBack's words come from the XML too, so they are stated here for the same reason.
+        val refreshDescription = context.getString(R.string.widget_refresh_description)
+        views.setContentDescription(R.id.widget_refresh, refreshDescription)
+        views.setContentDescription(R.id.widget_refresh_icon, refreshDescription)
+        views.setContentDescription(R.id.widget_chart, context.getString(R.string.widget_time_saved_chart_description))
+        views.setContentDescription(R.id.widget_apps, context.getString(R.string.widget_apps_description))
 
         // The host reuses the inflated views when the layout id hasn't changed, applying only the
         // actions this object carries rather than starting from the XML again. So the spinner

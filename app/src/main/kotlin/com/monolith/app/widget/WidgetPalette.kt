@@ -1,13 +1,15 @@
 package com.monolith.app.widget
 
+import android.content.res.Configuration
+
 /**
- * The widget's colours, picked by state like the app's theme: light when Monolith is off,
- * Midnight with Pearl while it is on. RemoteViews can't read MaterialTheme, so these mirror
- * ui/theme/Color.kt as ARGB ints and the provider applies them to every view on each update.
+ * The widget's colours: light by day, Midnight with Pearl at night, following the system theme.
+ * RemoteViews can't read MaterialTheme, so these mirror ui/theme/Color.kt as ARGB ints and the
+ * provider applies them to every view on each update.
  *
  * [background] and [border] are the panel the widget sits on: a surface of its own on the
  * wallpaper, so it takes the glass panel's shape with a firm tint and a hairline (a widget can't
- * blur). res/drawable/widget_background*.xml draw the same values.
+ * blur). res/drawable/widget_background.xml and its drawable-night twin draw the same values.
  */
 data class WidgetPalette(
     val background: Int,
@@ -40,18 +42,33 @@ private const val NIGHT_BORDER_ALPHA = 0x24
 private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
 
 /**
- * [lockedIn] picks the palette, like the app's theme: a bypass or an unlock keeps Midnight.
- * [enforcing] only dims the mark while something is let through.
+ * [night] picks the palette and follows the system's dark theme, not Monolith's state: the widget
+ * lives on the user's home screen, among their other widgets, and shouldn't flip colours every time
+ * blocking starts or stops. Only the mark says whether Monolith is holding: full strength while
+ * [enforcing], muted otherwise.
  */
-fun widgetPalette(lockedIn: Boolean, enforcing: Boolean = lockedIn): WidgetPalette = if (lockedIn) {
+fun widgetPalette(night: Boolean, enforcing: Boolean = false): WidgetPalette = if (night) {
     val muted = withAlpha(CREAM, MUTED_ALPHA)
     WidgetPalette(
         background = withAlpha(MIDNIGHT_PANEL, NIGHT_PANEL_ALPHA),
         border = withAlpha(PEARL, NIGHT_BORDER_ALPHA),
-        text = CREAM, muted = muted, bar = DATA_MIDNIGHT, accent = if (enforcing) PEARL else muted)
+        text = CREAM,
+        muted = muted,
+        bar = DATA_MIDNIGHT,
+        accent = if (enforcing) PEARL else muted,
+    )
 } else {
+    val muted = withAlpha(INK, MUTED_ALPHA)
     WidgetPalette(
         background = withAlpha(WHITE, DAY_PANEL_ALPHA),
         border = withAlpha(WHITE, DAY_BORDER_ALPHA),
-        text = INK, muted = withAlpha(INK, MUTED_ALPHA), bar = DATA_OFF, accent = INK)
+        text = INK,
+        muted = muted,
+        bar = DATA_OFF,
+        accent = if (enforcing) INK else muted,
+    )
 }
+
+/** Whether a configuration's [uiMode] is the system's dark theme. */
+fun isNightMode(uiMode: Int): Boolean =
+    (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
