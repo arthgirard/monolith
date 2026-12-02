@@ -401,4 +401,8 @@
         <item quantity="one">%d app bloqueada</item>
         <item quantity="other">%d apps bloqueadas</item>
     </plurals>
+    <string name="home_hold_hint">Mantén pulsada la piedra para empezar</string>
+    <string name="home_stat_gained_today">ganado hoy</string>
+    <string name="home_stat_away">fuera</string>
+    <string name="home_stat_streak">racha</string>
 </resources>

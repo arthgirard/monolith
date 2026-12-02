@@ -1,13 +1,27 @@
 package com.monolith.app.ui.home
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.monolith.app.ui.components.glass.GlassIconButton
+import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.SceneBox
+import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.stone.StoneGeometry
+import com.monolith.app.ui.components.stone.StoneLightFrame
+import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
+import com.monolith.app.ui.components.stone.stoneSlabRect
 import com.monolith.app.ui.components.streakValue
-import com.monolith.app.ui.components.StatBlock
-import com.monolith.app.ui.components.Stat
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.BorderStroke
 import com.monolith.app.ui.theme.MonolithBrandStyle
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +43,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -56,9 +69,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
-import com.monolith.app.ui.components.stone.MonolithStone
 import com.monolith.app.ui.components.stone.rememberStoneLight
-import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.MonolithButtonShape
 import com.monolith.app.ui.theme.mono
 import com.monolith.app.ui.theme.tabular
@@ -86,7 +97,6 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var showBypassConfirm by remember { mutableStateOf(false) }
-    var showActivateConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -113,94 +123,86 @@ fun HomeScreen(
         return
     }
     val isActive = uiState.blockState.isActive
-    val light by rememberStoneLight(lit = isActive)
-    // Above the stone the sky's top colour continues, so the header and the sky are one surface.
-    val headerColor by animateColorAsState(
-        if (isActive) MidnightPalette.skyTop else Color.Transparent,
-        label = "header",
+
+    // The light: a hold's own frames while one runs; after a hold that locked in, lit until the
+    // lock state catches up (and then no second climb); otherwise the lock state's light.
+    var holdLight by remember { mutableStateOf<StoneLightFrame?>(null) }
+    var heldLit by remember { mutableStateOf(false) }
+    val lockLight by rememberStoneLight(lit = isActive, snapNext = heldLit)
+    LaunchedEffect(isActive) { if (isActive) heldLit = false }
+    val light = holdLight ?: if (heldLit && !isActive) StoneLightFrame.Lit else lockLight
+
+    // The stone stands in the space above the panel; its foot sinks a little behind the glass.
+    var stoneArea by remember { mutableStateOf(Rect.Zero) }
+    val sceneDraw = rememberStoneSceneDraw(
+        light = light,
+        breathing = light.core >= 1f,
+        showSky = isActive,
+        daySky = true,
+        nightAtLeast = holdLight?.climb ?: 0f,
+        slabIn = { canvas -> homeSlab(stoneArea, canvas, StoneTopGap.toPx(), StoneFootOverlap.toPx()) },
     )
+    val holdLabel = stringResource(R.string.home_lock_in_cta)
 
     Scaffold(
-        snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
+        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabPillReservedHeight)) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(headerColor)
-                    .padding(start = 24.dp, end = 8.dp)
-                    .height(64.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.home_wordmark),
-                    style = MonolithBrandStyle,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onOpenSettings) {
-                    Icon(
-                        Icons.Outlined.Settings,
+        SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize().padding(padding)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 12.dp)
+                        .height(64.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_wordmark),
+                        style = MonolithBrandStyle,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    GlassIconButton(
+                        icon = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings_title),
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        onClick = onOpenSettings,
                     )
                 }
-            }
 
-            MonolithStone(
-                light = light,
-                // Breathing starts once the core is fully on, so the first breath begins at full.
-                breathing = light.core >= 1f,
-                showSky = isActive,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            )
+                // The stone's room. The stone itself is drawn by the scene behind; this box is
+                // where it stands and what a hold presses on.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .onGloballyPositioned { stoneArea = it.boundsInParent() }
+                        .holdToLock(
+                            enabled = status == HomeStatus.Ready,
+                            onFrame = { holdLight = it },
+                            onActivate = { onResult ->
+                                viewModel.activate { on ->
+                                    if (on) heldLit = true
+                                    onResult(on)
+                                }
+                            },
+                            onClickLabel = holdLabel,
+                        ),
+                )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(
-                        if (status is HomeStatus.LockedIn || status is HomeStatus.Paused) {
-                            R.string.home_locked_title
-                        } else {
-                            R.string.home_ready_title
-                        },
-                    ),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                StatusLine(status, uiState, onLinkTag)
-                Spacer(Modifier.height(8.dp))
-                // Two facts as type, not pills; together they are the way into Progress.
-                StatBlock(
-                    stats = listOf(
-                        Stat(stringResource(R.string.time_saved_today), formatDuration(uiState.todaySavedMillis)),
-                        Stat(stringResource(R.string.time_saved_stat_streak), streakValue(uiState.streakMillis)),
-                    ),
-                    onClick = onOpenProgress,
-                )
-                Spacer(Modifier.height(8.dp))
-                when (status) {
-                    HomeStatus.Loading -> Unit
-                    HomeStatus.Ready -> PrimaryAction(stringResource(R.string.home_lock_in_cta)) { showActivateConfirm = true }
-                    HomeStatus.NoTag -> PrimaryAction(stringResource(R.string.link_tag_cta), onLinkTag)
-                    is HomeStatus.LockedIn -> EmergencyLine(
-                        showLink = status.showEmergency,
-                        showSpentCaption = uiState.strictness.allowsEmergencyBypass && uiState.blockState.bypassUsed,
-                        onClick = { showBypassConfirm = true },
-                    )
-                    is HomeStatus.Paused -> PauseRow(status.pause, uiState.nowMillis, viewModel::resumeBlocking)
+                GlassSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
+                    }
                 }
+                Spacer(Modifier.height(TabPillReservedHeight + 10.dp))
             }
         }
     }
@@ -225,83 +227,136 @@ fun HomeScreen(
             },
         )
     }
-
-    if (showActivateConfirm) {
-        AlertDialog(
-            onDismissRequest = { showActivateConfirm = false },
-            title = { Text(stringResource(R.string.activate_confirm_title)) },
-            // Turning on is free, turning off costs a tap. Worth one deliberate confirmation so
-            // nobody locks themselves out of their phone by brushing a button.
-            text = { Text(stringResource(R.string.activate_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.activate()
-                    showActivateConfirm = false
-                }) {
-                    Text(stringResource(R.string.activate_confirm_start))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showActivateConfirm = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
 }
 
-/** One line under the headline: what to do, how long you've been away, or what's coming. */
+/** Room above the stone, under the header. */
+private val StoneTopGap = 8.dp
+
+/** How far the stone's foot runs behind the panel's top edge. */
+private val StoneFootOverlap = 20.dp
+
+/**
+ * The slab for Home: as tall as the stone's room allows (its foot [overlap] below the room, under
+ * the glass), the stone's own proportions, centred. Before the room is measured, the classic fit.
+ */
+private fun homeSlab(area: Rect, canvas: Size, topGap: Float, overlap: Float): Rect {
+    if (area.height <= 0f) return stoneSlabRect(canvas, 0f)
+    val top = area.top + topGap
+    val bottom = area.bottom + overlap
+    val height = (bottom - top).coerceAtLeast(1f)
+    val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
+    val centre = canvas.width / 2f
+    return Rect(centre - width / 2f, top, centre + width / 2f, bottom)
+}
+
+/** What the panel says, by state. */
 @Composable
-private fun StatusLine(status: HomeStatus, state: HomeUiState, onLinkTag: () -> Unit) {
-    val secondary = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-    val style = MaterialTheme.typography.bodyMedium
+private fun HomePanel(
+    status: HomeStatus,
+    state: HomeUiState,
+    onLinkTag: () -> Unit,
+    onOpenProgress: () -> Unit,
+    onEmergency: () -> Unit,
+    onResume: () -> Unit,
+) {
+    val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+    val streak = Figure(streakValue(state.streakMillis), stringResource(R.string.home_stat_streak))
     when (status) {
         HomeStatus.Loading -> Unit
-        HomeStatus.NoTag -> Text(
-            stringResource(R.string.block_mode_needs_tag_desc),
-            style = style,
-            color = secondary,
-            modifier = Modifier.clickable(onClick = onLinkTag),
-        )
-        HomeStatus.Ready -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.home_ready_body), style = style, color = secondary)
+        HomeStatus.Ready -> {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HoldRing(muted)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.home_hold_hint), style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+            PanelTitle(stringResource(R.string.home_ready_title))
+            Figures(
+                Figure(formatDuration(state.todaySavedMillis), stringResource(R.string.home_stat_gained_today)),
+                streak,
+                onClick = onOpenProgress,
+            )
             state.nextScheduledFire?.let { fire ->
                 Text(
                     "${stringResource(R.string.next_scheduled_prefix)} ${formatNextFire(fire, appLocale())}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = secondary,
+                    color = muted,
                 )
             }
         }
-        is HomeStatus.LockedIn -> Text(
-            stringResource(R.string.home_locked_body, formatClock(status.awayMillis)),
-            style = style.mono(),
-            color = secondary,
-        )
-        is HomeStatus.Paused -> Text(
-            stringResource(R.string.home_locked_body, formatClock(state.nowMillis - (state.sessionStartMillis ?: state.nowMillis))),
-            style = style.mono(),
-            color = secondary,
-        )
+        HomeStatus.NoTag -> {
+            PanelTitle(stringResource(R.string.home_ready_title))
+            Text(stringResource(R.string.block_mode_needs_tag_desc), style = MaterialTheme.typography.bodyMedium, color = muted)
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = onLinkTag,
+                shape = MonolithButtonShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.link_tag_cta), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        is HomeStatus.LockedIn -> {
+            PanelTitle(stringResource(R.string.home_locked_title))
+            Figures(Figure(formatClock(status.awayMillis), stringResource(R.string.home_stat_away)), streak, onClick = onOpenProgress)
+            EmergencyLine(
+                showLink = status.showEmergency,
+                showSpentCaption = state.strictness.allowsEmergencyBypass && state.blockState.bypassUsed,
+                onClick = onEmergency,
+            )
+        }
+        is HomeStatus.Paused -> {
+            PanelTitle(stringResource(R.string.home_locked_title))
+            val away = state.nowMillis - (state.sessionStartMillis ?: state.nowMillis)
+            Figures(Figure(formatClock(away), stringResource(R.string.home_stat_away)), streak, onClick = onOpenProgress)
+            PauseRow(status.pause, state.nowMillis, onResume)
+        }
     }
 }
 
-/**
- * The one thing to do from Home while off, in the thumb zone. Outlined rather than filled: the
- * stone is the screen's weight, and a solid slab of ink under it would compete.
- */
 @Composable
-private fun PrimaryAction(label: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = MonolithButtonShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+private fun PanelTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+}
+
+private data class Figure(val value: String, val label: String)
+
+/** Two numbers side by side, each a mono value over its label. Together they lead to Progress. */
+@Composable
+private fun Figures(first: Figure, second: Figure, onClick: () -> Unit) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp),
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.tab_progress), onClick = onClick)
+            .padding(vertical = 4.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        listOf(first, second).forEach { figure ->
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    figure.value,
+                    style = MaterialTheme.typography.headlineSmall.mono().copy(fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                )
+                Text(
+                    figure.label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                )
+            }
+        }
+    }
+}
+
+/** The hold hint's mark: a ring with a dot, like a fingertip on the stone. */
+@Composable
+private fun HoldRing(color: Color) {
+    Canvas(Modifier.size(12.dp)) {
+        val stroke = 1.5.dp.toPx()
+        drawCircle(color, radius = size.minDimension / 2f - stroke / 2f, style = Stroke(stroke))
+        drawCircle(color, radius = size.minDimension / 2f - 2.5.dp.toPx() - stroke)
     }
 }
 
@@ -393,5 +448,22 @@ private fun rememberAppLabel(packageName: String): String {
         runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
         }.getOrDefault(packageName)
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(widthDp = 360, fontScale = 1.5f, showBackground = true, backgroundColor = 0xFFE9EAEE)
+@Composable
+private fun HomePanelLargeFontPreview() {
+    GlassSurface(Modifier.fillMaxWidth().padding(12.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomePanel(
+                status = HomeStatus.Ready,
+                state = HomeUiState(todaySavedMillis = 65 * 60_000L, streakMillis = 3 * 86_400_000L, loaded = true),
+                onLinkTag = {},
+                onOpenProgress = {},
+                onEmergency = {},
+                onResume = {},
+            )
+        }
     }
 }

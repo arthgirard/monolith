@@ -400,4 +400,8 @@
         <item quantity="one">%d gesperrte App</item>
         <item quantity="other">%d gesperrte Apps</item>
     </plurals>
+    <string name="home_hold_hint">Halte den Stein, um loszulegen</string>
+    <string name="home_stat_gained_today">heute gewonnen</string>
+    <string name="home_stat_away">weg</string>
+    <string name="home_stat_streak">Serie</string>
 </resources>

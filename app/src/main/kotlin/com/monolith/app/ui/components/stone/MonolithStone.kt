@@ -18,7 +18,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,8 +52,33 @@ fun MonolithStone(
     topInset: Dp = 0.dp,
     daySky: Boolean = false,
 ) {
+    val draw = rememberStoneSceneDraw(
+        light = light,
+        breathing = breathing,
+        showSky = showSky,
+        daySky = daySky,
+        slabIn = { stoneSlabRect(it, topInset.toPx()) },
+    )
+    Spacer(modifier.drawBehind(draw))
+}
+
+/**
+ * The scene a stone stands in, as one draw function: the sky (day, or Midnight fading in while
+ * [showSky], or deeper as [nightAtLeast] rises), the ground, and the stone in the rect [slabIn]
+ * picks for the canvas size. The same function paints a screen's background and, blurred,
+ * the glass over it. Animated values are read when drawing, so the function stays stable.
+ */
+@Composable
+fun rememberStoneSceneDraw(
+    light: StoneLightFrame,
+    breathing: Boolean,
+    showSky: Boolean,
+    daySky: Boolean,
+    nightAtLeast: Float = 0f,
+    slabIn: Density.(Size) -> Rect,
+): DrawScope.() -> Unit {
     val animationsEnabled = rememberAnimationsEnabled()
-    val sky by animateFloatAsState(
+    val sky = animateFloatAsState(
         targetValue = if (showSky) 1f else 0f,
         animationSpec = tween(if (animationsEnabled) 600 else 0),
         label = "sky",
@@ -63,16 +93,21 @@ fun MonolithStone(
     } else {
         remember { mutableFloatStateOf(0f) }
     }
-    Spacer(
-        modifier.drawWithCache {
-            val slab = stoneSlabRect(size, topInset.toPx())
-            val cache = StonePathCache()
-            onDrawBehind {
-                drawSceneSky(slab.horizonY, sky, daySky)
-                drawStoneAt(slab, light, if (breathing) coreBreath(phase.value) else 1f, cache)
-            }
-        },
-    )
+    // The breath's State is a different object once breathing starts: read it through a holder.
+    val currentPhase = rememberUpdatedState(phase)
+    val currentLight = rememberUpdatedState(light)
+    val currentBreathing = rememberUpdatedState(breathing)
+    val currentNight = rememberUpdatedState(nightAtLeast)
+    val currentSlab = rememberUpdatedState(slabIn)
+    val currentDaySky = rememberUpdatedState(daySky)
+    val cache = remember { StonePathCache() }
+    return remember {
+        {
+            val slab = currentSlab.value(this, size)
+            drawSceneSky(slab.horizonY, maxOf(sky.value, currentNight.value), currentDaySky.value)
+            drawStoneAt(slab, currentLight.value, if (currentBreathing.value) coreBreath(currentPhase.value.value) else 1f, cache)
+        }
+    }
 }
 
 @Preview(widthDp = 200, heightDp = 300, backgroundColor = 0xFFE9EAEE, showBackground = true)
