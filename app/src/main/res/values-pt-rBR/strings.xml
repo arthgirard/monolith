@@ -411,4 +411,5 @@
     <string name="friends_fact_unlocks">Apps desbloqueados</string>
     <string name="friends_fact_apps">Apps bloqueados</string>
     <string name="friends_fact_synced">Última sincronização</string>
+    <string name="navigate_back">Voltar</string>
 </resources>

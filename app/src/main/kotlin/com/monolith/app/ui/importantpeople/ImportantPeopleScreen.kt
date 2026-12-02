@@ -1,6 +1,5 @@
 package com.monolith.app.ui.importantpeople
 
-import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -14,17 +13,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -40,11 +36,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -82,18 +77,11 @@ fun ImportantPeopleScreen(
         viewModel.errors.collect { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = monolithTopBarColors(),
-                title = { Text(stringResource(R.string.important_people_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-            )
-        },
+    SceneScaffold(
+        title = stringResource(R.string.important_people_title),
+        onBack = onBack,
+        subtitle = stringResource(R.string.important_people_subtitle),
+        scrollable = false,
         snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
         floatingActionButton = {
             // Held back until the apps resolve: opened any sooner, the dialog's picker would be empty.
@@ -107,44 +95,35 @@ fun ImportantPeopleScreen(
                 }
             }
         },
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Text(
-                stringResource(R.string.important_people_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
-
-            // Rows wait for the installed apps: drawn before them, each one would show a bare package
-            // name and no icon, then jump once the labels arrive.
-            Crossfade(targetState = uiState.isLoading, modifier = Modifier.weight(1f), label = "people") { loading ->
-                if (loading) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+    ) {
+        // Rows wait for the installed apps: drawn before them, each one would show a bare package
+        // name and no icon, then jump once the labels arrive.
+        Crossfade(targetState = uiState.isLoading, modifier = Modifier.weight(1f), label = "people") { loading ->
+            if (loading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (uiState.people.isEmpty()) {
+                        Text(
+                            stringResource(R.string.important_people_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        )
                     }
-                } else {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        if (uiState.people.isEmpty()) {
-                            Text(
-                                stringResource(R.string.important_people_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            )
-                        }
 
-                        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 80.dp)) {
-                            items(uiState.people, key = { it.packageName + it.name + it.handle }) { person ->
-                                val app = uiState.installedApps.firstOrNull { it.packageName == person.packageName }
-                                PersonRow(
-                                    person = person,
-                                    app = app,
-                                    isAppBlocked = person.packageName in uiState.blockedPackages,
-                                    onEdit = { personBeingEdited = person },
-                                    onRemove = { viewModel.removePerson(person) },
-                                )
-                            }
+                    LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 80.dp)) {
+                        items(uiState.people, key = { it.packageName + it.name + it.handle }) { person ->
+                            val app = uiState.installedApps.firstOrNull { it.packageName == person.packageName }
+                            PersonRow(
+                                person = person,
+                                app = app,
+                                isAppBlocked = person.packageName in uiState.blockedPackages,
+                                onEdit = { personBeingEdited = person },
+                                onRemove = { viewModel.removePerson(person) },
+                            )
                         }
                     }
                 }

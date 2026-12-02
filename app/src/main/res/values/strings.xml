@@ -414,4 +414,5 @@
     <string name="friends_fact_unlocks">Unlocks</string>
     <string name="friends_fact_apps">Apps blocked</string>
     <string name="friends_fact_synced">Last synced</string>
+    <string name="navigate_back">Back</string>
 </resources>

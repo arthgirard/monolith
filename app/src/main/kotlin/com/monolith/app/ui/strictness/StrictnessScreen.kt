@@ -1,36 +1,29 @@
 package com.monolith.app.ui.strictness
 
-import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,101 +53,12 @@ fun StrictnessScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = monolithTopBarColors(),
-                title = {
-                    Text(
-                        if (onboardingStep != null) {
-                            stringResource(R.string.onboarding_configuration_title)
-                        } else {
-                            stringResource(R.string.strictness_title)
-                        },
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-                actions = {
-                    if (onboardingStep != null) {
-                        Text(
-                            stringResource(R.string.onboarding_step_indicator, onboardingStep.first, onboardingStep.second),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(end = 16.dp),
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (uiState.isLocked) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.errorContainer)
-                        .padding(12.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.settings_locked_banner),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    stringResource(R.string.strictness_subtitle),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                StrictnessLevel.entries.forEach { level ->
-                    LevelCard(
-                        level = level,
-                        selected = level == uiState.level,
-                        enabled = !uiState.isLocked,
-                        onClick = { viewModel.select(level) },
-                    )
-                }
-
-                SettingsGroup {
-                    SettingsToggleRow(
-                        label = stringResource(R.string.strictness_uninstall_guard_title),
-                        supporting = stringResource(R.string.strictness_uninstall_guard_desc),
-                        checked = uiState.uninstallGuard,
-                        onCheckedChange = viewModel::setUninstallGuard,
-                        enabled = !uiState.isLocked,
-                    )
-                }
-
-                // Said here rather than left for someone to discover. A screen offering a level
-                // called Absolute has to be honest about what it holds and what it cannot: App info
-                // and permissions are shut either way, with the guard off Monolith uninstalls like
-                // any other app, and even with it on a computer over ADB can still remove it.
-                Text(
-                    stringResource(
-                        if (uiState.uninstallGuard) {
-                            R.string.strictness_uninstall_guard_caveat
-                        } else {
-                            R.string.strictness_uninstall_caveat
-                        },
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
+    SceneScaffold(
+        title = stringResource(if (onboardingStep != null) R.string.onboarding_configuration_title else R.string.strictness_title),
+        onBack = onBack,
+        subtitle = stringResource(R.string.strictness_subtitle),
+        step = onboardingStep,
+        bottomBar = {
             if (onContinue != null) {
                 Button(
                     shape = MonolithButtonShape,
@@ -164,6 +68,57 @@ fun StrictnessScreen(
                     Text(stringResource(R.string.onboarding_continue))
                 }
             }
+        },
+    ) {
+        if (uiState.isLocked) {
+            Text(
+                stringResource(R.string.settings_locked_banner),
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .background(MaterialTheme.colorScheme.errorContainer, MonolithButtonShape)
+                    .padding(12.dp),
+            )
+        }
+        Column(
+            modifier = Modifier.padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            StrictnessLevel.entries.forEach { level ->
+                LevelCard(
+                    level = level,
+                    selected = level == uiState.level,
+                    enabled = !uiState.isLocked,
+                    onClick = { viewModel.select(level) },
+                )
+            }
+
+            SettingsGroup {
+                SettingsToggleRow(
+                    label = stringResource(R.string.strictness_uninstall_guard_title),
+                    supporting = stringResource(R.string.strictness_uninstall_guard_desc),
+                    checked = uiState.uninstallGuard,
+                    onCheckedChange = viewModel::setUninstallGuard,
+                    enabled = !uiState.isLocked,
+                )
+            }
+
+            // Said here rather than left for someone to discover. A screen offering a level
+            // called Absolute has to be honest about what it holds and what it cannot: App info
+            // and permissions are shut either way, with the guard off Monolith uninstalls like
+            // any other app, and even with it on a computer over ADB can still remove it.
+            Text(
+                stringResource(
+                    if (uiState.uninstallGuard) {
+                        R.string.strictness_uninstall_guard_caveat
+                    } else {
+                        R.string.strictness_uninstall_caveat
+                    },
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

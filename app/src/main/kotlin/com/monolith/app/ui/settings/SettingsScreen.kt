@@ -1,6 +1,5 @@
 package com.monolith.app.ui.settings
 
-import com.monolith.app.ui.components.monolithTopBarColors
 import java.time.ZonedDateTime
 import com.monolith.app.util.formatNextFire
 import com.monolith.app.util.appLocale
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -39,14 +36,11 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -133,123 +128,106 @@ fun SettingsScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = monolithTopBarColors(),
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-            )
-        },
+    SceneScaffold(
+        title = stringResource(R.string.settings_title),
+        onBack = onBack,
         snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-            ) {
-                val summary = viewModel.summary.collectAsState().value
-                val locale = appLocale()
+    ) {
+        val summary = viewModel.summary.collectAsState().value
+        val locale = appLocale()
 
-                GroupLabel(stringResource(R.string.settings_group_lock), first = true)
-                SettingsGroup {
-                    SettingsRow(
-                        icon = Icons.Filled.Apps,
-                        label = stringResource(R.string.manage_apps_cta),
-                        value = summary?.let { pluralStringResource(R.plurals.settings_apps_count, it.blockedCount, it.blockedCount) },
-                        locked = summary?.showsLock(SettingsEntry.BLOCKED_APPS) == true,
-                        onClick = onOpenApps,
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.People,
-                        label = stringResource(R.string.manage_important_people_cta),
-                        value = summary?.peopleCount?.toString(),
-                        onClick = onOpenPeople,
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.Schedule,
-                        label = stringResource(R.string.schedules_cta),
-                        value = summary?.let { scheduleValue(it, locale) },
-                        // A schedule is a lock that arrives on its own; without a tag it would
-                        // arrive with nothing to open it, so the row waits for one.
-                        enabled = summary?.tagLinked == true,
-                        onClick = onOpenSchedules,
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.Lock,
-                        label = stringResource(R.string.strictness_title),
-                        value = stringResource(uiState.strictness.labelRes),
-                        enabled = !uiState.isLocked,
-                        locked = summary?.showsLock(SettingsEntry.STRICTNESS) == true,
-                        onClick = onEditStrictness,
-                    )
-                }
-
-                GroupLabel(stringResource(R.string.settings_group_tag))
-                SettingsGroup {
-                    SettingsRow(
-                        icon = Icons.Filled.Nfc,
-                        label = stringResource(R.string.settings_tag),
-                        value = stringResource(
-                            if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
-                        ),
-                        enabled = !uiState.isLocked,
-                        locked = summary?.showsLock(SettingsEntry.TAG) == true,
-                        onClick = onLinkTag,
-                    )
-                }
-                BackupSection(
-                    state = backupState,
-                    isLocked = uiState.isLocked,
-                    onToggle = viewModel::setBackupEnabled,
-                    onRestore = { showRestore = true },
-                    // Re-linking the same tag rewrites both records.
-                    onSaveToTag = onLinkTag,
-                )
-
-                GroupLabel(stringResource(R.string.settings_group_app))
-                SettingsGroup {
-                    // Not behind the tag: it only changes what friends see.
-                    SettingsRow(
-                        icon = Icons.Filled.Person,
-                        label = stringResource(R.string.settings_name),
-                        value = displayName.ifEmpty { stringResource(R.string.settings_name_unset) },
-                        onClick = { showNameDialog = true },
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.Language,
-                        label = stringResource(R.string.settings_language),
-                        value = language?.displayName ?: stringResource(R.string.settings_language_system),
-                        onClick = { showLanguagePicker = true },
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.SystemUpdate,
-                        label = stringResource(R.string.update_check_cta),
-                        value = BuildConfig.VERSION_NAME,
-                        onClick = viewModel::checkForUpdates,
-                    )
-                }
-
-                Spacer(Modifier.height(32.dp))
-                Text(
-                    text = stringResource(R.string.copyright_notice),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            }
+        GroupLabel(stringResource(R.string.settings_group_lock), first = true)
+        SettingsGroup {
+            SettingsRow(
+                icon = Icons.Filled.Apps,
+                label = stringResource(R.string.manage_apps_cta),
+                value = summary?.let { pluralStringResource(R.plurals.settings_apps_count, it.blockedCount, it.blockedCount) },
+                locked = summary?.showsLock(SettingsEntry.BLOCKED_APPS) == true,
+                onClick = onOpenApps,
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Filled.People,
+                label = stringResource(R.string.manage_important_people_cta),
+                value = summary?.peopleCount?.toString(),
+                onClick = onOpenPeople,
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Filled.Schedule,
+                label = stringResource(R.string.schedules_cta),
+                value = summary?.let { scheduleValue(it, locale) },
+                // A schedule is a lock that arrives on its own; without a tag it would
+                // arrive with nothing to open it, so the row waits for one.
+                enabled = summary?.tagLinked == true,
+                onClick = onOpenSchedules,
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Filled.Lock,
+                label = stringResource(R.string.strictness_title),
+                value = stringResource(uiState.strictness.labelRes),
+                enabled = !uiState.isLocked,
+                locked = summary?.showsLock(SettingsEntry.STRICTNESS) == true,
+                onClick = onEditStrictness,
+            )
         }
+
+        GroupLabel(stringResource(R.string.settings_group_tag))
+        SettingsGroup {
+            SettingsRow(
+                icon = Icons.Filled.Nfc,
+                label = stringResource(R.string.settings_tag),
+                value = stringResource(
+                    if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
+                ),
+                enabled = !uiState.isLocked,
+                locked = summary?.showsLock(SettingsEntry.TAG) == true,
+                onClick = onLinkTag,
+            )
+        }
+        BackupSection(
+            state = backupState,
+            isLocked = uiState.isLocked,
+            onToggle = viewModel::setBackupEnabled,
+            onRestore = { showRestore = true },
+            // Re-linking the same tag rewrites both records.
+            onSaveToTag = onLinkTag,
+        )
+
+        GroupLabel(stringResource(R.string.settings_group_app))
+        SettingsGroup {
+            // Not behind the tag: it only changes what friends see.
+            SettingsRow(
+                icon = Icons.Filled.Person,
+                label = stringResource(R.string.settings_name),
+                value = displayName.ifEmpty { stringResource(R.string.settings_name_unset) },
+                onClick = { showNameDialog = true },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Filled.Language,
+                label = stringResource(R.string.settings_language),
+                value = language?.displayName ?: stringResource(R.string.settings_language_system),
+                onClick = { showLanguagePicker = true },
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Filled.SystemUpdate,
+                label = stringResource(R.string.update_check_cta),
+                value = BuildConfig.VERSION_NAME,
+                onClick = viewModel::checkForUpdates,
+            )
+        }
+
+        Spacer(Modifier.height(32.dp))
+        Text(
+            text = stringResource(R.string.copyright_notice),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
     }
 
     if (showRestore) {
@@ -403,9 +381,9 @@ private fun Context.findActivity(): Activity? = generateSequence(this) {
 private fun GroupLabel(text: String, first: Boolean = false) {
     Text(
         text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = if (first) 0.dp else 24.dp, bottom = 8.dp),
+        modifier = Modifier.padding(top = if (first) 12.dp else 20.dp, bottom = 4.dp),
     )
 }
 

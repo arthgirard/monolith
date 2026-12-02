@@ -410,4 +410,5 @@
     <string name="friends_fact_unlocks">Apps ontgrendeld</string>
     <string name="friends_fact_apps">Geblokkeerde apps</string>
     <string name="friends_fact_synced">Laatst gesynchroniseerd</string>
+    <string name="navigate_back">Terug</string>
 </resources>

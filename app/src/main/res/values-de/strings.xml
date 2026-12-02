@@ -410,4 +410,5 @@
     <string name="friends_fact_unlocks">Freigaben</string>
     <string name="friends_fact_apps">Gesperrte Apps</string>
     <string name="friends_fact_synced">Zuletzt synchronisiert</string>
+    <string name="navigate_back">Zurück</string>
 </resources>
