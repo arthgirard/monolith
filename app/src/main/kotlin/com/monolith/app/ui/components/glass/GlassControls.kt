@@ -28,6 +28,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -162,13 +165,21 @@ fun GlassButton(
 ) {
     val ink = MaterialTheme.colorScheme.onBackground.copy(alpha = glassButtonContentAlpha(enabled))
     GlassSurface(modifier = modifier, shape = CircleShape) {
+        // The whole pill takes the tap; the label wraps and sits centred, so the button is as
+        // wide as its words unless the caller stretches it.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = text },
+        )
         Row(
             modifier = Modifier
-                .fillMaxWidth()
+                .align(Alignment.Center)
+                // Read once, from the tap target above.
+                .clearAndSetSemantics { }
                 .heightIn(min = 52.dp)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
