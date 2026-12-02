@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.OffPalette
@@ -51,6 +52,9 @@ import com.monolith.app.ui.theme.rememberAnimationsEnabled
  * [showSky] paints the Midnight sky and ground behind the slab; without it the slab stands on
  * whatever is behind, with a faint horizon line. Every glow is a soft gradient, never a hard edge,
  * and no blur filter is used, so it draws the same on every API level the app supports.
+ *
+ * [topInset] keeps the monolith clear of a camera cutout on full-screen surfaces: the sky still
+ * fills the whole box, only the stone is laid out below the inset.
  */
 @Composable
 fun MonolithStone(
@@ -58,6 +62,7 @@ fun MonolithStone(
     breathing: Boolean,
     modifier: Modifier = Modifier,
     showSky: Boolean = light.climb > 0f,
+    topInset: Dp = 0.dp,
 ) {
     val animationsEnabled = rememberAnimationsEnabled()
     val sky by animateFloatAsState(
@@ -79,7 +84,7 @@ fun MonolithStone(
 
     Spacer(
         modifier.drawWithCache {
-            val g = StoneTransform(size)
+            val g = StoneTransform(size, topInset.toPx())
             val spiral = g.path(StoneGeometry.spiral, close = false)
             val core = g.path(StoneGeometry.core, close = true)
             val groovePx = StoneGeometry.glyphStroke * g.scale
@@ -101,12 +106,15 @@ fun MonolithStone(
     )
 }
 
-/** Maps the 100 x 150 view space onto the canvas: fit the height, centre horizontally. */
-private class StoneTransform(val size: Size) {
-    val scale = size.height / StoneGeometry.viewHeight
+/**
+ * Maps the 100 x 150 view space onto the canvas below [top]: fit the remaining height, centre
+ * horizontally.
+ */
+private class StoneTransform(val size: Size, private val top: Float = 0f) {
+    val scale = (size.height - top).coerceAtLeast(1f) / StoneGeometry.viewHeight
     private val left = (size.width - StoneGeometry.viewWidth * scale) / 2f
     fun x(v: Float) = left + v * scale
-    fun y(v: Float) = v * scale
+    fun y(v: Float) = top + v * scale
     fun at(p: StonePoint) = Offset(x(p.x), y(p.y))
     fun path(points: List<StonePoint>, close: Boolean) = Path().apply {
         points.forEachIndexed { i, p -> if (i == 0) moveTo(x(p.x), y(p.y)) else lineTo(x(p.x), y(p.y)) }

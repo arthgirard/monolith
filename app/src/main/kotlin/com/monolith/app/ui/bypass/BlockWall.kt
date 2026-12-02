@@ -3,6 +3,7 @@ package com.monolith.app.ui.bypass
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.components.stone.MonolithStone
+import com.monolith.app.ui.components.stone.fullScreenStoneInset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -100,6 +101,8 @@ fun BlockWall(
         landed = slabLanded,
         modifier = modifier,
         plinthColor = MaterialTheme.colorScheme.background,
+        // Most of the screen: the scene is the subject, and the ground only holds the ways out.
+        plinthHeightFraction = 0.72f,
         onLanded = {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             landed = true
@@ -110,6 +113,7 @@ fun BlockWall(
                 light = light,
                 breathing = light.core >= 1f,
                 showSky = true,
+                topInset = fullScreenStoneInset(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),

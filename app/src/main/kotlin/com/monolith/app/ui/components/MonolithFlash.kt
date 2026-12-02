@@ -3,6 +3,7 @@ package com.monolith.app.ui.components
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.components.stone.MonolithStone
+import com.monolith.app.ui.components.stone.fullScreenStoneInset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -87,12 +88,15 @@ fun MonolithFlash(
         modifier = modifier,
         dropMillis = MonolithMotion.FlashDropMillis,
         plinthColor = MaterialTheme.colorScheme.background,
+        // The whole screen: a flash has nothing to put on the ground.
+        plinthHeightFraction = 1f,
         onLanded = { landed = true },
         plinth = {
             MonolithStone(
                 light = light,
                 breathing = false,
                 showSky = stone == FlashStone.LIGHTING || stone == FlashStone.LIT,
+                topInset = fullScreenStoneInset(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
