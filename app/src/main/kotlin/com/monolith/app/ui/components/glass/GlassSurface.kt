@@ -1,0 +1,104 @@
+package com.monolith.app.ui.components.glass
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.monolith.app.ui.components.stone.drawSceneSky
+import com.monolith.app.ui.theme.GlassPanelShape
+import com.monolith.app.ui.theme.OffPalette
+
+/**
+ * Frosted glass over the screen's scene. Where a [LocalSceneBackdrop] exists and the device can
+ * blur, the surface draws that scene again behind itself, shifted to line up with the real one
+ * (it follows scrolling, since both positions are read in window space), and blurs it. Then the
+ * tint, a thin border and a highlight along the top edge. With no scene or no blur it is the
+ * same surface with a stronger tint.
+ */
+@Composable
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = GlassPanelShape,
+    lockedIn: Boolean = isLockedInTheme(),
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val backdrop = LocalSceneBackdrop.current
+    val blur = backdrop != null && blurSupported()
+    val style = glassStyle(lockedIn, blur)
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val shadowColor = if (lockedIn) Color.Black.copy(alpha = 0.6f) else OffPalette.text.copy(alpha = 0.30f)
+
+    Box(
+        modifier
+            .shadow(elevation = 14.dp, shape = shape, ambientColor = shadowColor, spotColor = shadowColor)
+            .onGloballyPositioned { origin = it.positionInWindow() }
+            .clip(shape),
+    ) {
+        if (blur && backdrop != null) {
+            // Its own layer, so the blur takes in only the scene and never the content on top.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .blur(style.blurRadius, BlurredEdgeTreatment.Rectangle)
+                    .drawBehind {
+                        val scene = backdrop.size
+                        if (scene.width <= 0f || scene.height <= 0f) return@drawBehind
+                        val shift = backdrop.originInWindow - origin
+                        val draw = backdrop.draw
+                        drawIntoCanvas { canvas ->
+                            canvas.save()
+                            canvas.translate(shift.x, shift.y)
+                            CanvasDrawScope().draw(this, layoutDirection, canvas, scene) { draw() }
+                            canvas.restore()
+                        }
+                    },
+            )
+        }
+        Box(
+            Modifier
+                .matchParentSize()
+                .drawBehind {
+                    drawRect(style.tint)
+                    drawLine(style.highlight, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx())
+                }
+                .border(1.dp, style.border, shape),
+        )
+        content()
+    }
+}
+
+@Preview(widthDp = 260, heightDp = 300)
+@Composable
+private fun GlassOverDayPreview() {
+    SceneBox(draw = { drawSceneSky(size.height * 0.5f, night = 0f) }, modifier = Modifier.size(260.dp, 300.dp)) {
+        GlassSurface(Modifier.size(220.dp, 120.dp), lockedIn = false) {}
+    }
+}
+
+@Preview(widthDp = 260, heightDp = 300)
+@Composable
+private fun GlassOverNightPreview() {
+    SceneBox(draw = { drawSceneSky(size.height * 0.5f, night = 1f) }, modifier = Modifier.size(260.dp, 300.dp)) {
+        GlassSurface(Modifier.size(220.dp, 120.dp), lockedIn = true) {}
+    }
+}
