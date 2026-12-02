@@ -1,5 +1,6 @@
 package com.monolith.app.ui.settings
 
+import com.monolith.app.widget.TimeSavedWidgetRefresher
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import java.time.ZonedDateTime
 import com.monolith.app.util.formatNextFire
@@ -250,6 +251,8 @@ fun SettingsScreen(
                 showLanguagePicker = false
                 if (picked == language) return@LanguagePicker
                 AppLocale.select(context, picked)
+                // The widget is drawn outside the app and keeps its words until its next update.
+                TimeSavedWidgetRefresher.refresh(context.applicationContext)
                 // From API 33 the platform recreates the visible activities itself once the
                 // per-app locale is set; below it, nothing does.
                 if (AppLocale.needsManualRecreate) activity?.recreate()

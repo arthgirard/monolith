@@ -18,17 +18,22 @@ class TimeSavedWidgetRefresher @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    fun refresh() {
-        val manager = AppWidgetManager.getInstance(context)
-        val component = ComponentName(context, TimeSavedWidgetProvider::class.java)
-        val ids = manager.getAppWidgetIds(component)
-        if (ids.isEmpty()) return
+    fun refresh() = refresh(context)
 
-        context.sendBroadcast(
-            Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
-                this.component = component
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            },
-        )
+    companion object {
+        /** Redraws every placed widget now; for callers outside injection (a language change). */
+        fun refresh(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, TimeSavedWidgetProvider::class.java)
+            val ids = manager.getAppWidgetIds(component)
+            if (ids.isEmpty()) return
+
+            context.sendBroadcast(
+                Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
+                    this.component = component
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                },
+            )
+        }
     }
 }

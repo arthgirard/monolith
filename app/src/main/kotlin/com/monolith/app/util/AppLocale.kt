@@ -64,6 +64,22 @@ object AppLocale {
         return context.createConfigurationContext(configuration)
     }
 
+    /**
+     * [context] with the chosen language applied on every API level, for code that runs outside
+     * an activity: the widget is drawn from a broadcast, whose context doesn't reliably carry the
+     * per-app language Android 13+ gives activities. Unlike [wrap] it leaves the process default
+     * alone.
+     */
+    fun wrapAlways(context: Context): Context {
+        val language = selected(context) ?: return context
+        val locale = Locale.forLanguageTag(language.tag)
+        val configuration = Configuration(context.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+        }
+        return context.createConfigurationContext(configuration)
+    }
+
     private fun storedTag(context: Context): String? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java)
