@@ -17,7 +17,7 @@ val MonolithShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(26.dp),
 )
 
 /**
@@ -27,3 +27,9 @@ val MonolithShapes = Shapes(
  * cards and rows around them.
  */
 val MonolithButtonShape = RoundedCornerShape(12.dp)
+
+/** One glass panel per screen, and glass dialogs. */
+val GlassPanelShape = RoundedCornerShape(26.dp)
+
+/** Bottom sheets: rounded on top only. */
+val GlassSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)

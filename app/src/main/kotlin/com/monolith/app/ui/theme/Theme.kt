@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
@@ -111,6 +112,12 @@ private val MidnightColors = darkColorScheme(
     inverseOnSurface = MidnightPalette.ground,
 )
 
+/**
+ * Whether the theme is Midnight. Glass reads this rather than comparing colours, which are
+ * mid-crossfade for a moment after every lock change.
+ */
+val LocalLockedIn = staticCompositionLocalOf { false }
+
 /** The scheme for Monolith's state: Off while it is off, Midnight while it is on. */
 fun monolithColorScheme(lockedIn: Boolean): ColorScheme = if (lockedIn) MidnightColors else OffColors
 
@@ -171,6 +178,10 @@ fun MonolithTheme(
         // TextStyle.Default -- i.e. Roboto. That is what a text field's *typed* input uses, while
         // its placeholder picks up bodyLarge from the decoration box. Providing it here keeps the
         // two in the same family.
-        CompositionLocalProvider(LocalTextStyle provides MonolithTypography.bodyLarge, content = content)
+        CompositionLocalProvider(
+            LocalTextStyle provides MonolithTypography.bodyLarge,
+            LocalLockedIn provides lockedIn,
+            content = content,
+        )
     }
 }

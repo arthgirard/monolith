@@ -17,7 +17,7 @@ class MonolithPaletteTest {
     }
 
     @Test fun off_values_match_spec() {
-        assertEquals(Color(0xFFEFF0F3), OffPalette.background)
+        assertEquals(Color(0xFFE9EAEE), OffPalette.background)
         assertEquals(Color(0xFF1B1D23), OffPalette.text)
         assertEquals(Color(0xFF26282F), OffPalette.slab)
         assertEquals(Color(0xFF686B75), OffPalette.lip)
@@ -26,7 +26,7 @@ class MonolithPaletteTest {
     }
 
     @Test fun scheme_follows_lock_state() {
-        assertEquals(OffPalette.background, monolithColorScheme(lockedIn = false).background)
+        assertEquals(DayPalette.ground, monolithColorScheme(lockedIn = false).background)
         assertEquals(MidnightPalette.ground, monolithColorScheme(lockedIn = true).background)
         assertEquals(MidnightPalette.light, monolithColorScheme(lockedIn = true).secondary)
         assertEquals(OffPalette.text, monolithColorScheme(lockedIn = false).secondary)
@@ -35,5 +35,23 @@ class MonolithPaletteTest {
     @Test fun data_colour_per_palette() {
         assertEquals(Color(0xFF4058C8), monolithColorScheme(lockedIn = false).tertiary)
         assertEquals(Color(0xFF8FA2F0), monolithColorScheme(lockedIn = true).tertiary)
+    }
+
+    @Test fun day_values_match_spec() {
+        assertEquals(Color(0xFFF7F7FA), DayPalette.skyTop)
+        assertEquals(Color(0xFFEEEFF4), DayPalette.skyMid)
+        assertEquals(Color(0xFFE1E2EA), DayPalette.skyLow)
+        assertEquals(Color(0xFFD2D4E0), DayPalette.horizon)
+        assertEquals(Color(0xFFE9EAEE), DayPalette.ground)
+    }
+
+    @Test fun glass_values_match_spec() {
+        assertEquals(0.42f, GlassPalette.offTintAlpha)
+        assertEquals(0.80f, GlassPalette.offFallbackAlpha)
+        assertEquals(0.42f, GlassPalette.nightTintAlpha)
+        assertEquals(0.85f, GlassPalette.nightFallbackAlpha)
+        assertEquals(Color(0xFF181E30), GlassPalette.nightTint)
+        assertEquals(Color.White.copy(alpha = 0.65f), GlassPalette.offBorder)
+        assertEquals(Color(0xFFD8D7EE).copy(alpha = 0.14f), GlassPalette.nightBorder)
     }
 }

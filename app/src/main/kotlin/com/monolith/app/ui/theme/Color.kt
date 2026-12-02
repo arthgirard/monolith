@@ -8,7 +8,8 @@ import androidx.compose.ui.graphics.Color
 
 /** Monolith off: pale cool grey ground, graphite ink, the stone unlit. */
 object OffPalette {
-    val background = Color(0xFFEFF0F3)
+    /** The page under a scene is its ground. */
+    val background = Color(0xFFE9EAEE)
     val text = Color(0xFF1B1D23)
     /** Grouped rows and cards sit on the background in true white. */
     val card = Color(0xFFFFFFFF)
@@ -24,6 +25,35 @@ object OffPalette {
 
     /** The one colour data gets (chart bars, the friends live dot). Nothing else uses it. */
     val data = Color(0xFF4058C8)
+}
+
+/** Monolith off, as a scene: a pale day sky down to a lavender-grey horizon, and the ground. */
+object DayPalette {
+    val skyTop = Color(0xFFF7F7FA)
+    val skyMid = Color(0xFFEEEFF4)
+    val skyLow = Color(0xFFE1E2EA)
+    val horizon = Color(0xFFD2D4E0)
+    val ground = Color(0xFFE9EAEE)
+}
+
+/**
+ * Frosted glass over the scene. The tint alphas are for a blurred backdrop; without blur (below
+ * Android 12) the fallback alphas make the surface opaque enough to read over the sharp scene.
+ */
+object GlassPalette {
+    val offTint = Color.White
+    const val offTintAlpha = 0.42f
+    const val offFallbackAlpha = 0.80f
+    val offBorder = Color.White.copy(alpha = 0.65f)
+    val offHighlight = Color.White.copy(alpha = 0.75f)
+    val offSelected = Color.White.copy(alpha = 0.85f)
+
+    val nightTint = Color(0xFF181E30)
+    const val nightTintAlpha = 0.42f
+    const val nightFallbackAlpha = 0.85f
+    val nightBorder = Color(0xFFD8D7EE).copy(alpha = 0.14f)
+    val nightHighlight = Color(0xFFD8D7EE).copy(alpha = 0.10f)
+    val nightSelected = Color(0xFFD8D7EE).copy(alpha = 0.18f)
 }
 
 /** Monolith locked in: deep navy sky to a slate horizon, Pearl light, a white core. */
