@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.glass.OutlinedPillButton
 import com.monolith.app.ui.components.glass.SegmentedPicker
-import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
@@ -70,7 +70,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -265,14 +264,10 @@ fun FriendsScreen(
                         )
                     }
 
-                    GlassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = -PanelOverlap)
-                            .padding(horizontal = 12.dp),
-                    ) {
+                    // On the ground under the stones, no panel.
+                    run {
                         Column(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+                            modifier = Modifier.padding(start = GroundInset, end = GroundInset, top = 8.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             when {
@@ -287,7 +282,7 @@ fun FriendsScreen(
                                 else -> {
                                     if (rows.isNotEmpty()) {
                                         val you = stringResource(R.string.friends_you)
-                                        CircleRow(count = rows.size, scroll = circleScroll, bleed = PanelInset) { index ->
+                                        CircleRow(count = rows.size, scroll = circleScroll, bleed = GroundInset) { index ->
                                             Text(
                                                 circleLabel(rows[index], you),
                                                 style = MaterialTheme.typography.labelSmall,
@@ -310,7 +305,7 @@ fun FriendsScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(TabPillReservedHeight - PanelOverlap))
+                    Spacer(Modifier.height(TabPillReservedHeight))
                 }
                 val eased by rememberEasedPullOffset(pull)
                 val thresholdPx = with(LocalDensity.current) { PullToRefreshDefaults.PositionalThreshold.toPx() }
@@ -452,9 +447,12 @@ private fun JoinContent(busy: Boolean, knownName: String, viewModel: FriendsView
         }
     }
     HorizontalDivider()
-    Button(onClick = { viewModel.create(ShareAll, newName) }, enabled = nameValid && !busy, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.friends_create))
-    }
+    GlassButton(
+        text = stringResource(R.string.friends_create),
+        onClick = { viewModel.create(ShareAll, newName) },
+        enabled = nameValid && !busy,
+        modifier = Modifier.fillMaxWidth(),
+    )
     // The same restore as Settings: a code with a backup brings back history and setup too.
     TextButton(onClick = { showRestore = true }) { Text(stringResource(R.string.friends_restore)) }
     if (showRestore) RestoreDialog(onDismiss = { showRestore = false })
@@ -546,11 +544,12 @@ private fun AloneCard(inviteCode: String) {
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(if (copier.copied) R.string.friends_copied else R.string.friends_copy))
                 }
-                Button(onClick = { shareInvite(context, inviteCode) }, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(R.string.friends_share))
-                }
+                GlassButton(
+                    text = stringResource(R.string.friends_share),
+                    onClick = { shareInvite(context, inviteCode) },
+                    leadingIcon = Icons.Outlined.Share,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -701,10 +700,8 @@ private fun rememberEasedPullOffset(state: PullToRefreshState): State<Float> {
 /** One slot per member in the circle, and the width each name gets under its stone. */
 private val SlotWidth = 56.dp
 private val CircleHeight = 92.dp
-/** How far the panel rises over the stones' feet: their foot and glow, never the carving. */
-private val PanelOverlap = 16.dp
-/** The panel's side margin plus its padding: names inside it bleed out by this to line up. */
-private val PanelInset = 26.dp
+/** The ground content's side padding: the names row bleeds out by this to line up with the stones. */
+private val GroundInset = 24.dp
 /** Where the horizon sits before anything is measured. */
 private val DefaultHorizon = 160.dp
 private val MemberStoneHeight = 64.dp

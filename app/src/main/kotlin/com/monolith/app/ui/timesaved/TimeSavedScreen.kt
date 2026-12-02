@@ -17,7 +17,6 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.HairlineAlpha
 import com.monolith.app.ui.components.glass.SegmentedPicker
-import com.monolith.app.ui.components.glass.GlassSurface
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
@@ -124,7 +123,7 @@ fun TimeSavedScreen(
                 selected = uiState.periodType,
                 label = { stringResource(periodLabelRes(it)) },
                 onSelect = viewModel::selectPeriodType,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -164,8 +163,8 @@ fun TimeSavedScreen(
                 }
             }
 
-            // The chart's slot: the scene draws the bars here, standing on the horizon at its foot. The
-            // panel starts at the horizon, never over it: covering the bars' feet hid short days whole.
+            // The chart's slot: the scene draws the bars here, standing on the horizon at its foot.
+            // Nothing is drawn over the bars: the labels and records start below the horizon.
             Spacer(
                 Modifier
                     .fillMaxWidth()
@@ -175,12 +174,9 @@ fun TimeSavedScreen(
                     .onGloballyPositioned { chartInWindow = it.boundsInWindow() },
             )
 
-            GlassSurface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-            ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            // On the ground, no panel: labels under their bars, then the records.
+            run {
+                Column(Modifier.padding(start = ChartInset, end = ChartInset, top = 12.dp, bottom = 12.dp)) {
                     val locale = appLocale()
                     val labels = buckets.mapIndexedNotNull { index, bucket ->
                         bucketLabel(uiState.periodType, index, bucket.bucketStartMillis, locale)?.let { index to it }
@@ -203,7 +199,7 @@ fun TimeSavedScreen(
     }
 }
 
-/** The chart's side margin: the panel's 12dp plus its 14dp padding, so the labels sit under their bars. */
+/** The chart's side margin, shared by the labels so they sit under their bars. */
 private val ChartInset = 26.dp
 private val ChartHeight = 140.dp
 
