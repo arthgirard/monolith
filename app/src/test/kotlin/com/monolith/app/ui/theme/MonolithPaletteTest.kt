@@ -54,4 +54,10 @@ class MonolithPaletteTest {
         assertEquals(Color.White.copy(alpha = 0.65f), GlassPalette.offBorder)
         assertEquals(Color(0xFFD8D7EE).copy(alpha = 0.14f), GlassPalette.nightBorder)
     }
+
+    @Test
+    fun window_bars_follow_the_scene() {
+        assertEquals(DayPalette.skyTop to DayPalette.ground, windowBarColors(lockedIn = false))
+        assertEquals(MidnightPalette.skyTop to MidnightPalette.ground, windowBarColors(lockedIn = true))
+    }
 }

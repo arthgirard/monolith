@@ -74,9 +74,6 @@
     <string name="save">Salva</string>
 
     <!-- Activation without the tag -->
-    <string name="activate_confirm_title">Attivare Monolith?</string>
-    <string name="activate_confirm_body">Il blocco parte subito. Per spegnerlo serve il tag, quindi sappia dov\'è.</string>
-    <string name="activate_confirm_start">Attiva</string>
     <string name="next_scheduled_prefix">Prossimo blocco</string>
 
     <!-- Schedules -->
@@ -353,16 +350,13 @@
     <string name="tab_progress">Progressi</string>
     <string name="tab_friends">Amici</string>
     <string name="home_ready_title">Quando vuoi</string>
-    <string name="home_ready_body">Tocca il tuo tag per iniziare.</string>
     <string name="home_locked_title">Concentrato</string>
-    <string name="home_locked_body">%1$s lontano dal telefono.</string>
     <string name="home_emergency_link">Devi uscire? Opzioni di emergenza</string>
     <string name="home_lock_in_cta">Inizia</string>
     <plurals name="streak_days">
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>
     </plurals>
-    <string name="friends_live_caption">concentrato ora</string>
     <string name="settings_group_lock">Il tuo blocco</string>
     <string name="settings_group_tag">Tag e backup</string>
     <string name="settings_group_app">App</string>

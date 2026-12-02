@@ -75,9 +75,6 @@
     <string name="copyright_notice" translatable="false">© Arthur Girard 2026</string>
 
     <!-- Activation without the tag -->
-    <string name="activate_confirm_title">Turn Monolith on?</string>
-    <string name="activate_confirm_body">Blocking starts right away. Turning it back off needs your tag, so make sure you know where it is.</string>
-    <string name="activate_confirm_start">Turn on</string>
     <string name="next_scheduled_prefix">Next block</string>
 
     <!-- Schedules -->
@@ -356,16 +353,13 @@
     <string name="tab_friends">Friends</string>
     <string name="home_wordmark" translatable="false">monolith</string>
     <string name="home_ready_title">Ready when you are</string>
-    <string name="home_ready_body">Tap your tag to lock in.</string>
     <string name="home_locked_title">Locked in</string>
-    <string name="home_locked_body">%1$s away from your phone.</string>
     <string name="home_emergency_link">Need out? Emergency options</string>
     <string name="home_lock_in_cta">Lock in</string>
     <plurals name="streak_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="friends_live_caption">locked in now</string>
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
     <string name="settings_group_app">App</string>

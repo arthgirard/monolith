@@ -74,9 +74,6 @@
     <string name="save">Opslaan</string>
 
     <!-- Activation without the tag -->
-    <string name="activate_confirm_title">Monolith aanzetten?</string>
-    <string name="activate_confirm_body">Het blok begint meteen. Uitzetten vraagt uw tag, dus weet waar die ligt.</string>
-    <string name="activate_confirm_start">Aanzetten</string>
     <string name="next_scheduled_prefix">Volgend blok</string>
 
     <!-- Schedules -->
@@ -352,16 +349,13 @@
     <string name="tab_progress">Voortgang</string>
     <string name="tab_friends">Vrienden</string>
     <string name="home_ready_title">Klaar wanneer jij het bent</string>
-    <string name="home_ready_body">Tik je tag aan om te beginnen.</string>
     <string name="home_locked_title">Gefocust</string>
-    <string name="home_locked_body">%1$s weg van je telefoon.</string>
     <string name="home_emergency_link">Moet je eruit? Noodopties</string>
     <string name="home_lock_in_cta">Beginnen</string>
     <plurals name="streak_days">
         <item quantity="one">%d dag</item>
         <item quantity="other">%d dagen</item>
     </plurals>
-    <string name="friends_live_caption">nu gefocust</string>
     <string name="settings_group_lock">Jouw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>
     <string name="settings_group_app">App</string>

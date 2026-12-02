@@ -74,9 +74,6 @@
     <string name="save">Speichern</string>
 
     <!-- Activation without the tag -->
-    <string name="activate_confirm_title">Monolith einschalten?</string>
-    <string name="activate_confirm_body">Blockieren beginnt sofort. Zum Ausschalten brauchen Sie Ihren Tag, also sollten Sie wissen, wo er liegt.</string>
-    <string name="activate_confirm_start">Einschalten</string>
     <string name="next_scheduled_prefix">Nächste Sperre</string>
 
     <!-- Schedules -->
@@ -352,16 +349,13 @@
     <string name="tab_progress">Fortschritt</string>
     <string name="tab_friends">Freunde</string>
     <string name="home_ready_title">Bereit, wenn du es bist</string>
-    <string name="home_ready_body">Tippe deinen Tag an, um loszulegen.</string>
     <string name="home_locked_title">Fokussiert</string>
-    <string name="home_locked_body">%1$s weg vom Handy.</string>
     <string name="home_emergency_link">Musst du raus? Notfalloptionen</string>
     <string name="home_lock_in_cta">Loslegen</string>
     <plurals name="streak_days">
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
-    <string name="friends_live_caption">gerade fokussiert</string>
     <string name="settings_group_lock">Deine Sperre</string>
     <string name="settings_group_tag">Tag und Backup</string>
     <string name="settings_group_app">App</string>

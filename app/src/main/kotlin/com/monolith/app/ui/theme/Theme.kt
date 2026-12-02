@@ -156,8 +156,9 @@ fun MonolithTheme(
             val previousNav = window.navigationBarColor
             val previousLightStatus = insets.isAppearanceLightStatusBars
             val previousLightNav = insets.isAppearanceLightNavigationBars
-            window.statusBarColor = target.background.toArgb()
-            window.navigationBarColor = target.background.toArgb()
+            val (statusBar, navigationBar) = windowBarColors(lockedIn)
+            window.statusBarColor = statusBar.toArgb()
+            window.navigationBarColor = navigationBar.toArgb()
             insets.isAppearanceLightStatusBars = !lockedIn
             insets.isAppearanceLightNavigationBars = !lockedIn
             onDispose {
@@ -185,3 +186,7 @@ fun MonolithTheme(
         )
     }
 }
+
+/** The system bars continue the scene: the status bar is the top of the sky, the navigation bar the ground. */
+internal fun windowBarColors(lockedIn: Boolean): Pair<Color, Color> =
+    if (lockedIn) MidnightPalette.skyTop to MidnightPalette.ground else DayPalette.skyTop to DayPalette.ground
