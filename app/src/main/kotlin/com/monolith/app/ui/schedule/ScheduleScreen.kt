@@ -1,5 +1,8 @@
 package com.monolith.app.ui.schedule
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassFab
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
@@ -22,7 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,10 +37,8 @@ import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
@@ -75,13 +75,11 @@ fun ScheduleScreen(
         subtitle = stringResource(R.string.schedules_subtitle),
         scrollable = false,
         floatingActionButton = {
-            FloatingActionButton(
+            GlassFab(
+                icon = Icons.Filled.Add,
+                contentDescription = stringResource(R.string.schedules_add_cta),
                 onClick = { editing = EditorTarget(null) },
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.schedules_add_cta))
-            }
+            )
         },
     ) {
         if (uiState.schedules.isEmpty()) {

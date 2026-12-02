@@ -1,5 +1,8 @@
 package com.monolith.app.ui.onboarding
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -15,10 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.res.stringResource
@@ -29,7 +29,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.domain.model.DISPLAY_NAME_MAX_LENGTH
 import com.monolith.app.domain.model.isValidDisplayName
-import com.monolith.app.ui.theme.MonolithButtonShape
 
 /**
  * The first configuration step: what friends will see. Asked here, once, so that creating or
@@ -67,14 +66,12 @@ fun NameScreen(
         subtitle = stringResource(R.string.onboarding_name_subtitle),
         step = onboardingStep,
         bottomBar = {
-            Button(
-                shape = MonolithButtonShape,
+            GlassButton(
+                text = stringResource(R.string.onboarding_continue),
                 onClick = submit,
                 enabled = valid && !busy,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
-            ) {
-                Text(stringResource(R.string.onboarding_continue))
-            }
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            )
         },
     ) {
         Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

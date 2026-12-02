@@ -1,5 +1,8 @@
 package com.monolith.app.ui.nfclink
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,10 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.domain.model.TagLinkMode
-import com.monolith.app.ui.theme.MonolithButtonShape
 import com.monolith.app.util.formatDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,9 +118,7 @@ fun NfcLinkScreen(
                             )
                         }
                         Spacer(Modifier.height(24.dp))
-                        Button(onClick = onLinked ?: onBack, modifier = Modifier.fillMaxWidth(), shape = MonolithButtonShape) {
-                            Text(stringResource(R.string.onboarding_continue))
-                        }
+                        GlassButton(text = stringResource(R.string.onboarding_continue), onClick = onLinked ?: onBack, modifier = Modifier.fillMaxWidth())
                     }
 
                     NfcLinkStatus.Checking, NfcLinkStatus.Restoring, is NfcLinkStatus.Restored -> {
@@ -153,9 +150,7 @@ fun NfcLinkScreen(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                         Spacer(Modifier.height(24.dp))
-                        Button(onClick = viewModel::restore, modifier = Modifier.fillMaxWidth(), shape = MonolithButtonShape) {
-                            Text(stringResource(R.string.tag_restore_cta))
-                        }
+                        GlassButton(text = stringResource(R.string.tag_restore_cta), onClick = viewModel::restore, modifier = Modifier.fillMaxWidth())
                         TextButton(onClick = viewModel::startFresh, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.tag_start_fresh))
                         }
@@ -168,9 +163,7 @@ fun NfcLinkScreen(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = viewModel::tryAgain, shape = MonolithButtonShape) {
-                            Text(stringResource(R.string.tag_try_again))
-                        }
+                        GlassButton(text = stringResource(R.string.tag_try_again), onClick = viewModel::tryAgain)
                         // The code on the tag could not be checked: overwriting it may lose the only way back.
                         TextButton(onClick = { confirmFresh = true }) {
                             Text(stringResource(R.string.tag_start_fresh))
@@ -223,9 +216,7 @@ fun NfcLinkScreen(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = viewModel::retry, shape = MonolithButtonShape) {
-                            Text(stringResource(R.string.cancel))
-                        }
+                        GlassButton(text = stringResource(R.string.cancel), onClick = viewModel::retry)
                     }
                 }
             }
@@ -233,7 +224,8 @@ fun NfcLinkScreen(
 
         val settled = status is NfcLinkStatus.Success || status is NfcLinkStatus.Restored || status == NfcLinkStatus.Restoring
         if (onSkip != null && !settled) {
-            Button(onClick = onSkip, modifier = Modifier.fillMaxWidth(), shape = MonolithButtonShape) {
+            // Plain: while the screen waits for a tap there is nothing to press, so nothing floats.
+            TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.not_now_cta))
             }
         }

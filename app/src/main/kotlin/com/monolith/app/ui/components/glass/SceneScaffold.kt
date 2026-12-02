@@ -1,5 +1,7 @@
 package com.monolith.app.ui.components.glass
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -22,10 +24,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,20 +38,24 @@ import com.monolith.app.R
 import com.monolith.app.ui.components.stone.drawSceneSky
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 
-/** How far a secondary screen's panel rises over the horizon. */
-private val PanelOverlap = 24.dp
-
-/** The header's least height, so the sky band is about 120dp even with a short title. */
+/** The header's least height. */
 private val MinHeader = 96.dp
+
+/** The least band of sky, so a short title still stands in a sky of about 120dp. */
+private val MinSky = 120.dp
+
+/** Where the horizon falls: at the header's foot, never higher than the least sky. */
+internal fun scaffoldHorizon(headerHeightPx: Float, minHeaderPx: Float): Float = maxOf(headerHeightPx, minHeaderPx)
 
 /**
  * A secondary screen: a short scene (a band of sky down to the horizon, ground below, no stone),
- * the back arrow and [title] over the sky, then one glass panel rising over the horizon holding
- * [content]. The scene stays put; the page scrolls over it.
+ * the back arrow and [title] over the sky, then [content] straight on the ground. No panel: glass
+ * is kept for the screen's one main button ([bottomBar], [floatingActionButton]). The scene stays
+ * put; the page scrolls over it.
  *
  * Onboarding screens pass [step] ("2 of 5") and [subtitle], which sit in the sky under the title.
- * [bottomBar] holds a fixed action (onboarding's Continue). With [scrollable] false the panel
- * fills the rest of the screen and [content] scrolls itself (a lazy list).
+ * [bottomBar] holds a fixed action (onboarding's Continue). With [scrollable] false the content
+ * fills the rest of the screen and scrolls itself (a lazy list).
  */
 @Composable
 fun SceneScaffold(
@@ -74,10 +78,9 @@ fun SceneScaffold(
     )
     // The header's height doesn't change as the page scrolls, so the horizon under it stays fixed.
     var headerHeight by remember { mutableIntStateOf(0) }
-    val overlapPx = with(LocalDensity.current) { PanelOverlap.toPx() }
-    val minHorizonPx = with(LocalDensity.current) { (MinHeader + PanelOverlap).toPx() }
+    val minSkyPx = with(LocalDensity.current) { MinSky.toPx() }
     val backdrop = rememberSceneBackdrop {
-        drawSceneSky(maxOf(headerHeight + overlapPx, minHorizonPx), night)
+        drawSceneSky(scaffoldHorizon(headerHeight.toFloat(), minSkyPx), night)
     }
 
     CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
@@ -101,20 +104,16 @@ fun SceneScaffold(
                         step = step,
                         modifier = Modifier.onSizeChanged { headerHeight = it.height },
                     )
-                    GlassSurface(
+                    if (headerHeight in 1 until minSkyPx.toInt()) {
+                        Spacer(Modifier.height(with(LocalDensity.current) { (minSkyPx - headerHeight).toDp() }))
+                    }
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .then(if (scrollable) Modifier else Modifier.weight(1f)),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(if (scrollable) Modifier else Modifier.fillMaxSize())
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            content = content,
-                        )
-                    }
+                            .then(if (scrollable) Modifier else Modifier.weight(1f))
+                            .padding(start = 24.dp, end = 24.dp, top = 12.dp),
+                        content = content,
+                    )
                     Spacer(Modifier.height(if (scrollable) 24.dp else 12.dp))
                 }
             }

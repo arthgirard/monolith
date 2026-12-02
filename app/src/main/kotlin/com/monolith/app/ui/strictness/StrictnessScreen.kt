@@ -1,5 +1,7 @@
 package com.monolith.app.ui.strictness
 
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,14 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.res.stringResource
@@ -60,13 +60,11 @@ fun StrictnessScreen(
         step = onboardingStep,
         bottomBar = {
             if (onContinue != null) {
-                Button(
-                    shape = MonolithButtonShape,
+                GlassButton(
+                    text = stringResource(R.string.onboarding_continue),
                     onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
-                ) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+                )
             }
         },
     ) {

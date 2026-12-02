@@ -1,5 +1,8 @@
 package com.monolith.app.ui.importantpeople
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassFab
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -31,7 +34,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,11 +44,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
@@ -86,13 +86,11 @@ fun ImportantPeopleScreen(
         floatingActionButton = {
             // Held back until the apps resolve: opened any sooner, the dialog's picker would be empty.
             AnimatedVisibility(visible = !uiState.isLoading, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-                FloatingActionButton(
+                GlassFab(
+                    icon = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.important_people_add_cta),
                     onClick = { showAddDialog = true },
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary,
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.important_people_add_cta))
-                }
+                )
             }
         },
     ) {

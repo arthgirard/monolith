@@ -1,5 +1,8 @@
 package com.monolith.app.ui.appselector
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -17,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,10 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
@@ -65,13 +65,11 @@ fun AppSelectorScreen(
         scrollable = false,
         bottomBar = {
             if (onContinue != null) {
-                Button(
-                    shape = MonolithButtonShape,
+                GlassButton(
+                    text = stringResource(R.string.onboarding_continue),
                     onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
-                ) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+                )
             }
         },
     ) {
