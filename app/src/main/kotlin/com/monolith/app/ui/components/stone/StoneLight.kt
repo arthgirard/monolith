@@ -38,6 +38,15 @@ object StoneTiming {
 
     /** How long the core takes to go out at the start of a drain. */
     const val CoreOutMillis = 200
+
+    /**
+     * Holding the stone to lock in: the light climbs faster than a tag-tap lock-in, since the
+     * finger has to stay down the whole time.
+     */
+    const val HoldClimbMillis = 1200
+
+    /** The shortest drain after a hold is let go, so a brief touch still reads as light leaving. */
+    const val HoldDrainMinMillis = 150
 }
 
 // Symmetric, so the light is halfway up at half time: it neither leaps nor crawls at the start.
@@ -65,10 +74,40 @@ fun stoneLightAt(
     }
 }
 
+/** The light [heldMillis] into a hold from dark: the climb only, the core waits for the lock. */
+fun holdLightAt(heldMillis: Long): StoneLightFrame = holdClimbFrom(0f, heldMillis)
+
+/**
+ * A hold that started with the light already at [fromClimb] (a press during a drain): the rest
+ * of the climb, in the share of [StoneTiming.HoldClimbMillis] that is left.
+ */
+internal fun holdClimbFrom(fromClimb: Float, heldMillis: Long): StoneLightFrame {
+    val duration = holdDurationFrom(fromClimb)
+    if (duration <= 0L) return StoneLightFrame(1f, 0f)
+    val t = (heldMillis.coerceAtLeast(0L).toFloat() / duration).coerceIn(0f, 1f)
+    return StoneLightFrame(fromClimb + (1f - fromClimb) * ClimbEasing.transform(t), 0f)
+}
+
+/** How long a hold starting at [fromClimb] must last to reach the top. */
+internal fun holdDurationFrom(fromClimb: Float): Long =
+    (StoneTiming.HoldClimbMillis * (1f - fromClimb.coerceIn(0f, 1f))).toLong()
+
+/** The light [elapsedMillis] after a hold let go at [fromClimb]: back down to dark. */
+fun holdDrainAt(fromClimb: Float, elapsedMillis: Long): StoneLightFrame {
+    val duration = holdDrainDuration(fromClimb)
+    val t = (elapsedMillis.coerceAtLeast(0L).toFloat() / duration).coerceIn(0f, 1f)
+    return StoneLightFrame(fromClimb * (1f - ClimbEasing.transform(t)), 0f)
+}
+
+/** A drain's length, in proportion to how far the light had climbed. */
+internal fun holdDrainDuration(fromClimb: Float): Long =
+    maxOf(StoneTiming.HoldDrainMinMillis.toLong(), (StoneTiming.DrainMillis * fromClimb.coerceIn(0f, 1f)).toLong())
+
 /**
  * The stone's light, following [lit]. The first composition shows the current state as it is;
  * after that, turning on runs the climb and turning off runs the drain. With animations off
- * (system-wide or [animate] false) it snaps.
+ * (system-wide or [animate] false) it snaps. [snapNext] snaps the next change too: after a hold
+ * the light has already climbed, and must not climb again when the lock arrives.
  */
 @Composable
 fun rememberStoneLight(
@@ -76,6 +115,7 @@ fun rememberStoneLight(
     animate: Boolean = true,
     climbMillis: Int = StoneTiming.ClimbMillis,
     coreMillis: Int = StoneTiming.CoreMillis,
+    snapNext: Boolean = false,
 ): State<StoneLightFrame> {
     val animationsEnabled = rememberAnimationsEnabled()
     val frame = remember { mutableStateOf(if (lit) StoneLightFrame.Lit else StoneLightFrame.Dark) }
@@ -85,7 +125,7 @@ fun rememberStoneLight(
         if (lit == shown) return@LaunchedEffect
         shown = lit
         val end = if (lit) StoneLightFrame.Lit else StoneLightFrame.Dark
-        if (!animate || !animationsEnabled) {
+        if (!animate || !animationsEnabled || snapNext) {
             frame.value = end
             return@LaunchedEffect
         }

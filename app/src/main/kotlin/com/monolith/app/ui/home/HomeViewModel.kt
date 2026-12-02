@@ -209,10 +209,15 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Turns Monolith on without a tag. There is no matching "deactivate" -- that stays tag-only. */
-    fun activate() {
+    /**
+     * Turns Monolith on without a tag. There is no matching "deactivate" -- that stays tag-only.
+     * [onResult] hears whether it came on, so a hold on the stone can drain its light if not.
+     */
+    fun activate(onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
-            if (activateBlockMode()) _events.tryEmit(HomeEvent.Toggled(nowActive = true))
+            val on = activateBlockMode()
+            if (on) _events.tryEmit(HomeEvent.Toggled(nowActive = true))
+            onResult(on)
         }
     }
 }
