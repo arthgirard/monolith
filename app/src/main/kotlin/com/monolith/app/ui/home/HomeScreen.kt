@@ -1,5 +1,11 @@
 package com.monolith.app.ui.home
 
+import com.monolith.app.ui.components.streakValue
+import com.monolith.app.ui.components.StatBlock
+import com.monolith.app.ui.components.Stat
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
 import com.monolith.app.ui.theme.MonolithBrandStyle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -21,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -64,7 +68,6 @@ import com.monolith.app.util.formatDuration
 import com.monolith.app.util.formatNextFire
 import kotlinx.coroutines.launch
 
-private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
 
 /**
  * Home is the monolith and nothing else: the stone on its horizon, one headline, one line of
@@ -173,16 +176,19 @@ fun HomeScreen(
                             R.string.home_ready_title
                         },
                     ),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 StatusLine(status, uiState, onLinkTag)
-                Chips(
-                    todayMillis = uiState.todaySavedMillis,
-                    streakMillis = uiState.streakMillis,
+                Spacer(Modifier.height(8.dp))
+                // Two facts as type, not pills; together they are the way into Progress.
+                StatBlock(
+                    stats = listOf(
+                        Stat(stringResource(R.string.time_saved_today), formatDuration(uiState.todaySavedMillis)),
+                        Stat(stringResource(R.string.time_saved_stat_streak), streakValue(uiState.streakMillis)),
+                    ),
                     onClick = onOpenProgress,
                 )
-                Spacer(Modifier.height(8.dp))
                 when (status) {
                     HomeStatus.Loading -> Unit
                     HomeStatus.Ready -> PrimaryAction(stringResource(R.string.home_lock_in_cta)) { showActivateConfirm = true }
@@ -262,7 +268,7 @@ private fun StatusLine(status: HomeStatus, state: HomeUiState, onLinkTag: () -> 
                 Text(
                     "${stringResource(R.string.next_scheduled_prefix)} ${formatNextFire(fire, appLocale())}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    color = secondary,
                 )
             }
         }
@@ -279,43 +285,20 @@ private fun StatusLine(status: HomeStatus, state: HomeUiState, onLinkTag: () -> 
     }
 }
 
-/** Time gained today and the streak. Both open Progress. */
-@Composable
-private fun Chips(todayMillis: Long, streakMillis: Long, onClick: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(stringResource(R.string.home_chip_today, formatDuration(todayMillis)), onClick)
-        val days = (streakMillis / DAY_MILLIS).toInt()
-        val streak = if (days >= 1) {
-            pluralStringResource(R.plurals.streak_days, days, days)
-        } else {
-            formatDuration(streakMillis)
-        }
-        Chip(streak, onClick)
-    }
-}
-
-@Composable
-private fun Chip(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Text(text, style = MaterialTheme.typography.labelMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
-    }
-}
-
-/** The one thing to do from Home while off, in the thumb zone. */
+/**
+ * The one thing to do from Home while off, in the thumb zone. Outlined rather than filled: the
+ * stone is the screen's weight, and a solid slab of ink under it would compete.
+ */
 @Composable
 private fun PrimaryAction(label: String, onClick: () -> Unit) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
         shape = MonolithButtonShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 52.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge)
     }

@@ -366,7 +366,6 @@
     <string name="home_locked_body">%1$s longe do celular.</string>
     <string name="home_emergency_link">Precisa sair? Opções de emergência</string>
     <string name="home_lock_in_cta">Começar</string>
-    <string name="home_chip_today">%1$s hoje</string>
     <plurals name="streak_days">
         <item quantity="one">%d dia</item>
         <item quantity="other">%d dias</item>
