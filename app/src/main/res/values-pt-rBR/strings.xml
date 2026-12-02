@@ -405,4 +405,10 @@
     <string name="home_stat_gained_today">ganho hoje</string>
     <string name="home_stat_away">longe</string>
     <string name="home_stat_streak">sequência</string>
+    <string name="friends_you">você</string>
+    <string name="friends_fact_streak">Sequência</string>
+    <string name="friends_fact_bypasses">Desbloqueios de emergência</string>
+    <string name="friends_fact_unlocks">Apps desbloqueados</string>
+    <string name="friends_fact_apps">Apps bloqueados</string>
+    <string name="friends_fact_synced">Última sincronização</string>
 </resources>

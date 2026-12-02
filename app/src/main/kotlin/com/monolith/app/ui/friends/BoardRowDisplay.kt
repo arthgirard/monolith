@@ -40,3 +40,30 @@ fun boardRowDetails(row: BoardRow, nowMillis: Long): List<RowDetail> {
         }
     }
 }
+
+/**
+ * The one fact a row shows under the name: "not sharing" when nothing is shared, otherwise the
+ * first detail (a running streak first, then bypasses, unlocks, apps, how stale the numbers are).
+ */
+fun boardRowPrimaryFact(row: BoardRow, nowMillis: Long): RowDetail? = boardRowDetails(row, nowMillis).firstOrNull()
+
+/** Everything an expanded row lists, one fact per line. Nothing for a member who shares nothing. */
+fun boardRowExpandedFacts(row: BoardRow, nowMillis: Long): List<RowDetail> =
+    if (sharesNoStats(row)) emptyList() else boardRowDetails(row, nowMillis)
+
+/** Whether tapping the row opens it: more than its one fact to show, or apps to go to. */
+fun boardRowExpands(row: BoardRow, nowMillis: Long): Boolean =
+    !sharesNoStats(row) && (boardRowExpandedFacts(row, nowMillis).size > 1 || boardRowOpensApps(row))
+
+/** The name under a member's stone: "you" for this member. */
+fun circleLabel(row: BoardRow, you: String): String = if (row.isMe) you else row.name
+
+/** Which member a row is, across refreshes and reorders. Names are unique within a group. */
+fun memberKey(row: BoardRow): String = if (row.isMe) "\u0000me" else row.name
+
+/** The open row after the board refreshes: still open if that member is still there. */
+fun expandedAfterRefresh(expanded: String?, rows: List<BoardRow>): String? =
+    expanded?.takeIf { key -> rows.any { memberKey(it) == key } }
+
+/** One row open at a time: tapping the open one closes it, tapping another moves there. */
+fun toggleExpanded(current: String?, key: String): String? = if (current == key) null else key

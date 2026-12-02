@@ -74,6 +74,8 @@ data class FriendsUiState(
     val nowMillis: Long = System.currentTimeMillis(),
     /** The member whose blocked apps are open on their own page. */
     val appsOf: BoardRow? = null,
+    /** The board row opened in place, by [memberKey]; null when every row is closed. */
+    val expanded: String? = null,
 ) {
     val groups: List<GroupInfo> get() = identity?.groups.orEmpty()
     val selectedGroup: GroupInfo? get() = groups.find { it.id == selectedGroupId }
@@ -116,6 +118,7 @@ class FriendsViewModel @Inject constructor(
                         // it (a not_member drop fell back to another group), close it, don't retarget.
                         sheet = if (selected == null || (moved && it.sheet == FriendsSheet.SETTINGS)) null else it.sheet,
                         rows = if (switched) emptyList() else it.rows,
+                        expanded = if (switched) null else it.expanded,
                         boardStatus = if (switched) BoardStatus.LOADING else it.boardStatus,
                         message = if (appeared && it.message == FriendsMessage.REMOVED) null else it.message,
                     )
@@ -181,7 +184,9 @@ class FriendsViewModel @Inject constructor(
             val current = state.value
             if (current.window != window || current.identity?.token != token || current.selectedGroupId != groupId) return@launch
             when (result) {
-                is LeaderboardResult.Ok -> state.update { it.copy(rows = result.value, boardStatus = BoardStatus.READY) }
+                is LeaderboardResult.Ok -> state.update {
+                    it.copy(rows = result.value, boardStatus = BoardStatus.READY, expanded = expandedAfterRefresh(it.expanded, result.value))
+                }
                 is LeaderboardResult.Err -> state.update {
                     when {
                         // The repository cleared the identity and left the removal notice.
@@ -272,5 +277,10 @@ class FriendsViewModel @Inject constructor(
                 state.update { it.copy(busy = false, message = message) }
             }
         }
+    }
+
+    /** Opens [key]'s row in place, or closes it if it is the open one. */
+    fun toggleExpanded(key: String) {
+        state.update { it.copy(expanded = toggleExpanded(it.expanded, key)) }
     }
 }

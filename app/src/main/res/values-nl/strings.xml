@@ -404,4 +404,10 @@
     <string name="home_stat_gained_today">vandaag gewonnen</string>
     <string name="home_stat_away">weg</string>
     <string name="home_stat_streak">reeks</string>
+    <string name="friends_you">jij</string>
+    <string name="friends_fact_streak">Reeks</string>
+    <string name="friends_fact_bypasses">Noodontgrendelingen</string>
+    <string name="friends_fact_unlocks">Apps ontgrendeld</string>
+    <string name="friends_fact_apps">Geblokkeerde apps</string>
+    <string name="friends_fact_synced">Laatst gesynchroniseerd</string>
 </resources>

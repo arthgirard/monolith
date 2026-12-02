@@ -1,7 +1,43 @@
 package com.monolith.app.ui.friends
 
-import com.monolith.app.ui.components.monolithTopBarColors
-import com.monolith.app.ui.components.UnderlineTabs
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import com.monolith.app.ui.components.glass.GlassPillButton
+import com.monolith.app.ui.components.glass.GlassSegmentedPicker
+import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.LocalSceneBackdrop
+import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.glass.isLockedInTheme
+import com.monolith.app.ui.components.glass.rememberSceneBackdrop
+import com.monolith.app.ui.components.glass.sceneBackdrop
+import com.monolith.app.ui.components.stone.StoneGeometry
+import com.monolith.app.ui.components.stone.StoneLightFrame
+import com.monolith.app.ui.components.stone.StonePathCache
+import com.monolith.app.ui.components.stone.drawSceneSky
+import com.monolith.app.ui.components.stone.drawStoneAt
+import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Check
@@ -26,7 +62,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -43,19 +78,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -74,8 +104,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -149,61 +179,138 @@ fun FriendsScreen(
         }
     }
 
+    // The scene: sky to the horizon the members' stones stand on, ground below. The stones are
+    // part of it, so the panel rising over their feet blurs them. Slots are measured in window
+    // space and drawn in the scene's.
+    val stoneSlots = remember { mutableStateMapOf<Int, Rect>() }
+    var horizonInWindow by remember { mutableStateOf(Float.NaN) }
+    var sceneOrigin by remember { mutableStateOf(Offset.Zero) }
+    val lockedIn = isLockedInTheme()
+    val night by animateFloatAsState(if (lockedIn) 1f else 0f, label = "night")
+    val glow = MaterialTheme.colorScheme.tertiary
+    val stoneCache = remember { StonePathCache() }
+    val rows = uiState.rows
+    val backdrop = rememberSceneBackdrop {
+        val horizon = if (horizonInWindow.isNaN()) DefaultHorizon.toPx() else horizonInWindow - sceneOrigin.y
+        drawSceneSky(horizon, night)
+        if (group != null) {
+            rows.forEachIndexed { index, row ->
+                val slot = stoneSlots[index]?.translate(-sceneOrigin) ?: return@forEachIndexed
+                drawMemberStone(slot, row.active, glow, stoneCache)
+            }
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.friends_title)) },
-                colors = monolithTopBarColors(),
-                actions = {
-                    if (group != null) {
-                        GroupMenu(
-                            groups = uiState.groups,
-                            selected = group,
-                            onSelect = viewModel::selectGroup,
-                            onAdd = { viewModel.openSheet(FriendsSheet.ADD) },
-                        )
-                    }
-                },
-            )
-        },
-        snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
+        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabPillReservedHeight)) },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (group != null) {
-                // Held above the scroll so the period every number covers stays in sight.
-                UnderlineTabs(
-                    items = listOf(BoardWindow.DAY, BoardWindow.WEEK, BoardWindow.MONTH),
-                    selected = uiState.window,
-                    label = { stringResource(windowLabelRes(it)) },
-                    onSelect = viewModel::selectWindow,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
+        CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
+                    .onGloballyPositioned { sceneOrigin = it.positionInWindow() }
+                    .sceneBackdrop(backdrop)
                     .clipToBounds()
                     .nestedScroll(pull.nestedScrollConnection),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                        .verticalScroll(rememberScrollState()),
                 ) {
-                    when {
-                        !uiState.loaded -> Unit
-                        group == null -> {
-                            // While a sheet is open it shows the message itself, right where the action was.
-                            if (uiState.sheet == null && messageText != null) {
-                                Text(messageText, color = MaterialTheme.colorScheme.error)
-                            }
-                            JoinContent(uiState.busy, uiState.displayName, viewModel)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.friends_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (group != null) {
+                            GroupMenu(
+                                groups = uiState.groups,
+                                selected = group,
+                                onSelect = viewModel::selectGroup,
+                                onAdd = { viewModel.openSheet(FriendsSheet.ADD) },
+                            )
                         }
-                        else -> BoardContent(uiState, group, viewModel, onOpenApps = { row -> viewModel.showApps(row); onOpenApps() })
                     }
+
+                    val circleScroll = rememberScrollState()
+                    if (group != null && rows.isNotEmpty()) {
+                        // The circle: one slot per member, in board order; the scene draws a stone in each.
+                        CircleRow(
+                            count = rows.size,
+                            scroll = circleScroll,
+                            modifier = Modifier
+                                .padding(top = 12.dp)
+                                .onGloballyPositioned { horizonInWindow = it.boundsInWindow().bottom },
+                        ) { index ->
+                            Box(
+                                Modifier
+                                    .size(SlotWidth, CircleHeight)
+                                    .onGloballyPositioned { stoneSlots[index] = it.boundsInWindow() },
+                            )
+                        }
+                    } else {
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(if (group != null) CircleHeight else 72.dp)
+                                .onGloballyPositioned { horizonInWindow = it.boundsInWindow().bottom },
+                        )
+                    }
+
+                    GlassSurface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(y = -PanelOverlap)
+                            .padding(horizontal = 12.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            when {
+                                !uiState.loaded -> Unit
+                                group == null -> {
+                                    // While a sheet is open it shows the message itself, right where the action was.
+                                    if (uiState.sheet == null && messageText != null) {
+                                        Text(messageText, color = MaterialTheme.colorScheme.error)
+                                    }
+                                    JoinContent(uiState.busy, uiState.displayName, viewModel)
+                                }
+                                else -> {
+                                    if (rows.isNotEmpty()) {
+                                        val you = stringResource(R.string.friends_you)
+                                        CircleRow(count = rows.size, scroll = circleScroll, bleed = PanelInset) { index ->
+                                            Text(
+                                                circleLabel(rows[index], you),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier.width(SlotWidth),
+                                            )
+                                        }
+                                    }
+                                    GlassSegmentedPicker(
+                                        items = listOf(BoardWindow.DAY, BoardWindow.WEEK, BoardWindow.MONTH),
+                                        selected = uiState.window,
+                                        label = { stringResource(windowLabelRes(it)) },
+                                        onSelect = viewModel::selectWindow,
+                                    )
+                                    BoardContent(uiState, group, viewModel, onOpenApps = { row -> viewModel.showApps(row); onOpenApps() })
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(TabPillReservedHeight - PanelOverlap))
                 }
                 val eased by rememberEasedPullOffset(pull)
                 val thresholdPx = with(LocalDensity.current) { PullToRefreshDefaults.PositionalThreshold.toPx() }
@@ -259,21 +366,14 @@ private fun GroupMenu(
     val labels = groupLabels(groups)
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(
+        val label = labels.getValue(selected.id)
+        // A group that is still just its invite code shows it as the data it is.
+        GlassPillButton(
+            text = label.text,
             onClick = { open = true },
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        ) {
-            val label = labels.getValue(selected.id)
-            Text(
-                label.text,
-                // A group that is still just its invite code shows it as the data it is.
-                style = if (label.isCode) MaterialTheme.typography.labelLarge.mono() else MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
-            )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-        }
+            trailingIcon = Icons.Filled.ArrowDropDown,
+            mono = label.isCode,
+        )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             groups.forEach { group ->
                 val label = labels.getValue(group.id)
@@ -380,7 +480,6 @@ internal fun ShareToggles(share: ShareSettings, enabled: Boolean, onChange: (Sha
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BoardContent(uiState: FriendsUiState, group: GroupInfo, viewModel: FriendsViewModel, onOpenApps: (BoardRow) -> Unit) {
     if (uiState.boardStatus == BoardStatus.FAILED) {
@@ -389,22 +488,18 @@ private fun BoardContent(uiState: FriendsUiState, group: GroupInfo, viewModel: F
     }
     if (group.memberCount <= 1) AloneCard(group.inviteCode)
     if (uiState.rows.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsGroup {
-                uiState.rows.forEachIndexed { index, row ->
-                    if (index > 0) SettingsDivider(startInset = 0.dp)
-                    BoardRowItem(row, uiState.nowMillis, uiState.window, onOpenApps = { onOpenApps(row) })
-                }
-            }
-            if (uiState.rows.any(::showsLiveDot)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.tertiary, CircleShape))
-                    Text(
-                        stringResource(R.string.friends_live_caption),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        Column {
+            uiState.rows.forEachIndexed { index, row ->
+                if (index > 0) SettingsDivider(startInset = 0.dp)
+                val key = memberKey(row)
+                BoardRowItem(
+                    row = row,
+                    nowMillis = uiState.nowMillis,
+                    window = uiState.window,
+                    expanded = uiState.expanded == key,
+                    onToggle = { viewModel.toggleExpanded(key) },
+                    onOpenApps = { onOpenApps(row) },
+                )
             }
         }
     }
@@ -468,63 +563,106 @@ private val RankWidth = 28.dp
  * readouts and icons did, in words. When they share their blocked apps the whole row opens them.
  */
 @Composable
-private fun BoardRowItem(row: BoardRow, nowMillis: Long, window: BoardWindow, onOpenApps: () -> Unit) {
+private fun BoardRowItem(
+    row: BoardRow,
+    nowMillis: Long,
+    window: BoardWindow,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onOpenApps: () -> Unit,
+) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val opens = boardRowOpensApps(row)
-    val details = boardRowDetails(row, nowMillis).map { detailText(it, window, nowMillis) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (opens) Modifier.clickable(onClickLabel = stringResource(R.string.friends_row_apps), onClick = onOpenApps) else Modifier)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // A hidden rank leaves its column empty: the names still line up, and nothing reads as a value.
-        Text(
-            row.rank?.toString().orEmpty(),
-            style = MaterialTheme.typography.bodyMedium.mono(),
-            color = muted,
-            modifier = Modifier.width(RankWidth),
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val expands = boardRowExpands(row, nowMillis)
+    val fact = boardRowPrimaryFact(row, nowMillis)?.let { detailText(it, window, nowMillis) }
+    // The lit stone says who is locked in; TalkBack hears it on the row.
+    val activeLabel = stringResource(R.string.block_mode_active)
+    Column(Modifier.fillMaxWidth().animateContentSize(animationSpec = tween(if (rememberAnimationsEnabled()) 220 else 0))) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (expands) Modifier.clickable(onClick = onToggle) else Modifier)
+                .then(if (showsLiveDot(row)) Modifier.semantics { stateDescription = activeLabel } else Modifier)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // A hidden rank leaves its column empty: the names still line up, and nothing reads as a value.
+            Text(
+                row.rank?.toString().orEmpty(),
+                style = MaterialTheme.typography.bodySmall.mono(),
+                color = muted,
+                modifier = Modifier.width(RankWidth),
+            )
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     row.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Normal,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = 15.sp,
+                        fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Medium,
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
                 )
-                if (showsLiveDot(row)) {
-                    Spacer(Modifier.width(8.dp))
-                    ActiveDot()
+                if (fact != null) {
+                    Text(fact, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (details.isNotEmpty()) {
-                Text(
-                    details.joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = muted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+            row.savedMillis?.let { saved ->
+                Spacer(Modifier.width(12.dp))
+                Text(formatDuration(saved), style = MaterialTheme.typography.bodyLarge.mono().copy(fontSize = 15.sp))
+            }
+            if (expands) {
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = muted,
+                    modifier = Modifier.padding(start = 4.dp).size(20.dp),
                 )
             }
         }
-        row.savedMillis?.let { saved ->
-            Spacer(Modifier.width(12.dp))
-            Text(formatDuration(saved), style = MaterialTheme.typography.bodyLarge.mono())
-        }
-        if (opens) {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = muted,
-                modifier = Modifier.padding(start = 4.dp).size(20.dp),
-            )
+        if (expanded) {
+            Column(
+                modifier = Modifier.padding(start = RankWidth, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                boardRowExpandedFacts(row, nowMillis).forEach { detail ->
+                    val (label, value) = factLine(detail, nowMillis)
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
+                        Text(value, style = MaterialTheme.typography.bodyMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
+                    }
+                }
+                if (boardRowOpensApps(row)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenApps)
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.friends_row_apps),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
         }
     }
+}
+
+/** An expanded row's line: what the fact is, and its value. */
+@Composable
+private fun factLine(detail: RowDetail, nowMillis: Long): Pair<String, String> = when (detail) {
+    RowDetail.NotSharing -> stringResource(R.string.friends_row_not_sharing) to ""
+    is RowDetail.Streak -> stringResource(R.string.friends_fact_streak) to formatDuration(detail.millis)
+    is RowDetail.Bypasses -> stringResource(R.string.friends_fact_bypasses) to detail.count.toString()
+    is RowDetail.Unlocks -> stringResource(R.string.friends_fact_unlocks) to detail.count.toString()
+    is RowDetail.Apps -> stringResource(R.string.friends_fact_apps) to detail.count.toString()
+    RowDetail.NeverSynced -> stringResource(R.string.friends_fact_synced) to stringResource(R.string.friends_row_never_synced)
+    is RowDetail.SyncedAt -> stringResource(R.string.friends_fact_synced) to formatRelativeTime(detail.atMillis, nowMillis, appLocale())
 }
 
 @Composable
@@ -536,30 +674,6 @@ private fun detailText(detail: RowDetail, window: BoardWindow, nowMillis: Long):
     is RowDetail.Apps -> pluralStringResource(R.plurals.friends_detail_apps, detail.count, detail.count)
     RowDetail.NeverSynced -> stringResource(R.string.friends_row_never_synced)
     is RowDetail.SyncedAt -> formatRelativeTime(detail.atMillis, nowMillis, appLocale())
-}
-
-private val ActiveDotSize = 7.dp
-
-/**
- * The accent, spent on the one thing every row shows whatever its member shares: Monolith is on
- * for them.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ActiveDot() {
-    val label = stringResource(R.string.block_mode_active)
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(label) } },
-        state = rememberTooltipState(),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(ActiveDotSize)
-                .background(MaterialTheme.colorScheme.tertiary, CircleShape)
-                .semantics { contentDescription = label },
-        )
-    }
 }
 
 /**
@@ -582,4 +696,75 @@ private fun rememberEasedPullOffset(state: PullToRefreshState): State<Float> {
         }
     }
     return eased.asState()
+}
+
+/** One slot per member in the circle, and the width each name gets under its stone. */
+private val SlotWidth = 56.dp
+private val CircleHeight = 92.dp
+/** How far the panel rises over the stones' feet. */
+private val PanelOverlap = 48.dp
+/** The panel's side margin plus its padding: names inside it bleed out by this to line up. */
+private val PanelInset = 26.dp
+/** Where the horizon sits before anything is measured. */
+private val DefaultHorizon = 160.dp
+private val MemberStoneHeight = 64.dp
+
+/**
+ * [count] slots spread across the screen's width, scrolling sideways with [scroll] once they no
+ * longer fit. The stones and the names under them both use it, with the same [scroll], so they
+ * line up. [bleed] widens the row past its parent's padding by that much on each side.
+ */
+@Composable
+private fun CircleRow(
+    count: Int,
+    scroll: ScrollState,
+    modifier: Modifier = Modifier,
+    bleed: Dp = 0.dp,
+    slot: @Composable (Int) -> Unit,
+) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val extra = bleed.roundToPx()
+                val wide = constraints.copy(
+                    minWidth = constraints.minWidth + 2 * extra,
+                    maxWidth = constraints.maxWidth + 2 * extra,
+                )
+                val placeable = measurable.measure(wide)
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+            },
+    ) {
+        Row(
+            modifier = Modifier
+                .horizontalScroll(scroll)
+                .widthIn(min = maxWidth)
+                .padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            repeat(count) { slot(it) }
+        }
+    }
+}
+
+/** A member's stone standing at the foot of [slot], lit with a glow at its foot while they are locked in. */
+private fun DrawScope.drawMemberStone(slot: Rect, active: Boolean, glow: Color, cache: StonePathCache) {
+    val height = MemberStoneHeight.toPx()
+    val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
+    val centre = slot.center.x
+    if (active) {
+        val glowWidth = 70.dp.toPx()
+        val glowHeight = 14.dp.toPx()
+        val foot = Offset(centre, slot.bottom)
+        scale(scaleX = 1f, scaleY = glowHeight / glowWidth, pivot = foot) {
+            drawCircle(
+                brush = Brush.radialGradient(0f to glow.copy(alpha = 0.9f), 0.7f to Color.Transparent, center = foot, radius = glowWidth / 2f),
+                radius = glowWidth / 2f,
+                center = foot,
+            )
+        }
+    }
+    val slab = Rect(centre - width / 2f, slot.bottom - height, centre + width / 2f, slot.bottom)
+    drawStoneAt(slab, if (active) StoneLightFrame.Lit else StoneLightFrame.Dark, 1f, cache)
 }

@@ -405,4 +405,10 @@
     <string name="home_stat_gained_today">ganado hoy</string>
     <string name="home_stat_away">fuera</string>
     <string name="home_stat_streak">racha</string>
+    <string name="friends_you">tú</string>
+    <string name="friends_fact_streak">Racha</string>
+    <string name="friends_fact_bypasses">Desbloqueos de emergencia</string>
+    <string name="friends_fact_unlocks">Apps desbloqueadas</string>
+    <string name="friends_fact_apps">Apps bloqueadas</string>
+    <string name="friends_fact_synced">Última sincronización</string>
 </resources>
