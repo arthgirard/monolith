@@ -1,5 +1,6 @@
 package com.monolith.app.ui.timesaved
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.HorizontalDivider
@@ -108,8 +109,7 @@ fun TimeSavedScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .onGloballyPositioned { sceneOrigin = it.positionInWindow() }
-                .sceneBackdrop(backdrop)
-                .verticalScroll(rememberScrollState()),
+                .sceneBackdrop(backdrop),
         ) {
             Text(
                 stringResource(R.string.time_saved_title),
@@ -174,8 +174,15 @@ fun TimeSavedScreen(
                     .onGloballyPositioned { chartInWindow = it.boundsInWindow() },
             )
 
-            // On the ground, no panel: labels under their bars, then the records.
-            run {
+            // On the ground, no panel: labels under their bars, then the records. The sky above
+            // stays put; only this scrolls, cut at the horizon.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clipToBounds()
+                    .verticalScroll(rememberScrollState()),
+            ) {
                 Column(Modifier.padding(start = ChartInset, end = ChartInset, top = 12.dp, bottom = 12.dp)) {
                     val locale = appLocale()
                     val labels = buckets.mapIndexedNotNull { index, bucket ->
@@ -193,8 +200,8 @@ fun TimeSavedScreen(
                         Record(streakValue(uiState.streakMillis), stringResource(R.string.time_saved_stat_streak), Modifier.weight(1f))
                     }
                 }
+                Spacer(Modifier.height(TabPillReservedHeight))
             }
-            Spacer(Modifier.height(TabPillReservedHeight))
         }
     }
 }

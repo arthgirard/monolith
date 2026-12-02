@@ -1,5 +1,9 @@
 package com.monolith.app.ui.components.glass
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,12 +28,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,8 +46,8 @@ private val MinHeader = 96.dp
 /** The least band of sky, so a short title still stands in a sky of about 120dp. */
 private val MinSky = 120.dp
 
-/** Where the horizon falls: at the header's foot, never higher than the least sky. */
-internal fun scaffoldHorizon(headerHeightPx: Float, minHeaderPx: Float): Float = maxOf(headerHeightPx, minHeaderPx)
+/** Where the horizon falls: at the header's foot (below the status bar), never higher than the least sky. */
+internal fun scaffoldHorizon(headerBottomPx: Float, minSkyPx: Float): Float = maxOf(headerBottomPx, minSkyPx)
 
 /**
  * A secondary screen: a short scene (a band of sky down to the horizon, ground below, no stone),
@@ -76,12 +78,15 @@ fun SceneScaffold(
         tween(if (rememberAnimationsEnabled()) 600 else 0),
         label = "night",
     )
-    // The header's height doesn't change as the page scrolls, so the horizon under it stays fixed.
-    var headerHeight by remember { mutableIntStateOf(0) }
+    // Where the header ends, in the window. The header never scrolls, so the horizon under it
+    // stays put and the page slides beneath it.
+    var headerBottomInWindow by remember { mutableFloatStateOf(0f) }
     val minSkyPx = with(LocalDensity.current) { MinSky.toPx() }
-    val backdrop = rememberSceneBackdrop {
-        drawSceneSky(scaffoldHorizon(headerHeight.toFloat(), minSkyPx), night)
+    lateinit var backdrop: SceneBackdrop
+    backdrop = rememberSceneBackdrop {
+        drawSceneSky(scaffoldHorizon(headerBottomInWindow - backdrop.originInWindow.y, minSkyPx), night)
     }
+    val headerBottom = headerBottomInWindow - backdrop.originInWindow.y
 
     CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
         Box(modifier.fillMaxSize().sceneBackdrop(backdrop)) {
@@ -94,27 +99,38 @@ fun SceneScaffold(
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .padding(padding)
-                        .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                        .padding(padding),
                 ) {
                     SceneHeader(
                         title = title,
                         onBack = onBack,
                         subtitle = subtitle,
                         step = step,
-                        modifier = Modifier.onSizeChanged { headerHeight = it.height },
+                        modifier = Modifier.onGloballyPositioned {
+                            headerBottomInWindow = it.boundsInWindow().bottom
+                        },
                     )
-                    if (headerHeight in 1 until minSkyPx.toInt()) {
-                        Spacer(Modifier.height(with(LocalDensity.current) { (minSkyPx - headerHeight).toDp() }))
+                    if (headerBottom > 0f && headerBottom < minSkyPx) {
+                        Spacer(Modifier.height(with(LocalDensity.current) { (minSkyPx - headerBottom).toDp() }))
                     }
+                    // The ground. Only this scrolls, and it is cut at the horizon: rows slide
+                    // under the horizon line instead of carrying the sky away with them.
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .then(if (scrollable) Modifier else Modifier.weight(1f))
-                            .padding(start = 24.dp, end = 24.dp, top = 12.dp),
-                        content = content,
-                    )
-                    Spacer(Modifier.height(if (scrollable) 24.dp else 12.dp))
+                            .weight(1f)
+                            .clipToBounds()
+                            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (scrollable) Modifier else Modifier.weight(1f))
+                                .padding(start = 24.dp, end = 24.dp, top = 12.dp),
+                            content = content,
+                        )
+                        Spacer(Modifier.height(if (scrollable) 24.dp else 12.dp))
+                    }
                 }
             }
         }

@@ -214,11 +214,7 @@ fun FriendsScreen(
                     .clipToBounds()
                     .nestedScroll(pull.nestedScrollConnection),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                ) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -264,8 +260,15 @@ fun FriendsScreen(
                         )
                     }
 
-                    // On the ground under the stones, no panel.
-                    run {
+                    // On the ground under the stones, no panel. The title and the stones stay put;
+                    // only this scrolls, cut at the horizon.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .clipToBounds()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
                         Column(
                             modifier = Modifier.padding(start = GroundInset, end = GroundInset, top = 8.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -304,8 +307,8 @@ fun FriendsScreen(
                                 }
                             }
                         }
+                        Spacer(Modifier.height(TabPillReservedHeight))
                     }
-                    Spacer(Modifier.height(TabPillReservedHeight))
                 }
                 val eased by rememberEasedPullOffset(pull)
                 val thresholdPx = with(LocalDensity.current) { PullToRefreshDefaults.PositionalThreshold.toPx() }

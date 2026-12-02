@@ -1,5 +1,6 @@
 package com.monolith.app.ui.onboarding
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import com.monolith.app.ui.components.glass.GlassButton
@@ -90,23 +91,27 @@ fun OnboardingScreen(
 
     // The Home scene, the stone dark on its horizon: the first thing a new user sees is the object
     // the whole app turns on. The horizon is high and the stone small, so the steps read on flat
-    // ground below it. The stone scrolls away with the page, so the list never passes over it.
-    val scroll = rememberScrollState()
+    // ground below it. The stone stays put; the list scrolls under the horizon, never over it.
     val sceneDraw = rememberStoneSceneDraw(
         light = StoneLightFrame.Dark,
         breathing = false,
         showSky = false,
         daySky = true,
-        slabIn = { canvas -> onboardingSlab(canvas, StoneTop.toPx() - scroll.value, StoneHeight.toPx()) },
+        slabIn = { canvas -> onboardingSlab(canvas, StoneTop.toPx(), StoneHeight.toPx()) },
     )
     SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scroll),
+                .fillMaxSize(),
         ) {
             Spacer(Modifier.height(StoneTop + StoneHeight))
-            run {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clipToBounds()
+                    .verticalScroll(rememberScrollState()),
+            ) {
                 Column(Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap, bottom = 16.dp)) {
                     Text(
                         text = stringResource(
