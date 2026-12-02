@@ -701,8 +701,8 @@ private fun rememberEasedPullOffset(state: PullToRefreshState): State<Float> {
 /** One slot per member in the circle, and the width each name gets under its stone. */
 private val SlotWidth = 56.dp
 private val CircleHeight = 92.dp
-/** How far the panel rises over the stones' feet. */
-private val PanelOverlap = 48.dp
+/** How far the panel rises over the stones' feet: their foot and glow, never the carving. */
+private val PanelOverlap = 16.dp
 /** The panel's side margin plus its padding: names inside it bleed out by this to line up. */
 private val PanelInset = 26.dp
 /** Where the horizon sits before anything is measured. */

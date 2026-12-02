@@ -7,6 +7,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
@@ -120,12 +121,15 @@ fun rememberStoneLight(
     val animationsEnabled = rememberAnimationsEnabled()
     val frame = remember { mutableStateOf(if (lit) StoneLightFrame.Lit else StoneLightFrame.Dark) }
     var shown by remember { mutableStateOf(lit) }
+    // Read when the change lands, not when it was composed: the caller may only learn it should
+    // snap (a hold already showed the climb) in the same frame the lock state flips.
+    val snap by rememberUpdatedState(snapNext)
 
     LaunchedEffect(lit) {
         if (lit == shown) return@LaunchedEffect
         shown = lit
         val end = if (lit) StoneLightFrame.Lit else StoneLightFrame.Dark
-        if (!animate || !animationsEnabled || snapNext) {
+        if (!animate || !animationsEnabled || snap) {
             frame.value = end
             return@LaunchedEffect
         }

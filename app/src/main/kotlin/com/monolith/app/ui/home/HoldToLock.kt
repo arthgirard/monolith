@@ -5,15 +5,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import com.monolith.app.ui.components.stone.StoneLightFrame
@@ -105,11 +104,13 @@ fun Modifier.holdToLock(
     onActivate: (onResult: (Boolean) -> Unit) -> Unit,
     onClickLabel: String,
 ): Modifier {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHoldHaptics()
     val animations = rememberAnimationsEnabled()
     val frameSink by rememberUpdatedState(onFrame)
     val activate by rememberUpdatedState(onActivate)
     var state by remember { mutableStateOf<HoldState>(HoldState.Idle) }
+    // The last climb tick felt, so each one plays once on the way up.
+    var ticksFelt by remember { mutableIntStateOf(0) }
 
     fun publish(now: Long) {
         val s = state
@@ -128,8 +129,19 @@ fun Modifier.holdToLock(
         state = next
         val now = SystemClock.uptimeMillis()
         publish(now)
+        if (next is HoldState.Holding) {
+            val ticks = holdTicksPassed(holdFrame(next, now).climb)
+            if (event is HoldEvent.Press) {
+                ticksFelt = ticks
+                haptics.press()
+            } else if (ticks > ticksFelt) {
+                ticksFelt = ticks
+                haptics.tick(holdTickScale(ticks))
+            }
+        }
+        if (event is HoldEvent.Activated && !event.success) haptics.fail()
         if (turnOn) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            haptics.lock()
             activate { ok -> dispatch(HoldEvent.Activated(ok, SystemClock.uptimeMillis())) }
         }
     }
@@ -157,7 +169,6 @@ fun Modifier.holdToLock(
             detectTapGestures(
                 onPress = {
                     dispatch(HoldEvent.Press(SystemClock.uptimeMillis()))
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     tryAwaitRelease()
                     dispatch(HoldEvent.Release(SystemClock.uptimeMillis()))
                 },

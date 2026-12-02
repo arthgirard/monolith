@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -181,6 +182,9 @@ fun MonolithTheme(
         // two in the same family.
         CompositionLocalProvider(
             LocalTextStyle provides MonolithTypography.bodyLarge,
+            // Screens draw on the scene, not inside a Surface, so nothing else sets the ink: text
+            // and icons without their own colour would otherwise be black, unreadable at night.
+            LocalContentColor provides colorScheme.onBackground,
             LocalLockedIn provides lockedIn,
             content = content,
         )

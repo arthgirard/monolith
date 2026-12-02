@@ -54,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -129,7 +130,14 @@ fun HomeScreen(
     var holdLight by remember { mutableStateOf<StoneLightFrame?>(null) }
     var heldLit by remember { mutableStateOf(false) }
     val lockLight by rememberStoneLight(lit = isActive, snapNext = heldLit)
-    LaunchedEffect(isActive) { if (isActive) heldLit = false }
+    // A hold already climbed the light, so the lock coming on snaps to lit instead of replaying.
+    // Cleared a frame after the lock lands, once the stone light has read it.
+    LaunchedEffect(isActive) {
+        if (isActive) {
+            withFrameMillis { }
+            heldLit = false
+        }
+    }
     val light = holdLight ?: if (heldLit && !isActive) StoneLightFrame.Lit else lockLight
 
     // The stone stands in the space above the panel; its foot sinks a little behind the glass.
@@ -181,8 +189,10 @@ fun HomeScreen(
                             enabled = status == HomeStatus.Ready,
                             onFrame = { holdLight = it },
                             onActivate = { onResult ->
+                                // Set before the lock turns on: the state can flip before activate returns.
+                                heldLit = true
                                 viewModel.activate { on ->
-                                    if (on) heldLit = true
+                                    if (!on) heldLit = false
                                     onResult(on)
                                 }
                             },
