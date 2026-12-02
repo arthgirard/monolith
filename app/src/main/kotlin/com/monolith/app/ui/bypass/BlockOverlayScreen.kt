@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +23,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.ui.theme.MonolithMotion
-import com.monolith.app.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 /**
@@ -114,15 +112,11 @@ fun BlockOverlayScreen(
                     matches = challengeState.waiverMatches,
                     onInputChange = viewModel::updateWaiverInput,
                     onContinue = viewModel::confirmWaiver,
+                    // The step's own scene header bleeds to the top edge and clears the cutout
+                    // itself; the content below it pads for the other insets.
                     modifier = Modifier
                         .fillMaxSize()
-                        // The wall's content is bottom-aligned inside its slab, so bleeding to
-                        // the top edge is free. These two start at the top, and with the system
-                        // bars hidden that top edge is now the physical one -- without this the
-                        // title runs under the camera cutout.
-                        .safeDrawingPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(Spacing.xl),
+                        .verticalScroll(rememberScrollState()),
                 )
             }
             codeBreaker != null -> {

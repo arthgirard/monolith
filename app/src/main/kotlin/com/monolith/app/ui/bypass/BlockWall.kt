@@ -1,5 +1,9 @@
 package com.monolith.app.ui.bypass
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.theme.MonolithBrandStyle
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
@@ -12,23 +16,18 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,8 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -195,7 +192,6 @@ fun BlockWall(
                     WallAction(
                         label = stringResource(R.string.overlay_break_code_title),
                         suffix = stringResource(R.string.overlay_break_code_subtitle),
-                        muted = true,
                         enabled = !isLoading,
                         onClick = onBreakCode,
                     )
@@ -205,14 +201,16 @@ fun BlockWall(
                     // isn't one -- SpaceBetween then drops "go home" to the bottom on its own.
                     Spacer(Modifier.height(0.dp))
                 }
-                Column {
-                    WallDivider()
-                    WallAction(
-                        label = stringResource(R.string.overlay_go_home),
-                        leading = Icons.AutoMirrored.Filled.ArrowForward,
-                        onClick = onGoHome,
-                    )
-                }
+                // The one thing on glass: going home, where the thumb already is.
+                GlassButton(
+                    text = stringResource(R.string.overlay_go_home),
+                    onClick = onGoHome,
+                    leadingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xl),
+                )
             }
         },
     )
@@ -272,48 +270,21 @@ private fun LoadingEdge(visible: Boolean) {
     )
 }
 
-/** Full-bleed hairline. The same rule the plinth draws above its stats, continued into the ground. */
-@Composable
-private fun WallDivider() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-}
 
 /**
- * One way out of the wall, as a full-bleed row rather than a button.
- *
- * The wall is built entirely from horizontal bands -- the plinth, its hairline, the stats row --
- * and a pill floating at its own width in the middle of the ground was the one element not built
- * that way. Rows carry the same Spacing.xxl inset as the plinth's text, so every piece of type on
- * this screen sits on one vertical rule: wordmark, app label, "blocked", the stat captions, and
- * both action labels.
- *
- * [leading] is the one exception to that rule, and only "go home" takes it: a bare line of text
- * at the bottom of the screen did not read as the thing to press. The arrow itself sits on the
- * rule, so the row still starts where everything above it starts -- only its label is carried
- * across. The escape hatch gets no glyph, which widens the gap between the two.
- *
- * [muted] keeps the escape hatch subordinate to "go home" through weight and colour rather than
- * through a different shape: smaller type, onSurfaceVariant instead of onSurface, and no rule of
- * its own. Placement carries the rest of the hierarchy -- see the ground's arrangement, where the
- * two actions are deliberately separated rather than stacked.
+ * The escape hatch, as a quiet line of text on the ground rather than a button: the wall's one
+ * glass button is going home, and this stays subordinate to it through weight and colour. It
+ * carries the same Spacing.xxl inset as the text above, so every line here starts on one rule.
  */
 @Composable
 private fun WallAction(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    leading: ImageVector? = null,
     suffix: String? = null,
-    muted: Boolean = false,
     enabled: Boolean = true,
 ) {
-    val base = if (muted) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val color = base.copy(alpha = if (enabled) 1f else DisabledAlpha)
-
+    val color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else DisabledAlpha)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -322,32 +293,9 @@ private fun WallAction(
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
     ) {
-        if (leading != null) {
-            Icon(
-                leading,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(Spacing.md))
-        }
-        Text(
-            label,
-            style = if (muted) {
-                MaterialTheme.typography.bodyMedium
-            } else {
-                // Medium weight rather than regular: this is the action the wall wants taken,
-                // and it has no fill or border left to carry that.
-                MaterialTheme.typography.titleMedium
-            },
-            color = color,
-        )
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = color)
         if (suffix != null) {
-            Text(
-                suffix,
-                style = MaterialTheme.typography.labelSmall.mono(),
-                color = color,
-            )
+            Text(suffix, style = MaterialTheme.typography.labelSmall.mono(), color = color)
         }
     }
 }

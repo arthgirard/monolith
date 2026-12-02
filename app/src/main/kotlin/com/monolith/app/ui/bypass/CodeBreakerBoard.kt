@@ -1,5 +1,11 @@
 package com.monolith.app.ui.bypass
 
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,10 +17,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,9 +49,7 @@ import com.monolith.app.R
 import com.monolith.app.domain.model.CodeBreaker
 import com.monolith.app.domain.model.SlotResult
 import com.monolith.app.domain.usecase.CodeBreakerGenerator
-import com.monolith.app.ui.components.MonolithSlab
 import com.monolith.app.ui.components.revealProgress
-import com.monolith.app.ui.theme.MonolithButtonShape
 import com.monolith.app.ui.theme.MonolithMotion
 import com.monolith.app.ui.theme.MonolithShapes
 import com.monolith.app.ui.theme.Spacing
@@ -81,23 +83,17 @@ fun CodeBreakerBoard(
     val slotCount = codeBreaker.secret.size
     val haptics = LocalHapticFeedback.current
 
-    MonolithSlab(
-        landed = true,
-        modifier = modifier,
-        // Sized to content: the board is taller than a fixed slab and the whole screen scrolls.
-        plinthHeightFraction = null,
-        plinth = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // On the content, not on the slab: with the system bars hidden the plinth
-                    // has to keep bleeding to the physical top edge, while the title still has
-                    // to clear the camera cutout. Padding the slab itself put the black strip
-                    // back that going edge-to-edge was meant to remove.
-                    .safeDrawingPadding()
-                    .padding(Spacing.xxl),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+    // A small dark stone on a high horizon, then the whole board and its keys on flat ground:
+    // nothing to read is ever drawn over the stone or its glow.
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        OverlaySceneHeader()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
                 Text(
                     stringResource(R.string.codebreaker_title),
                     style = MaterialTheme.typography.titleLarge,
@@ -144,15 +140,8 @@ fun CodeBreakerBoard(
                         GuessSlot(symbol = current.getOrNull(index))
                     }
                 }
-            }
-        },
-        ground = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Spacing.xxl),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+
+            Spacer(Modifier.height(Spacing.xxl))
                 MonolithSymbolPicker(
                     onSymbolPress = { symbol ->
                         if (current.size < slotCount) {
@@ -162,24 +151,22 @@ fun CodeBreakerBoard(
                     },
                 )
                 Spacer(Modifier.height(Spacing.lg))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { current = emptyList() }, enabled = current.isNotEmpty()) {
                         Text(stringResource(R.string.codebreaker_clear))
                     }
-                    OutlinedButton(
-                        shape = MonolithButtonShape,
+                    // The one thing on glass here: the main action.
+                    GlassButton(
+                        text = stringResource(R.string.codebreaker_submit),
                         onClick = {
                             onSubmitGuess(current)
                             current = emptyList()
                         },
                         enabled = current.size == slotCount,
-                    ) {
-                        Text(stringResource(R.string.codebreaker_submit))
-                    }
+                    )
                 }
-            }
-        },
-    )
+        }
+    }
 }
 
 /** What each tile colour in a past guess means -- a legend reads faster than a sentence. */
@@ -297,7 +284,7 @@ private fun MonolithSymbolPicker(onSymbolPress: (Int) -> Unit, modifier: Modifie
                         modifier = Modifier
                             .size(KeySize)
                             .clip(MonolithShapes.extraSmall)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = QuietTileAlpha))
                             .clickable { onSymbolPress(symbol) }
                             .semantics { contentDescription = label },
                     ) {

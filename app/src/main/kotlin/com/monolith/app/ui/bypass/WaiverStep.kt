@@ -1,5 +1,12 @@
 package com.monolith.app.ui.bypass
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.graphics.Color
+import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -13,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import com.monolith.app.R
 import com.monolith.app.ui.theme.DisabledAlpha
-import com.monolith.app.ui.theme.MonolithButtonShape
 import com.monolith.app.ui.theme.MonolithMotion
 import com.monolith.app.ui.theme.MonolithShapes
 import com.monolith.app.ui.theme.Spacing
@@ -71,75 +76,92 @@ fun WaiverStep(
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 
+    // The same small stone on a high horizon as the code breaker; the sentence and the field sit
+    // on flat ground below it.
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            stringResource(R.string.waiver_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(Spacing.xl))
-        Box(
+        OverlaySceneHeader()
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(MonolithShapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(Spacing.lg),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                .padding(Spacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Mono, like the field below: every character takes the same width in both, so the
-            // typed line tracks the sentence column for column and a slip shows where it sits.
             Text(
-                progressShaded(sentence, typedCount = divergence ?: input.length),
-                style = MaterialTheme.typography.bodyLarge.mono(),
+                stringResource(R.string.waiver_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
             )
-        }
-        Spacer(Modifier.height(Spacing.xl))
-        // No paste: the point is typing the sentence out, not lifting it in from the clipboard.
-        // Hiding the selection toolbar removes the visible Paste action; rejecting any
-        // onValueChange that inserts more than one character in one shot catches paste attempts
-        // that don't go through the toolbar (external keyboard shortcuts, IME word-commit,
-        // drag-and-drop) without blocking normal one-key-at-a-time typing or deletes.
-        val noToolbar = remember {
-            object : TextToolbar {
-                override val status: TextToolbarStatus = TextToolbarStatus.Hidden
-                override fun showMenu(
-                    rect: Rect,
-                    onCopyRequested: (() -> Unit)?,
-                    onPasteRequested: (() -> Unit)?,
-                    onCutRequested: (() -> Unit)?,
-                    onSelectAllRequested: (() -> Unit)?,
-                ) = Unit
-                override fun hide() = Unit
+            Spacer(Modifier.height(Spacing.xl))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MonolithShapes.medium)
+                    // Recessed into the ground rather than raised on it: darker, not glass.
+                    .background(Color.Black.copy(alpha = RecessAlpha))
+                    .padding(Spacing.lg),
+            ) {
+                // Mono, like the field below: every character takes the same width in both, so the
+                // typed line tracks the sentence column for column and a slip shows where it sits.
+                Text(
+                    progressShaded(sentence, typedCount = divergence ?: input.length),
+                    style = MaterialTheme.typography.bodyLarge.mono(),
+                )
             }
-        }
-        CompositionLocalProvider(LocalTextToolbar provides noToolbar) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { newText -> if (newText.length - input.length <= 1) onInputChange(newText) },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.bodyLarge.mono(),
-                placeholder = { Text(stringResource(R.string.waiver_placeholder)) },
-                keyboardOptions = KeyboardOptions(
-                    autoCorrect = false,
-                    capitalization = KeyboardCapitalization.None,
-                ),
-                // Error only once the typing has actually left the sentence, not for every
-                // moment the input is merely incomplete.
-                isError = divergence != null,
-                singleLine = false,
-            )
-        }
-        Spacer(Modifier.height(Spacing.xl))
-        AnimatedVisibility(
-            visible = matches,
-            enter = fadeIn(tween(MonolithMotion.ContentFadeMillis)) + expandVertically(),
-        ) {
-            OutlinedButton(onClick = onContinue, shape = MonolithButtonShape) {
-                Text(stringResource(R.string.waiver_continue))
+            Spacer(Modifier.height(Spacing.xl))
+            // No paste: the point is typing the sentence out, not lifting it in from the clipboard.
+            // Hiding the selection toolbar removes the visible Paste action; rejecting any
+            // onValueChange that inserts more than one character in one shot catches paste attempts
+            // that don't go through the toolbar (external keyboard shortcuts, IME word-commit,
+            // drag-and-drop) without blocking normal one-key-at-a-time typing or deletes.
+            val noToolbar = remember {
+                object : TextToolbar {
+                    override val status: TextToolbarStatus = TextToolbarStatus.Hidden
+                    override fun showMenu(
+                        rect: Rect,
+                        onCopyRequested: (() -> Unit)?,
+                        onPasteRequested: (() -> Unit)?,
+                        onCutRequested: (() -> Unit)?,
+                        onSelectAllRequested: (() -> Unit)?,
+                    ) = Unit
+                    override fun hide() = Unit
+                }
+            }
+            CompositionLocalProvider(LocalTextToolbar provides noToolbar) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { newText -> if (newText.length - input.length <= 1) onInputChange(newText) },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = MaterialTheme.typography.bodyLarge.mono(),
+                    placeholder = { Text(stringResource(R.string.waiver_placeholder)) },
+                    keyboardOptions = KeyboardOptions(
+                        autoCorrect = false,
+                        capitalization = KeyboardCapitalization.None,
+                    ),
+                    // Error only once the typing has actually left the sentence, not for every
+                    // moment the input is merely incomplete.
+                    isError = divergence != null,
+                    singleLine = false,
+                )
+            }
+            Spacer(Modifier.height(Spacing.xl))
+            AnimatedVisibility(
+                visible = matches,
+                enter = fadeIn(tween(MonolithMotion.ContentFadeMillis)) + expandVertically(),
+            ) {
+                GlassButton(
+                    text = stringResource(R.string.waiver_continue),
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
 }
+
+/** How dark the sentence's inset box is over the ground. */
+private const val RecessAlpha = 0.45f
 
 /**
  * The sentence with the part already typed at full strength and the rest faded back. Copying a
