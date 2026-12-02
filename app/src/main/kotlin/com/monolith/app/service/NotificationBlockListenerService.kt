@@ -408,7 +408,7 @@ class NotificationBlockListenerService : NotificationListenerService() {
             }
             val summary = NotificationCompat.Builder(context, MISSED_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_monolith_mark)
-                .setColor(ContextCompat.getColor(context, R.color.monolith_amber))
+                .setColor(ContextCompat.getColor(context, R.color.monolith_pearl))
                 .setContentTitle(context.getString(R.string.missed_notification_summary, count))
                 .setGroup(MISSED_GROUP_KEY)
                 .setGroupSummary(true)

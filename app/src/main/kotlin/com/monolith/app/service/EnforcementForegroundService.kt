@@ -204,7 +204,7 @@ class EnforcementForegroundService : Service() {
             // for the tint the system applies to it. Notifications are the app's only presence
             // in the shade; borrowing a system glyph there gives that presence to no one.
             .setSmallIcon(R.drawable.ic_monolith_mark)
-            .setColor(ContextCompat.getColor(this, R.color.monolith_amber))
+            .setColor(ContextCompat.getColor(this, R.color.monolith_pearl))
             .setContentTitle(getString(R.string.enforcement_notification_title))
             .setContentIntent(contentIntent)
             .setOngoing(true)
@@ -275,7 +275,7 @@ class EnforcementForegroundService : Service() {
                 spans = spans,
                 heldColor = muted,
                 pausedColor = ColorUtils.setAlphaComponent(muted, PAST_PAUSE_ALPHA),
-                livePausedColor = ContextCompat.getColor(this, R.color.monolith_amber),
+                livePausedColor = ContextCompat.getColor(this, R.color.monolith_pearl),
             ),
         )
 
@@ -288,7 +288,7 @@ class EnforcementForegroundService : Service() {
                 R.id.notification_minutes,
                 MinuteSegmentRenderer.render(
                     row = minutes,
-                    litColor = ContextCompat.getColor(this, R.color.monolith_amber),
+                    litColor = ContextCompat.getColor(this, R.color.monolith_pearl),
                     spentColor = ColorUtils.setAlphaComponent(muted, PAST_PAUSE_ALPHA),
                 ),
             )

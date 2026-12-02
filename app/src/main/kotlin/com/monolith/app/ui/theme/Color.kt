@@ -2,39 +2,46 @@ package com.monolith.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Monolith is deliberately near-monochrome; the accent only shows up where a decision is being
-// made. The ramps below are the palette the app originally shipped, with the gaps filled in: the
-// old light scheme collapsed surface, surfaceVariant and outline onto a single value, so cards,
-// borders and chart tracks were indistinguishable from each other.
+// Two palettes, chosen by whether Monolith is on, never by the system theme. Off is a pale, cool
+// day with the stone dormant; locked in is a midnight sky with Pearl light in the carving. The
+// switch between them is the event, so neither follows dark mode.
 
-// --- Light ------------------------------------------------------------------------------------
-// Faintly warm rather than a pure grey. Cards go to true white, which is what gives the ramp the
-// separation it was missing without introducing a second hue.
-val MonolithWhite = Color(0xFFF5F5F0)
-val MonolithCard = Color(0xFFFFFFFF)
-val MonolithOffWhite = Color(0xFFE8E8E2)
-// Borders here are quiet on purpose: a control is identified by its label, not by its outline, so
-// the line only needs to suggest an edge. MonolithDivider is quieter still, for splitting rows
-// that already sit inside a shared container.
-val MonolithDivider = Color(0xFFEFEFEA)
-val MonolithBlack = Color(0xFF0B0B0D)
-val MonolithGrayLight = Color(0xFF65656A)
+/** Monolith off: pale cool grey ground, graphite ink, the stone unlit. */
+object OffPalette {
+    val background = Color(0xFFEFF0F3)
+    val text = Color(0xFF1B1D23)
+    /** Grouped rows and cards sit on the background in true white. */
+    val card = Color(0xFFFFFFFF)
+    val tabBar = Color(0xFFF7F8F9)
 
-// --- Dark -------------------------------------------------------------------------------------
-val MonolithNearBlack = Color(0xFF17171A)
-val MonolithSunken = Color(0xFF212125)
-val MonolithGrayDark = Color(0xFF2C2C30)
-val MonolithGray = Color(0xFF8A8A8F)
+    // The stone, dormant: a dark slab with the glyph cut into it.
+    val slab = Color(0xFF26282F)
+    /** The lit edge of each cut, offset down-right so the groove reads as carved. */
+    val lip = Color(0xFF686B75)
+    val groove = Color(0xFF0E0F13)
+    /** The bottom of the cut, a step lighter than the groove's shadow. */
+    val floor = Color(0xFF1C1E24)
+}
 
-// --- Accent -----------------------------------------------------------------------------------
-// One accent, spent once per screen at most. MonolithAmber is the brand value and clears AA on
-// the dark ramp; on the light ramp it manages only ~3.3:1, so anything carrying text or an icon
-// there uses AmberDeep. Both read as the same amber.
-val MonolithAmber = Color(0xFFD97706)
-val AmberDeep = Color(0xFFA85906)
-val AmberWashLight = Color(0xFFF4E7D5)
-val AmberWashDark = Color(0xFF33250F)
+/** Monolith locked in: deep navy sky to a slate horizon, Pearl light, a white core. */
+object MidnightPalette {
+    val skyTop = Color(0xFF0A0E1A)
+    val skyMid = Color(0xFF121A2E)
+    val skyLow = Color(0xFF24304A)
+    val horizon = Color(0xFF3E4A66)
+    val ground = Color(0xFF0F1422)
+    val text = Color(0xFFF3EFE6)
+    val card = Color(0xFF161C2C)
+    val tabBar = Color(0xFF0C111D)
 
+    val slab = Color(0xFF111626)
+    val groove = Color(0xFF05070D)
+    /** The light in the grooves and along the horizon: silver with a breath of lavender. */
+    val light = Color(0xFFD8D7EE)
+    val core = Color(0xFFFFFFFF)
+}
+
+// Errors keep one red family across both palettes.
 val MonolithRed = Color(0xFFB3261E)
 val RedSoft = Color(0xFFE8908A)
 val RedWashLight = Color(0xFFF6DEDC)

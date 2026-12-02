@@ -225,7 +225,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         views.setInt(
             R.id.widget_mark,
             "setColorFilter",
-            context.getColor(if (detail.enforcing) R.color.monolith_amber else R.color.widget_muted),
+            context.getColor(if (detail.enforcing) R.color.monolith_pearl else R.color.widget_muted),
         )
 
         val statsVisibility = if (tier.showStats) View.VISIBLE else View.GONE

@@ -80,7 +80,7 @@ class BlockOverlayActivity : ComponentActivity() {
         })
 
         setContent {
-            MonolithTheme {
+            MonolithTheme(lockedIn = true) {
                 BlockOverlayScreen(
                     onGoHome = { goHome() },
                     onUnlocked = { finish() },

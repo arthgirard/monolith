@@ -1,7 +1,9 @@
 package com.monolith.app.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -9,122 +11,138 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-// Every M3 role is set explicitly in all three schemes. Any role left unset falls back to
-// Material's baseline purple, which is how amber ended up re-specified inline at half a dozen
-// call sites. Filling the roles is what lets those overrides be deleted: components pick the
-// right color up from the scheme on their own.
+// Every M3 role is set explicitly in both schemes. Any role left unset falls back to Material's
+// baseline purple. `surface` is the card colour in both (grouped rows, dialogs); `background` is
+// the ground; `surfaceContainer` is the tab bar; `secondary` is the one accent: graphite when off,
+// Pearl when locked in.
 
-private val LightColors = lightColorScheme(
-    primary = MonolithBlack,
-    onPrimary = MonolithWhite,
-    primaryContainer = MonolithOffWhite,
-    onPrimaryContainer = MonolithBlack,
-    inversePrimary = MonolithWhite,
+private val OffColors = lightColorScheme(
+    primary = OffPalette.text,
+    onPrimary = OffPalette.background,
+    primaryContainer = Color(0xFFE2E4E9),
+    onPrimaryContainer = OffPalette.text,
+    inversePrimary = OffPalette.background,
 
-    // The single accent. `secondary` and `tertiary` are deliberately the same family rather than
-    // two competing hues -- amber only appears where a decision is being made.
-    secondary = AmberDeep,
-    onSecondary = MonolithCard,
-    secondaryContainer = AmberWashLight,
-    onSecondaryContainer = AmberDeep,
-    tertiary = AmberDeep,
-    onTertiary = MonolithCard,
-    tertiaryContainer = AmberWashLight,
-    onTertiaryContainer = AmberDeep,
+    secondary = OffPalette.text,
+    onSecondary = OffPalette.card,
+    secondaryContainer = Color(0xFFE2E4E9),
+    onSecondaryContainer = OffPalette.text,
+    tertiary = OffPalette.text,
+    onTertiary = OffPalette.card,
+    tertiaryContainer = Color(0xFFE2E4E9),
+    onTertiaryContainer = OffPalette.text,
 
-    background = MonolithWhite,
-    onBackground = MonolithBlack,
-    surface = MonolithCard,
-    onSurface = MonolithBlack,
-    // Pinned to the surface. Left unset it defaults to the baseline purple, which elevated
-    // surfaces (dialogs, menus) then blend into their background.
-    surfaceTint = MonolithCard,
-    surfaceVariant = MonolithOffWhite,
-    onSurfaceVariant = MonolithGrayLight,
-    surfaceDim = MonolithOffWhite,
-    surfaceBright = MonolithCard,
-    surfaceContainerLowest = MonolithCard,
-    surfaceContainerLow = MonolithCard,
-    surfaceContainer = MonolithWhite,
-    surfaceContainerHigh = MonolithDivider,
-    surfaceContainerHighest = MonolithOffWhite,
+    background = OffPalette.background,
+    onBackground = OffPalette.text,
+    surface = OffPalette.card,
+    onSurface = OffPalette.text,
+    surfaceTint = OffPalette.card,
+    surfaceVariant = Color(0xFFE4E6EA),
+    onSurfaceVariant = Color(0xFF707176),
+    surfaceDim = Color(0xFFE2E4E9),
+    surfaceBright = OffPalette.card,
+    surfaceContainerLowest = OffPalette.card,
+    surfaceContainerLow = OffPalette.card,
+    surfaceContainer = OffPalette.tabBar,
+    surfaceContainerHigh = Color(0xFFE9EBEE),
+    surfaceContainerHighest = Color(0xFFE2E4E9),
 
     error = MonolithRed,
-    onError = MonolithWhite,
+    onError = OffPalette.card,
     errorContainer = RedWashLight,
     onErrorContainer = MonolithRed,
 
-    outline = MonolithOffWhite,
-    outlineVariant = MonolithDivider,
-    scrim = MonolithBlack,
+    outline = Color(0xFFD5D7DC),
+    outlineVariant = Color(0xFFE4E6EA),
+    scrim = OffPalette.text,
 
-    // Snackbars read these. Unset, they were baseline grey-purple.
-    inverseSurface = MonolithBlack,
-    inverseOnSurface = MonolithWhite,
+    // Snackbars read these.
+    inverseSurface = OffPalette.text,
+    inverseOnSurface = OffPalette.background,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = MonolithWhite,
-    onPrimary = MonolithBlack,
-    primaryContainer = MonolithGrayDark,
-    onPrimaryContainer = MonolithWhite,
-    inversePrimary = MonolithBlack,
+private val MidnightColors = darkColorScheme(
+    primary = MidnightPalette.text,
+    onPrimary = MidnightPalette.ground,
+    primaryContainer = Color(0xFF1C2336),
+    onPrimaryContainer = MidnightPalette.text,
+    inversePrimary = MidnightPalette.ground,
 
-    secondary = MonolithAmber,
-    onSecondary = MonolithBlack,
-    secondaryContainer = AmberWashDark,
-    onSecondaryContainer = MonolithAmber,
-    tertiary = MonolithAmber,
-    onTertiary = MonolithBlack,
-    tertiaryContainer = AmberWashDark,
-    onTertiaryContainer = MonolithAmber,
+    secondary = MidnightPalette.light,
+    onSecondary = MidnightPalette.ground,
+    secondaryContainer = Color(0xFF2A2F42),
+    onSecondaryContainer = MidnightPalette.light,
+    tertiary = MidnightPalette.light,
+    onTertiary = MidnightPalette.ground,
+    tertiaryContainer = Color(0xFF2A2F42),
+    onTertiaryContainer = MidnightPalette.light,
 
-    background = MonolithBlack,
-    onBackground = MonolithWhite,
-    surface = MonolithNearBlack,
-    onSurface = MonolithWhite,
-    surfaceTint = MonolithNearBlack,
-    surfaceVariant = MonolithSunken,
-    onSurfaceVariant = MonolithGray,
-    surfaceDim = MonolithBlack,
-    surfaceBright = MonolithGrayDark,
-    surfaceContainerLowest = MonolithBlack,
-    surfaceContainerLow = MonolithNearBlack,
-    surfaceContainer = MonolithNearBlack,
-    surfaceContainerHigh = MonolithSunken,
-    surfaceContainerHighest = MonolithGrayDark,
+    background = MidnightPalette.ground,
+    onBackground = MidnightPalette.text,
+    surface = MidnightPalette.card,
+    onSurface = MidnightPalette.text,
+    surfaceTint = MidnightPalette.card,
+    surfaceVariant = Color(0xFF1A2132),
+    onSurfaceVariant = Color(0xFFAFAEAC),
+    surfaceDim = MidnightPalette.skyTop,
+    surfaceBright = Color(0xFF232B40),
+    surfaceContainerLowest = MidnightPalette.card,
+    surfaceContainerLow = Color(0xFF141A29),
+    surfaceContainer = MidnightPalette.tabBar,
+    surfaceContainerHigh = Color(0xFF1C2336),
+    surfaceContainerHighest = Color(0xFF232B40),
 
-    error = MonolithRed,
-    onError = MonolithWhite,
+    error = RedSoft,
+    onError = MidnightPalette.ground,
     errorContainer = RedWashDark,
     onErrorContainer = RedSoft,
 
-    outline = MonolithGrayDark,
-    outlineVariant = MonolithSunken,
-    scrim = MonolithBlack,
+    outline = Color(0xFF3A4258),
+    outlineVariant = Color(0xFF232B40),
+    scrim = MidnightPalette.skyTop,
 
-    inverseSurface = MonolithWhite,
-    inverseOnSurface = MonolithBlack,
+    inverseSurface = MidnightPalette.text,
+    inverseOnSurface = MidnightPalette.ground,
 )
+
+/** The scheme for Monolith's state: Off while it is off, Midnight while it is on. */
+fun monolithColorScheme(lockedIn: Boolean): ColorScheme = if (lockedIn) MidnightColors else OffColors
 
 @Composable
 fun MonolithTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    lockedIn: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColors else LightColors
+    val target = monolithColorScheme(lockedIn)
+    val spec = tween<Color>(MonolithMotion.CrossfadeMillis)
+    // The roles that paint whole screens fade between palettes; the rest snap, unseen under them.
+    val background by animateColorAsState(target.background, spec, label = "background")
+    val surface by animateColorAsState(target.surface, spec, label = "surface")
+    val onBackground by animateColorAsState(target.onBackground, spec, label = "onBackground")
+    val onSurface by animateColorAsState(target.onSurface, spec, label = "onSurface")
+    val secondary by animateColorAsState(target.secondary, spec, label = "secondary")
+    val colorScheme = target.copy(
+        background = background,
+        surface = surface,
+        onBackground = onBackground,
+        onSurface = onSurface,
+        secondary = secondary,
+    )
     val view = LocalView.current
 
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.background.toArgb()
-            window.navigationBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            window.statusBarColor = target.background.toArgb()
+            window.navigationBarColor = target.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !lockedIn
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !lockedIn
         }
     }
 

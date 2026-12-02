@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Monolith" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@color/monolith_white</item>
-        <item name="android:navigationBarColor">@color/monolith_white</item>
+        <item name="android:statusBarColor">@color/monolith_off_bg</item>
+        <item name="android:navigationBarColor">@color/monolith_off_bg</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/monolith_off_bg</item>
     </style>
 
     <style name="Theme.Monolith.Overlay" parent="Theme.Monolith">

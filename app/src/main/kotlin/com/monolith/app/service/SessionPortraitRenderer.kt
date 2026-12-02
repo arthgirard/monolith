@@ -15,7 +15,7 @@ import android.graphics.Paint
  * the shade, whose appearance the system owns and this app's `-night` resources cannot predict --
  * and a theme attribute resolved during RemoteViews inflation is the standard route to black on
  * black. Every colour passed in is defined once in values/ with no night variant, exactly as the
- * comment on `monolith_amber` says notification colours must be.
+ * comment on `monolith_pearl` says notification colours must be.
  */
 object SessionPortraitRenderer {
 

@@ -24,45 +24,54 @@ val MonolithMonoFamily = FontFamily(
     Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
 )
 
+/**
+ * The voice of the headlines: a warm serif, one weight. Display and headline roles and titleLarge
+ * use it; everything a person reads at length or taps stays in Inter. The 72pt optical size is
+ * the display cut, drawn for the sizes these roles use.
+ */
+val MonolithSerifFamily = FontFamily(
+    Font(R.font.fraunces_regular, FontWeight.Normal),
+)
+
 val MonolithTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = MonolithFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = MonolithSerifFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 44.sp,
         letterSpacing = (-0.5).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = MonolithFontFamily,
+        fontFamily = MonolithSerifFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 45.sp,
         lineHeight = 52.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = MonolithFontFamily,
+        fontFamily = MonolithSerifFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 36.sp,
         lineHeight = 44.sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = MonolithFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = MonolithSerifFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 30.sp,
         letterSpacing = (-0.25).sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = MonolithFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = MonolithSerifFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 24.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = MonolithFontFamily,
+        fontFamily = MonolithSerifFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = MonolithFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = MonolithSerifFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 20.sp,
     ),
     titleMedium = TextStyle(

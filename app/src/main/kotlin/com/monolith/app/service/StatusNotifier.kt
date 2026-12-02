@@ -81,7 +81,7 @@ class StatusNotifier @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_monolith_mark)
-            .setColor(ContextCompat.getColor(context, R.color.monolith_amber))
+            .setColor(ContextCompat.getColor(context, R.color.monolith_pearl))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

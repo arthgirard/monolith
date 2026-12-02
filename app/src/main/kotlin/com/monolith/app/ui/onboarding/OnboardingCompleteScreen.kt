@@ -39,7 +39,7 @@ fun OnboardingCompleteScreen(
         onFinished()
     }
 
-    MonolithTheme(darkTheme = true) {
+    MonolithTheme(lockedIn = true) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

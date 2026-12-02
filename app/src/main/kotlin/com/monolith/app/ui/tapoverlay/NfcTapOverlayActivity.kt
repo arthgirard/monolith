@@ -91,7 +91,7 @@ class NfcTapOverlayActivity : ComponentActivity() {
         handleIntent(intent)
 
         setContent {
-            MonolithTheme {
+            MonolithTheme(lockedIn = false) {
                 NfcTapOverlayScreen(onDone = { finish() })
             }
         }

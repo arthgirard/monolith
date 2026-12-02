@@ -73,7 +73,7 @@ class TamperGuardActivity : ComponentActivity() {
         })
 
         setContent {
-            MonolithTheme {
+            MonolithTheme(lockedIn = true) {
                 LaunchedEffect(Unit) {
                     delay(MonolithMotion.FlashHoldMillis)
                     goHome()
