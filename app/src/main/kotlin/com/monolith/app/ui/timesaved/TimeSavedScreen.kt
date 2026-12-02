@@ -2,7 +2,6 @@ package com.monolith.app.ui.timesaved
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -165,7 +164,8 @@ fun TimeSavedScreen(
                 }
             }
 
-            // The chart's slot: the scene draws the bars here, standing on the horizon at its foot.
+            // The chart's slot: the scene draws the bars here, standing on the horizon at its foot. The
+            // panel starts at the horizon, never over it: covering the bars' feet hid short days whole.
             Spacer(
                 Modifier
                     .fillMaxWidth()
@@ -178,7 +178,6 @@ fun TimeSavedScreen(
             GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .offset(y = -PanelOverlap)
                     .padding(horizontal = 12.dp),
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -207,7 +206,6 @@ fun TimeSavedScreen(
 /** The chart's side margin: the panel's 12dp plus its 14dp padding, so the labels sit under their bars. */
 private val ChartInset = 26.dp
 private val ChartHeight = 140.dp
-private val PanelOverlap = 30.dp
 
 /** One record: a mono value over its label. */
 @Composable
