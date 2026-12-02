@@ -1,11 +1,13 @@
 package com.monolith.app.ui.home
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -35,14 +37,17 @@ class HoldHaptics(context: Context) {
             context.getSystemService(Vibrator::class.java)
         }
 
-    private fun supports(vararg primitives: Int): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && vibrator?.areAllPrimitivesSupported(*primitives) == true
+    // Callers pass Composition.PRIMITIVE_* only; lint can't follow a vararg's constants.
+    @SuppressLint("WrongConstant")
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun supports(vararg primitives: Int): Boolean = vibrator?.areAllPrimitivesSupported(*primitives) == true
+
 
     fun press() = tick(0.3f)
 
     fun tick(scale: Float) {
         when {
-            supports(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) -> play(
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && supports(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) -> play(
                 VibrationEffect.startComposition()
                     .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, scale.coerceIn(0f, 1f))
                     .compose(),
@@ -54,7 +59,8 @@ class HoldHaptics(context: Context) {
 
     fun lock() {
         when {
-            supports(VibrationEffect.Composition.PRIMITIVE_THUD, VibrationEffect.Composition.PRIMITIVE_CLICK) -> play(
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                supports(VibrationEffect.Composition.PRIMITIVE_THUD, VibrationEffect.Composition.PRIMITIVE_CLICK) -> play(
                 VibrationEffect.startComposition()
                     .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f)
                     .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f, 70)
