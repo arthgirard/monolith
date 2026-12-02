@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monolith.app.data.datastore.MonolithPreferences
 import com.monolith.app.domain.model.AppUpdate
+import com.monolith.app.domain.model.BlockState
 import com.monolith.app.domain.repository.BackupRepository
+import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
 import com.monolith.app.service.AppBlockAccessibilityService
 import com.monolith.app.ui.navigation.MonolithDestination
 import com.monolith.app.ui.update.UpdateFlow
@@ -14,9 +16,14 @@ import com.monolith.app.ui.update.UpdateUiState
 import com.monolith.app.util.PermissionUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,7 +33,12 @@ class MainViewModel @Inject constructor(
     private val preferences: MonolithPreferences,
     private val updateFlow: UpdateFlow,
     private val backupRepository: BackupRepository,
+    observeBlockState: ObserveBlockStateUseCase,
 ) : ViewModel() {
+
+    /** Whether Monolith is on: picks the Midnight palette over the Off one for the whole app. */
+    val lockedIn: StateFlow<Boolean> = lockedInFlow(observeBlockState())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Null until the stored onboarding flag has been read; the NavHost waits for it. */
     private val _startRoute = MutableStateFlow<String?>(null)
@@ -103,3 +115,10 @@ class MainViewModel @Inject constructor(
         const val UPDATE_CHECK_INTERVAL_MILLIS = 6 * 60 * 60 * 1000L
     }
 }
+
+/**
+ * On or off, nothing else: a running bypass or app unlock still counts as on, because the lock
+ * is only held open, and the palette should not flicker back to day for fifteen minutes.
+ */
+fun lockedInFlow(blockState: Flow<BlockState>): Flow<Boolean> =
+    blockState.map { it.isActive }.distinctUntilChanged()

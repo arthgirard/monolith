@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         setContent {
-            MonolithTheme(lockedIn = false) {
+            MonolithTheme(lockedIn = viewModel.lockedIn.collectAsState().value) {
                 // Null while the stored onboarding flag is being read: the NavHost can't change
                 // its start destination later, so it waits rather than guessing at onboarding.
                 val startDestination by viewModel.startRoute.collectAsState()
