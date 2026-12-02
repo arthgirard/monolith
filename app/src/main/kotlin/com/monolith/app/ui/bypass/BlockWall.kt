@@ -94,7 +94,7 @@ fun BlockWall(
     // down and already lit. With animations off there is no drop, so it is down from the start.
     val animationsEnabled = rememberAnimationsEnabled()
     var landed by remember { mutableStateOf(slabLanded || !animationsEnabled) }
-    val light by rememberStoneLight(lit = landed && play)
+    val light by rememberStoneLight(lit = landed)
 
     MonolithSlab(
         landed = slabLanded,
