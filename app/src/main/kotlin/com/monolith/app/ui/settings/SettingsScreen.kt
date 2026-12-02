@@ -403,7 +403,7 @@ private fun GroupLabel(text: String, first: Boolean = false) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = if (first) 0.dp else 24.dp, bottom = 8.dp),
+        modifier = Modifier.padding(top = if (first) 0.dp else 24.dp, bottom = 8.dp),
     )
 }
 

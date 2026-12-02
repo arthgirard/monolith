@@ -1,6 +1,5 @@
 package com.monolith.app.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -24,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -32,20 +29,13 @@ import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.theme.DisabledAlpha
 
 /**
- * The panel Home and Settings both use for lists of places to go.
- *
- * One surface rather than a stack of outlined buttons: these are destinations, not actions, and
- * as full-width buttons the screen read as a form.
+ * A list of rows: settings, destinations, group actions. Plain, on the page itself, with
+ * hairlines between rows and the screen's own margin as the only inset. No card: the calm pass
+ * lets type and space carry the grouping, so a box around every list is one shape too many.
  */
 @Composable
 fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface),
-        content = content,
-    )
+    Column(modifier = Modifier.fillMaxWidth(), content = content)
 }
 
 /**
@@ -71,7 +61,7 @@ fun SettingsRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -125,7 +115,7 @@ fun SettingsToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -149,13 +139,17 @@ fun SettingsToggleRow(
 }
 
 /**
- * Inset past the icon column ([startInset], 54dp by default), so the rows read as one list
- * rather than stacked slices. Cards whose rows have no icon pass the 20dp row padding instead.
+ * A hairline between rows, inset past the icon column ([startInset], 34dp by default) so the
+ * rows read as one list. Rows without an icon pass 0.
  */
 @Composable
-fun SettingsDivider(startInset: Dp = 54.dp) {
+fun SettingsDivider(startInset: Dp = 34.dp) {
     HorizontalDivider(
-        color = MaterialTheme.colorScheme.outlineVariant,
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = HairlineAlpha),
         modifier = Modifier.padding(start = startInset),
     )
 }
+
+/** Hairlines everywhere: rows, the stat block's top rule. */
+const val HairlineAlpha = 0.10f

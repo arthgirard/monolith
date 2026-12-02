@@ -363,11 +363,11 @@ internal fun ShareToggles(share: ShareSettings, enabled: Boolean, onChange: (Sha
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroup {
             SettingsToggleRow(stringResource(R.string.friends_share_saved), share.saved, { onChange(share.copy(saved = it)) }, enabled)
-            SettingsDivider(startInset = 20.dp)
+            SettingsDivider(startInset = 0.dp)
             SettingsToggleRow(stringResource(R.string.friends_share_streak), share.streak, { onChange(share.copy(streak = it)) }, enabled)
-            SettingsDivider(startInset = 20.dp)
+            SettingsDivider(startInset = 0.dp)
             SettingsToggleRow(stringResource(R.string.friends_share_pauses), share.pauses, { onChange(share.copy(pauses = it)) }, enabled)
-            SettingsDivider(startInset = 20.dp)
+            SettingsDivider(startInset = 0.dp)
             SettingsToggleRow(stringResource(R.string.friends_share_apps), share.apps, { onChange(share.copy(apps = it)) }, enabled)
         }
         Text(
@@ -417,7 +417,7 @@ private fun BoardContent(uiState: FriendsUiState, group: GroupInfo, viewModel: F
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsGroup {
                 uiState.rows.forEachIndexed { index, row ->
-                    if (index > 0) SettingsDivider(startInset = 20.dp)
+                    if (index > 0) SettingsDivider(startInset = 0.dp)
                     BoardRowItem(row, leaderMillis, uiState.nowMillis, uiState.window, onOpenApps = { onOpenApps(row) })
                 }
             }

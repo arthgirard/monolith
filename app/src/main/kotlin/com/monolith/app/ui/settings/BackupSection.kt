@@ -59,7 +59,7 @@ fun BackupSection(
             stringResource(R.string.backup_section),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 24.dp, start = 4.dp),
+            modifier = Modifier.padding(top = 24.dp),
         )
         SettingsGroup {
             SettingsToggleRow(
@@ -73,11 +73,11 @@ fun BackupSection(
                     backupCaption(state.lastBackupAt),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
             state.recoveryCode?.let { code ->
-                SettingsDivider(startInset = 20.dp)
+                SettingsDivider(startInset = 0.dp)
                 if (showCode) RecoveryCode(code) else SettingsRow(
                     icon = Icons.Filled.Key,
                     label = stringResource(R.string.backup_show_code),
@@ -85,7 +85,7 @@ fun BackupSection(
                 )
             }
             state.tagCode?.let { tagCode ->
-                SettingsDivider(startInset = 20.dp)
+                SettingsDivider(startInset = 0.dp)
                 SettingsRow(
                     icon = Icons.Filled.Contactless,
                     label = stringResource(R.string.backup_save_to_tag),
@@ -102,10 +102,10 @@ fun BackupSection(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
-            SettingsDivider(startInset = 20.dp)
+            SettingsDivider(startInset = 0.dp)
             SettingsRow(
                 icon = Icons.Filled.Restore,
                 label = stringResource(R.string.backup_restore),
@@ -117,7 +117,6 @@ fun BackupSection(
             stringResource(if (state.tagCarriesCode) R.string.backup_code_warning_tag else R.string.backup_code_warning),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -140,7 +139,7 @@ private fun RecoveryCode(code: String) {
     val context = LocalContext.current
     val label = stringResource(R.string.friends_recovery_label)
     Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
