@@ -62,18 +62,12 @@
 
     <!-- Home -->
     <string name="block_mode_active">Monolith aktiviert</string>
-    <string name="block_mode_inactive">Monolith deaktiviert</string>
-    <string name="block_mode_active_desc">Monolith-Tag antippen zum Entsperren.</string>
-    <string name="block_mode_inactive_desc">Monolith-Tag oder dieses Feld antippen zum Sperren.</string>
     <string name="block_mode_needs_tag_desc">Tag verknüpfen zum Sperren.</string>
     <string name="link_tag_cta">NFC-Tag verknüpfen</string>
     <string name="relink_tag_cta">Tag neu verknüpfen</string>
     <string name="more_options_cta">Mehr Optionen</string>
     <string name="manage_apps_cta">Blockierte Apps verwalten</string>
     <string name="manage_important_people_cta">Wichtige Personen verwalten</string>
-    <string name="time_saved_cta">Gewonnene Zeit</string>
-    <string name="time_saved_today_label">Heute gewonnene Zeit</string>
-    <string name="emergency_bypass">Notfall-Freigabe</string>
     <string name="bypass_confirm_title">15-Minuten-Freigabe starten?</string>
     <string name="bypass_confirm_body">Das schaltet Monolith für 15 Minuten ab. Sie bekommen nur eine Freigabe pro Sperre, der Tag setzt sie zurück. Nutzen Sie sie nur, wenn Sie Ihren Tag verloren haben.</string>
     <string name="bypass_confirm_start">Freigabe starten</string>
@@ -368,4 +362,15 @@
     <string name="tab_home">Start</string>
     <string name="tab_progress">Fortschritt</string>
     <string name="tab_friends">Freunde</string>
+    <string name="home_ready_title">Bereit, wenn du es bist</string>
+    <string name="home_ready_body">Tippe deinen Tag an, um loszulegen.</string>
+    <string name="home_locked_title">Fokussiert</string>
+    <string name="home_locked_body">%1$s weg vom Handy.</string>
+    <string name="home_emergency_link">Musst du raus? Notfalloptionen</string>
+    <string name="home_lock_in_cta">Loslegen</string>
+    <string name="home_chip_today">%1$s heute</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
 </resources>

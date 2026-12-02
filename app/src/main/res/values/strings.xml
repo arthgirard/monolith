@@ -61,20 +61,13 @@
     <string name="onboarding_complete_desc">Welcome to Monolith.</string>
 
     <!-- Home -->
-    <string name="home_title" translatable="false">Monolith</string>
     <string name="block_mode_active">Monolith activated</string>
-    <string name="block_mode_inactive">Monolith disabled</string>
-    <string name="block_mode_active_desc">Tap your Monolith tag to unlock.</string>
-    <string name="block_mode_inactive_desc">Tap your Monolith tag or this box to lock in.</string>
     <string name="block_mode_needs_tag_desc">Link a tag to lock in.</string>
     <string name="link_tag_cta">Link an NFC tag</string>
     <string name="relink_tag_cta">Re-link tag</string>
     <string name="more_options_cta">More options</string>
     <string name="manage_apps_cta">Manage blocked apps</string>
     <string name="manage_important_people_cta">Manage important people</string>
-    <string name="time_saved_cta">Time gained</string>
-    <string name="time_saved_today_label">Time gained today</string>
-    <string name="emergency_bypass">Emergency bypass</string>
     <string name="bypass_confirm_title">Start 15-minute bypass?</string>
     <string name="bypass_confirm_body">This temporarily disables Monolith for 15 minutes. You only get one bypass per lock, tap your tag to reset it. Use only if you\'ve lost your tag.</string>
     <string name="bypass_confirm_start">Start bypass</string>
@@ -372,4 +365,16 @@
     <string name="tab_home">Home</string>
     <string name="tab_progress">Progress</string>
     <string name="tab_friends">Friends</string>
+    <string name="home_wordmark" translatable="false">monolith</string>
+    <string name="home_ready_title">Ready when you are</string>
+    <string name="home_ready_body">Tap your tag to lock in.</string>
+    <string name="home_locked_title">Locked in</string>
+    <string name="home_locked_body">%1$s away from your phone.</string>
+    <string name="home_emergency_link">Need out? Emergency options</string>
+    <string name="home_lock_in_cta">Lock in</string>
+    <string name="home_chip_today">%1$s today</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

@@ -1,6 +1,6 @@
 package com.monolith.app.ui.home
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,25 +15,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,39 +42,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
-import com.monolith.app.domain.model.NfcTagLink
-import com.monolith.app.domain.model.TimePeriodType
-import com.monolith.app.domain.model.TimeSavedBucket
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
-import com.monolith.app.ui.components.SettingsDivider
-import com.monolith.app.ui.components.SettingsGroup
-import com.monolith.app.ui.components.SettingsRow
+import com.monolith.app.ui.components.stone.MonolithStone
+import com.monolith.app.ui.components.stone.rememberStoneLight
+import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.MonolithButtonShape
+import com.monolith.app.ui.theme.mono
 import com.monolith.app.ui.theme.tabular
-import com.monolith.app.ui.timesaved.TimeSavedBarChart
 import com.monolith.app.util.appLocale
+import com.monolith.app.util.formatClock
 import com.monolith.app.util.formatDuration
 import com.monolith.app.util.formatNextFire
-import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
+private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+
+/**
+ * Home is the monolith and nothing else: the stone on its horizon, one headline, one line of
+ * status, two numbers, and the one thing you can do from here. Everything you configure lives
+ * behind the gear; progress and friends are their own tabs.
+ */
 @Composable
 fun HomeScreen(
-    onManageApps: () -> Unit,
-    onManageImportantPeople: () -> Unit,
     onLinkTag: () -> Unit,
-    onViewTimeSaved: () -> Unit,
-    onManageSchedules: () -> Unit,
-    onOpenFriends: () -> Unit,
+    onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -115,150 +101,91 @@ fun HomeScreen(
         }
     }
 
+    val status = homeStatus(uiState)
+    val isActive = uiState.blockState.isActive
+    val light by rememberStoneLight(lit = isActive)
+    // Above the stone the sky's top colour continues, so the header and the sky are one surface.
+    val headerColor by animateColorAsState(
+        if (isActive) MidnightPalette.skyTop else Color.Transparent,
+        label = "header",
+    )
+
     Scaffold(
         snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(padding),
         ) {
             Row(
-                // Height pinned because the wordmark no longer sets it. The old asset carried
-                // ~16dp of blank artboard above and below its ink, which was quietly holding
-                // this header open; cropping the viewport took that away.
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(headerColor)
+                    .padding(start = 24.dp, end = 8.dp)
                     .height(64.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_monolith_wordmark),
-                    contentDescription = stringResource(R.string.home_title),
-                    // The height of the logo itself now, not of a half-empty artboard. Same
-                    // 28dp the block overlay uses, so the mark is one size across the app.
-                    //
-                    // The start inset replaces the blank space the old asset carried on its left
-                    // (54.5 of 616 units, ~16dp at the size this used to draw). Cropping the
-                    // viewport pulled the mark flush against the screen padding; restoring it as
-                    // real padding keeps the header looking as it did, and keeps it deliberate
-                    // rather than a side effect of the artboard. The block overlay wants the
-                    // opposite -- flush, on the same rule as its text -- so it sets no inset.
-                    modifier = Modifier
-                        .padding(start = 16.dp)
-                        .height(28.dp),
+                Text(
+                    text = stringResource(R.string.home_wordmark),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.weight(1f))
-                // Same corner the overflow menu used to sit in. Its two items live in Settings
-                // now, so the corner leads there instead of opening a menu on the way.
                 IconButton(onClick = onOpenSettings) {
                     Icon(
-                        Icons.Filled.Settings,
+                        Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings_title),
+                        tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
-
-            BlockStatusCard(
-                isActive = uiState.blockState.isActive,
-                pause = uiState.pause,
-                nowMillis = uiState.nowMillis,
-                linkedTag = uiState.linkedTag,
-                nextScheduledFire = uiState.nextScheduledFire,
-                // Only while off, and only with a tag linked: the card's own caption already
-                // says there is none, and offering a lock with no key is offering a trap. There
-                // is no tap-to-deactivate counterpart either; that stays tag-only.
-                onActivate = { showActivateConfirm = true }
-                    .takeIf { !uiState.blockState.isActive && uiState.linkedTag != null },
-                onResume = viewModel::resumeBlocking,
+            MonolithStone(
+                light = light,
+                breathing = isActive,
+                showSky = isActive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             )
 
-            TimeSavedTodayCard(
-                todaySavedMillis = uiState.todaySavedMillis,
-                todayBuckets = uiState.todayBuckets,
-                onClick = onViewTimeSaved,
-            )
-
-            // One panel rather than a stack of outlined buttons: these are places to go, not
-            // actions to take, and stacking them as full-width buttons made the screen read as a
-            // form. Sharing a surface with the cards above ties the whole column together.
-            SettingsGroup {
-                if (uiState.linkedTag == null) {
-                    SettingsRow(
-                        icon = Icons.Filled.Nfc,
-                        label = stringResource(R.string.link_tag_cta),
-                        onClick = onLinkTag,
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (status is HomeStatus.LockedIn || status is HomeStatus.Paused) {
+                            R.string.home_locked_title
+                        } else {
+                            R.string.home_ready_title
+                        },
+                    ),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                StatusLine(status, uiState, onLinkTag)
+                Chips(
+                    todayMillis = uiState.todaySavedMillis,
+                    streakMillis = uiState.streakMillis,
+                    onClick = onOpenProgress,
+                )
+                Spacer(Modifier.height(8.dp))
+                when (status) {
+                    HomeStatus.Ready -> PrimaryAction(stringResource(R.string.home_lock_in_cta)) { showActivateConfirm = true }
+                    HomeStatus.NoTag -> PrimaryAction(stringResource(R.string.link_tag_cta), onLinkTag)
+                    is HomeStatus.LockedIn -> EmergencyLine(
+                        showLink = status.showEmergency,
+                        showSpentCaption = uiState.strictness.allowsEmergencyBypass && uiState.blockState.bypassUsed,
+                        onClick = { showBypassConfirm = true },
                     )
-                    SettingsDivider()
-                }
-                SettingsRow(
-                    icon = Icons.Filled.Apps,
-                    label = stringResource(R.string.manage_apps_cta),
-                    onClick = onManageApps,
-                )
-                SettingsDivider()
-                SettingsRow(
-                    icon = Icons.Filled.People,
-                    label = stringResource(R.string.manage_important_people_cta),
-                    onClick = onManageImportantPeople,
-                )
-                SettingsDivider()
-                SettingsRow(
-                    icon = Icons.Filled.Schedule,
-                    label = stringResource(R.string.schedules_cta),
-                    // A schedule is a lock that arrives on its own. Without a tag it would arrive
-                    // with nothing to open it, and activation refuses it anyway, so the row stays
-                    // disabled rather than leading to schedules that would never fire.
-                    enabled = uiState.linkedTag != null,
-                    onClick = onManageSchedules,
-                )
-            }
-
-            if (uiState.blockState.isActive && uiState.strictness.allowsEmergencyBypass) {
-                // Spent bypasses leave the button in place, disabled, with the rule underneath.
-                // It used to disappear outright, which reads as a bug rather than as a limit --
-                // the user is left wondering where the escape hatch went, at the exact moment
-                // they were looking for it.
-                val bypassUsed = uiState.blockState.bypassUsed
-                Button(
-                    shape = MonolithButtonShape,
-                    onClick = { showBypassConfirm = true },
-                    enabled = !bypassUsed,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.emergency_bypass))
-                }
-                if (bypassUsed) {
-                    // No extra Spacer here: the Column's own 16dp arrangement already separates
-                    // this from the button above it, matching the gap everywhere else in the
-                    // column instead of doubling up.
-                    Text(
-                        stringResource(R.string.bypass_used_caption),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                    )
+                    is HomeStatus.Paused -> PauseRow(status.pause, uiState.nowMillis, viewModel::resumeBlocking)
                 }
             }
-
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(R.string.copyright_notice),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-            )
         }
     }
 
@@ -307,111 +234,116 @@ fun HomeScreen(
     }
 }
 
+/** One line under the headline: what to do, how long you've been away, or what's coming. */
 @Composable
-private fun BlockStatusCard(
-    isActive: Boolean,
-    pause: EnforcementStatus?,
-    nowMillis: Long,
-    linkedTag: NfcTagLink?,
-    nextScheduledFire: ZonedDateTime?,
-    onActivate: (() -> Unit)?,
-    onResume: () -> Unit,
-) {
-    val background = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val onBackground = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    val shape = RoundedCornerShape(20.dp)
+private fun StatusLine(status: HomeStatus, state: HomeUiState, onLinkTag: () -> Unit) {
+    val secondary = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+    val style = MaterialTheme.typography.bodyMedium
+    when (status) {
+        HomeStatus.NoTag -> Text(
+            stringResource(R.string.block_mode_needs_tag_desc),
+            style = style,
+            color = secondary,
+            modifier = Modifier.clickable(onClick = onLinkTag),
+        )
+        HomeStatus.Ready -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.home_ready_body), style = style, color = secondary)
+            state.nextScheduledFire?.let { fire ->
+                Text(
+                    "${stringResource(R.string.next_scheduled_prefix)} ${formatNextFire(fire, appLocale())}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                )
+            }
+        }
+        is HomeStatus.LockedIn -> Text(
+            stringResource(R.string.home_locked_body, formatClock(status.awayMillis)),
+            style = style.mono(),
+            color = secondary,
+        )
+        is HomeStatus.Paused -> Text(
+            stringResource(R.string.home_locked_body, formatClock(state.nowMillis - (state.sessionStartMillis ?: state.nowMillis))),
+            style = style.mono(),
+            color = secondary,
+        )
+    }
+}
 
+/** Time gained today and the streak. Both open Progress. */
+@Composable
+private fun Chips(todayMillis: Long, streakMillis: Long, onClick: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Chip(stringResource(R.string.home_chip_today, formatDuration(todayMillis)), onClick)
+        val days = (streakMillis / DAY_MILLIS).toInt()
+        val streak = if (days >= 1) {
+            pluralStringResource(R.plurals.home_chip_streak_days, days, days)
+        } else {
+            formatDuration(streakMillis)
+        }
+        Chip(streak, onClick)
+    }
+}
+
+@Composable
+private fun Chip(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(background, shape)
-            // Clip before clickable so the ripple follows the rounded corners rather than
-            // spilling into the square bounds.
-            .then(if (onActivate != null) Modifier.clickable(onClick = onActivate) else Modifier)
-            // The pause row is 48dp tall for the touch target, which leaves ~14dp under its text
-            // already; the full 24dp on top of that left the card bottom-heavy. Trimmed so the
-            // text ends 24dp from the edge, matching the title's distance from the top.
-            .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = if (pause != null) 10.dp else 24.dp),
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    if (isActive) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                    contentDescription = null,
-                    tint = onBackground,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (isActive) stringResource(R.string.block_mode_active) else stringResource(R.string.block_mode_inactive),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = onBackground,
-                )
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                // Without a tag the card is not tappable, so it must not keep offering the tap.
-                // It asks for the tag instead, which is the one thing standing in the way.
-                text = when {
-                    isActive -> stringResource(R.string.block_mode_active_desc)
-                    linkedTag == null -> stringResource(R.string.block_mode_needs_tag_desc)
-                    else -> stringResource(R.string.block_mode_inactive_desc)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = onBackground.copy(alpha = 0.7f),
-            )
-            // Only while Monolith is off: once it's on, the next fire is a no-op and saying so
-            // would read as a promise that something changes then.
-            if (!isActive && nextScheduledFire != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "${stringResource(R.string.next_scheduled_prefix)} ${formatNextFire(nextScheduledFire, appLocale())}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = onBackground.copy(alpha = 0.7f),
-                )
-            }
-            if (pause != null) {
-                Spacer(Modifier.height(16.dp))
-                PauseRow(pause = pause, nowMillis = nowMillis, contentColor = onBackground, onResume = onResume)
-            }
-        }
+        Text(text, style = MaterialTheme.typography.labelMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
+    }
+}
 
-        if (linkedTag != null) {
-            Row(
-                modifier = Modifier.align(Alignment.TopEnd),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Icon(
-                    Icons.Filled.Nfc,
-                    contentDescription = "Tag linked",
-                    tint = onBackground.copy(alpha = 0.7f),
-                    modifier = Modifier.size(16.dp),
-                )
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = onBackground.copy(alpha = 0.7f),
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
+/** The one thing to do from Home while off, in the thumb zone. */
+@Composable
+private fun PrimaryAction(label: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = MonolithButtonShape,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
 /**
- * The pause running now, and the way out of it, as one quiet line under the card's status. It
- * used to be a large countdown plus a full outlined button, two loud things on a card whose job
- * is to say one thing; now the pause is named, its time left is data, and resuming is a trailing
- * action rather than a second call to action. The whole row is the target.
+ * While locked in, the way out stays quiet: a text link, not a red button. Once the bypass is
+ * spent the rule takes its place, so the escape never just disappears without a word.
  */
 @Composable
-private fun PauseRow(
-    pause: EnforcementStatus,
-    nowMillis: Long,
-    contentColor: Color,
-    onResume: () -> Unit,
-) {
+private fun EmergencyLine(showLink: Boolean, showSpentCaption: Boolean, onClick: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
+    when {
+        showLink -> Text(
+            stringResource(R.string.home_emergency_link),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onClick)
+                .padding(vertical = 12.dp),
+        )
+        showSpentCaption -> Text(
+            stringResource(R.string.bypass_used_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            modifier = Modifier.padding(vertical = 12.dp),
+        )
+    }
+}
+
+/**
+ * A running pause: what is let through and for how long, with Resume as the trailing action.
+ * The whole row is the target.
+ */
+@Composable
+private fun PauseRow(pause: EnforcementStatus, nowMillis: Long, onResume: () -> Unit) {
+    val contentColor = MaterialTheme.colorScheme.onBackground
     val remaining = formatCountdown(((pause.expiresAtMillis ?: nowMillis) - nowMillis).coerceAtLeast(0L))
     val label = when (pause) {
         is EnforcementStatus.AppUnlocked ->
@@ -467,59 +399,5 @@ private fun rememberAppLabel(packageName: String): String {
         runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
         }.getOrDefault(packageName)
-    }
-}
-
-@Composable
-private fun TimeSavedTodayCard(
-    todaySavedMillis: Long,
-    todayBuckets: List<TimeSavedBucket>,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            // Filled like every other card on this screen rather than outlined. This used to be
-            // border-only because surface and surfaceVariant were the same value in light, so a
-            // filled card swallowed the chart's track; they are distinct now.
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Filled.History,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(
-                stringResource(R.string.time_saved_today_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                formatDuration(todaySavedMillis),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Spacer(Modifier.width(16.dp))
-        TimeSavedBarChart(
-            buckets = todayBuckets,
-            periodType = TimePeriodType.DAY,
-            modifier = Modifier.weight(1f),
-            chartHeight = 40.dp,
-            showLabels = false,
-        )
-        Spacer(Modifier.width(12.dp))
-        Icon(
-            Icons.Filled.ChevronRight,
-            contentDescription = stringResource(R.string.time_saved_cta),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

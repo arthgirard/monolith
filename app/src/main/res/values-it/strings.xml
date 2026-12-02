@@ -62,18 +62,12 @@
 
     <!-- Home -->
     <string name="block_mode_active">Monolith attivo</string>
-    <string name="block_mode_inactive">Monolith spento</string>
-    <string name="block_mode_active_desc">Avvicini il tag Monolith per aprire.</string>
-    <string name="block_mode_inactive_desc">Avvicini il tag Monolith o questa scheda per bloccare.</string>
     <string name="block_mode_needs_tag_desc">Colleghi un tag per bloccare.</string>
     <string name="link_tag_cta">Collega tag NFC</string>
     <string name="relink_tag_cta">Ricollega tag</string>
     <string name="more_options_cta">Altre opzioni</string>
     <string name="manage_apps_cta">Gestisci app bloccate</string>
     <string name="manage_important_people_cta">Gestisci persone importanti</string>
-    <string name="time_saved_cta">Tempo risparmiato</string>
-    <string name="time_saved_today_label">Tempo risparmiato oggi</string>
-    <string name="emergency_bypass">Sblocco d\'emergenza</string>
     <string name="bypass_confirm_title">Sbloccare 15 minuti?</string>
     <string name="bypass_confirm_body">Spegne Monolith per 15 minuti. C\'è un solo sblocco per blocco; il tag lo azzera. Da usare solo se ha perso il tag.</string>
     <string name="bypass_confirm_start">Sblocca</string>
@@ -369,4 +363,15 @@
     <string name="tab_home">Home</string>
     <string name="tab_progress">Progressi</string>
     <string name="tab_friends">Amici</string>
+    <string name="home_ready_title">Quando vuoi</string>
+    <string name="home_ready_body">Tocca il tuo tag per iniziare.</string>
+    <string name="home_locked_title">Concentrato</string>
+    <string name="home_locked_body">%1$s lontano dal telefono.</string>
+    <string name="home_emergency_link">Devi uscire? Opzioni di emergenza</string>
+    <string name="home_lock_in_cta">Inizia</string>
+    <string name="home_chip_today">%1$s oggi</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
 </resources>

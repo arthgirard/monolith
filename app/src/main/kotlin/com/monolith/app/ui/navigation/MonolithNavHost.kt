@@ -112,12 +112,8 @@ fun MonolithNavHost(
         }
         composable(MonolithDestination.Home.route) {
             HomeScreen(
-                onManageApps = { navController.navigate(MonolithDestination.AppSelector.route) },
-                onManageImportantPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onLinkTag = { navController.navigate(MonolithDestination.NfcLink.route) },
-                onViewTimeSaved = { navController.selectTab(MainTab.PROGRESS) },
-                onManageSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
-                onOpenFriends = { navController.selectTab(MainTab.FRIENDS) },
+                onOpenProgress = { navController.selectTab(MainTab.PROGRESS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
             )
         }

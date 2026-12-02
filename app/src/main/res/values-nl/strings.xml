@@ -62,18 +62,12 @@
 
     <!-- Home -->
     <string name="block_mode_active">Monolith aan</string>
-    <string name="block_mode_inactive">Monolith uit</string>
-    <string name="block_mode_active_desc">Houd uw Monolith-tag ertegen om te openen.</string>
-    <string name="block_mode_inactive_desc">Uw Monolith-tag of deze kaart zet het blok aan.</string>
     <string name="block_mode_needs_tag_desc">Koppel een tag en blokkeer.</string>
     <string name="link_tag_cta">NFC-tag koppelen</string>
     <string name="relink_tag_cta">Tag opnieuw koppelen</string>
     <string name="more_options_cta">Meer opties</string>
     <string name="manage_apps_cta">Geblokkeerde apps beheren</string>
     <string name="manage_important_people_cta">Belangrijke mensen beheren</string>
-    <string name="time_saved_cta">Bespaarde tijd</string>
-    <string name="time_saved_today_label">Vandaag bespaard</string>
-    <string name="emergency_bypass">Noodontgrendeling</string>
     <string name="bypass_confirm_title">15 minuten ontgrendelen?</string>
     <string name="bypass_confirm_body">Dit zet Monolith 15 minuten uit. U krijgt één ontgrendeling per blok; uw tag zet hem terug. Alleen gebruiken als u de tag kwijt bent.</string>
     <string name="bypass_confirm_start">Ontgrendelen</string>
@@ -368,4 +362,15 @@
     <string name="tab_home">Start</string>
     <string name="tab_progress">Voortgang</string>
     <string name="tab_friends">Vrienden</string>
+    <string name="home_ready_title">Klaar wanneer jij het bent</string>
+    <string name="home_ready_body">Tik je tag aan om te beginnen.</string>
+    <string name="home_locked_title">Gefocust</string>
+    <string name="home_locked_body">%1$s weg van je telefoon.</string>
+    <string name="home_emergency_link">Moet je eruit? Noodopties</string>
+    <string name="home_lock_in_cta">Beginnen</string>
+    <string name="home_chip_today">%1$s vandaag</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dagen</item>
+    </plurals>
 </resources>

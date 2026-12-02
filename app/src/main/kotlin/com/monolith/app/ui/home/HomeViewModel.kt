@@ -10,6 +10,7 @@ import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.model.TimePeriodType
 import com.monolith.app.domain.model.TimeSavedBucket
 import com.monolith.app.domain.usecase.ActivateBlockModeUseCase
+import com.monolith.app.domain.usecase.GetCurrentStreakUseCase
 import com.monolith.app.domain.usecase.ObserveActiveSessionStartUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSessionsUseCase
@@ -54,6 +55,10 @@ data class HomeUiState(
     val strictness: StrictnessLevel = StrictnessLevel.DEFAULT,
     /** packageName -> unlock expiry millis, stale entries included. */
     val unlockedPackages: Map<String, Long> = emptyMap(),
+    /** When the running session began, or null while off. Home counts time away from it. */
+    val sessionStartMillis: Long? = null,
+    /** The current streak, for Home's chip. */
+    val streakMillis: Long = 0L,
 ) {
     /**
      * What Monolith is letting through right now, or null while it holds (or is off). Decided by
@@ -94,6 +99,7 @@ class HomeViewModel @Inject constructor(
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
     observeStrictness: ObserveStrictnessUseCase,
     observeUnlockedPackages: ObserveUnlockedPackagesUseCase,
+    getCurrentStreak: GetCurrentStreakUseCase,
     private val startBypass: StartBypassUseCase,
     private val resumeBlocking: ResumeBlockingUseCase,
     private val activateBlockMode: ActivateBlockModeUseCase,
@@ -121,6 +127,7 @@ class HomeViewModel @Inject constructor(
             todaySavedMillis = todayBuckets.sumOf { it.durationMillis },
             todayBuckets = todayBuckets,
             nowMillis = now,
+            sessionStartMillis = activeSessionStart,
         )
     }
 
@@ -129,13 +136,15 @@ class HomeViewModel @Inject constructor(
         observeBlockSchedules(),
         observeStrictness(),
         observeUnlockedPackages(),
-    ) { state, schedules, strictness, unlocks ->
+        getCurrentStreak(ticker),
+    ) { state, schedules, strictness, unlocks, streak ->
         // Recomputed off the same one-second ticker that drives coreState, so the label rolls over
         // to the following occurrence the moment the current one fires.
         state.copy(
             nextScheduledFire = schedules.earliestNextFire(ZonedDateTime.now(zone)),
             strictness = strictness,
             unlockedPackages = unlocks,
+            streakMillis = streak,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 

@@ -62,18 +62,12 @@
 
     <!-- Home -->
     <string name="block_mode_active">Monolith activado</string>
-    <string name="block_mode_inactive">Monolith desactivado</string>
-    <string name="block_mode_active_desc">Toque su etiqueta Monolith para abrir.</string>
-    <string name="block_mode_inactive_desc">Toque su etiqueta Monolith o este recuadro para bloquear.</string>
     <string name="block_mode_needs_tag_desc">Vincule una etiqueta y bloquee.</string>
     <string name="link_tag_cta">Vincular etiqueta NFC</string>
     <string name="relink_tag_cta">Revincular etiqueta</string>
     <string name="more_options_cta">Más opciones</string>
     <string name="manage_apps_cta">Gestionar apps bloqueadas</string>
     <string name="manage_important_people_cta">Gestionar personas clave</string>
-    <string name="time_saved_cta">Tiempo ganado</string>
-    <string name="time_saved_today_label">Tiempo ganado hoy</string>
-    <string name="emergency_bypass">Desbloqueo de urgencia</string>
     <string name="bypass_confirm_title">¿Desbloquear 15 minutos?</string>
     <string name="bypass_confirm_body">Esto apaga Monolith durante 15 minutos. Solo tiene un desbloqueo por bloqueo; toque su etiqueta para reiniciarlo. Úselo solo si ha perdido la etiqueta.</string>
     <string name="bypass_confirm_start">Desbloquear</string>
@@ -369,4 +363,15 @@
     <string name="tab_home">Inicio</string>
     <string name="tab_progress">Progreso</string>
     <string name="tab_friends">Amigos</string>
+    <string name="home_ready_title">Cuando quieras</string>
+    <string name="home_ready_body">Toca tu etiqueta para concentrarte.</string>
+    <string name="home_locked_title">Concentrado</string>
+    <string name="home_locked_body">%1$s lejos del móvil.</string>
+    <string name="home_emergency_link">¿Necesitas salir? Opciones de emergencia</string>
+    <string name="home_lock_in_cta">Empezar</string>
+    <string name="home_chip_today">%1$s hoy</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
 </resources>

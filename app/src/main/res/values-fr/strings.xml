@@ -62,18 +62,12 @@
 
     <!-- Home -->
     <string name="block_mode_active">Monolith activé</string>
-    <string name="block_mode_inactive">Monolith désactivé</string>
-    <string name="block_mode_active_desc">Approchez votre tag Monolith pour débloquer.</string>
-    <string name="block_mode_inactive_desc">Approchez votre tag Monolith ou touchez cette boîte pour verrouiller.</string>
     <string name="block_mode_needs_tag_desc">Associez un tag pour verrouiller.</string>
     <string name="link_tag_cta">Associer un tag NFC</string>
     <string name="relink_tag_cta">Réassocier le tag</string>
     <string name="more_options_cta">Plus d\'options</string>
     <string name="manage_apps_cta">Gérer les applis bloquées</string>
     <string name="manage_important_people_cta">Gérer les personnes clés</string>
-    <string name="time_saved_cta">Temps gagné</string>
-    <string name="time_saved_today_label">Temps gagné aujourd\'hui</string>
-    <string name="emergency_bypass">Déblocage d\'urgence</string>
     <string name="bypass_confirm_title">Lancer 15 minutes de déblocage ?</string>
     <string name="bypass_confirm_body">Monolith se désactive pendant 15 minutes. Un seul déblocage par verrouillage, approchez votre tag pour le réarmer. À n\'utiliser que si vous avez perdu votre tag.</string>
     <string name="bypass_confirm_start">Lancer</string>
@@ -369,4 +363,15 @@
     <string name="tab_home">Accueil</string>
     <string name="tab_progress">Progrès</string>
     <string name="tab_friends">Amis</string>
+    <string name="home_ready_title">Quand tu veux</string>
+    <string name="home_ready_body">Touche ton tag pour te lancer.</string>
+    <string name="home_locked_title">Concentré</string>
+    <string name="home_locked_body">%1$s loin de ton téléphone.</string>
+    <string name="home_emergency_link">Besoin de sortir ? Options d\'urgence</string>
+    <string name="home_lock_in_cta">Commencer</string>
+    <string name="home_chip_today">%1$s aujourd\'hui</string>
+    <plurals name="home_chip_streak_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
 </resources>
