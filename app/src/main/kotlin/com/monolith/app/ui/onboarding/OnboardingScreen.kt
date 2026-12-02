@@ -1,5 +1,7 @@
 package com.monolith.app.ui.onboarding
 
+import com.monolith.app.ui.components.stone.StoneLightFrame
+import com.monolith.app.ui.components.stone.MonolithStone
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -94,6 +96,18 @@ fun OnboardingScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
         ) {
+            // The monolith before it is ever lit: the first thing a new user sees is the object
+            // the whole app turns on. Recovery skips it; they have seen it.
+            if (!recovery) {
+                MonolithStone(
+                    light = StoneLightFrame.Dark,
+                    breathing = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                )
+                Spacer(Modifier.height(24.dp))
+            }
             Text(
                 text = stringResource(
                     if (recovery) R.string.permissions_recovery_title else R.string.onboarding_title,

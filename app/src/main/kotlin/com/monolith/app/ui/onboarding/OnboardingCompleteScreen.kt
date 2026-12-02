@@ -1,5 +1,11 @@
 package com.monolith.app.ui.onboarding
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.monolith.app.ui.components.stone.rememberStoneLight
+import com.monolith.app.ui.components.stone.MonolithStone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,7 +31,11 @@ import com.monolith.app.R
 import com.monolith.app.ui.theme.MonolithTheme
 import kotlinx.coroutines.delay
 
-private const val AUTO_ADVANCE_DELAY_MILLIS = 1800L
+// The first lock-in, shortened so the whole moment fits before the app moves on: the light
+// climbs, the core comes on, and it holds lit for a beat.
+private const val CLIMB_MILLIS = 1400
+private const val CORE_MILLIS = 300
+private const val AUTO_ADVANCE_DELAY_MILLIS = CLIMB_MILLIS + CORE_MILLIS + 900L
 
 @Composable
 fun OnboardingCompleteScreen(
@@ -34,6 +43,9 @@ fun OnboardingCompleteScreen(
     viewModel: NameViewModel = hiltViewModel(),
 ) {
     val name by viewModel.displayName.collectAsState()
+    var lit by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { lit = true }
+    val light by rememberStoneLight(lit = lit, climbMillis = CLIMB_MILLIS, coreMillis = CORE_MILLIS)
     LaunchedEffect(Unit) {
         delay(AUTO_ADVANCE_DELAY_MILLIS)
         onFinished()
@@ -51,11 +63,13 @@ fun OnboardingCompleteScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.height(64.dp),
-                    tint = MaterialTheme.colorScheme.secondary,
+                MonolithStone(
+                    light = light,
+                    breathing = false,
+                    showSky = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(260.dp),
                 )
                 Spacer(Modifier.height(24.dp))
                 Text(

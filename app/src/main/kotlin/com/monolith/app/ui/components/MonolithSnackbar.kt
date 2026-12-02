@@ -13,7 +13,7 @@ import com.monolith.app.ui.theme.MonolithShapes
 /**
  * Monolith's snackbar. Material's default carries a 4dp corner and a tonal elevation that both
  * sit outside the app's geometry, and its action colour resolves to the baseline purple for a
- * scheme that never defines one. Flat, 12dp, amber action -- the same rules every card follows.
+ * scheme that never defines one. Flat, 12dp, accent action -- the same rules every card follows.
  */
 @Composable
 fun MonolithSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {

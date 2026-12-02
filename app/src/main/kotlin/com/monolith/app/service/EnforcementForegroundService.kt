@@ -200,7 +200,7 @@ class EnforcementForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            // Monolith's own mark rather than Android's stock padlock, and the brand amber
+            // Monolith's own mark rather than Android's stock padlock, and Pearl
             // for the tint the system applies to it. Notifications are the app's only presence
             // in the shade; borrowing a system glyph there gives that presence to no one.
             .setSmallIcon(R.drawable.ic_monolith_mark)

@@ -212,8 +212,8 @@ private fun ScheduleRow(
         Switch(
             checked = schedule.enabled,
             onCheckedChange = onToggle,
-            // Material's defaults pull the unset primaryContainer role, which resolves to the
-            // baseline purple. The app's accent is amber, and it lives on `secondary`.
+            // The app's one accent lives on `secondary` (graphite off, Pearl on), not on the
+            // primaryContainer role Material's switch reaches for by default.
             colors = SwitchDefaults.colors(
                 checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
                 checkedTrackColor = MaterialTheme.colorScheme.secondary,
@@ -307,9 +307,8 @@ private fun ScheduleEditorDialog(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                // Every one of these roles is unset in MonolithTheme, so left alone the dial comes
-                // out in Material's baseline purple. Amber for what's selected, surface tones for
-                // the rest, matching the chips above it.
+                // The accent for what's selected, surface tones for the rest, matching the chips
+                // above it. Material's dial defaults reach for primary-family roles instead.
                 TimePicker(
                     state = timeState,
                     colors = TimePickerDefaults.colors(

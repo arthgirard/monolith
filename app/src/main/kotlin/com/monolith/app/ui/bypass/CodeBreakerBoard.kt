@@ -104,7 +104,7 @@ fun CodeBreakerBoard(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(Spacing.sm))
-                // Amber only in the moment the last board burned -- the one state on this screen
+                // The accent only in the moment the last board burned -- the one state on this screen
                 // the solver has to notice, since every deduction they'd made no longer applies.
                 // Announced as well as coloured: a restart the solver misses wastes the next guess.
                 Text(
@@ -237,7 +237,7 @@ private fun GuessRow(guess: CodeBreaker.Guess, animate: Boolean, modifier: Modif
 }
 
 /**
- * Amber = right symbol, right slot. Muted = right symbol, wrong slot. Sunken = not in the code.
+ * Accent = right symbol, right slot. Muted = right symbol, wrong slot. Sunken = not in the code.
  * The state is also exposed to TalkBack, so the result never depends on telling three fills
  * apart by colour alone.
  */
@@ -272,7 +272,7 @@ private fun GuessSlot(
         if (symbol != null) {
             SymbolSwatch(
                 symbol = symbol,
-                tint = symbolInk(),
+                tint = symbolInk(result),
                 modifier = Modifier.size(SlotSize * 0.6f),
             )
         }
@@ -320,17 +320,17 @@ private fun slotColor(result: SlotResult?): Color = when (result) {
 }
 
 /**
- * The ink every symbol is drawn in, on every fill: [onSurface], so a shape is the same colour
- * whether it landed exact, landed in the wrong slot, is absent, or is still sitting in the
- * picker. A symbol is an identity, not a state -- the tile behind it is what carries the result,
- * and changing the ink too made the same shape look like two different shapes.
- *
- * This costs contrast on the two coloured fills: #F5F5F0 on the brand amber is 2.3:1 and on the
- * mid grey 1.9:1. Solid silhouettes tolerate more than text does, and the result is also exposed
- * to TalkBack as a stateDescription, so colour is not the only signal either way.
+ * The ink a symbol is drawn in. On the dark tiles (a miss, an empty slot, the picker) it is
+ * [onSurface]; on the two light result fills, Pearl and the mid grey, it is the ground colour.
+ * One ink everywhere would keep a shape looking like one shape, but on the Midnight wall the
+ * light text on Pearl is about 1.2:1 and the symbol disappears. The result is also exposed to
+ * TalkBack as a stateDescription, so colour is not the only signal either way.
  */
 @Composable
-private fun symbolInk(): Color = MaterialTheme.colorScheme.onSurface
+private fun symbolInk(result: SlotResult? = null): Color = when (result) {
+    SlotResult.EXACT, SlotResult.PARTIAL -> MaterialTheme.colorScheme.onSecondary
+    SlotResult.MISS, null -> MaterialTheme.colorScheme.onSurface
+}
 
 private fun slotStateRes(result: SlotResult): Int = when (result) {
     SlotResult.EXACT -> R.string.codebreaker_slot_state_exact
