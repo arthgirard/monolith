@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's panel by day: WidgetPalette's off background and border. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/monolith_off_bg" />
+    <solid android:color="#C7FFFFFF" />
+    <stroke android:width="1dp" android:color="#A6FFFFFF" />
     <corners android:radius="24dp" />
 </shape>
