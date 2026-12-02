@@ -1,0 +1,189 @@
+package com.monolith.app.ui.components.glass
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.monolith.app.ui.theme.OffPalette
+import com.monolith.app.ui.theme.mono
+
+/** Room a tab screen leaves at the bottom for the floating tab pill and its margin. */
+val TabPillReservedHeight = 72.dp
+
+private val SegmentTrackShape = RoundedCornerShape(12.dp)
+private val SegmentShape = RoundedCornerShape(9.dp)
+
+/** The selected item's fill inside a glass control, with a hairline shadow when off. */
+@Composable
+private fun Modifier.selectedFill(selected: Boolean, shape: Shape): Modifier {
+    if (!selected) return this
+    val lockedIn = isLockedInTheme()
+    val style = glassStyle(lockedIn, blur = false)
+    return this
+        .then(if (lockedIn) Modifier else Modifier.shadow(1.dp, shape, ambientColor = OffPalette.text.copy(alpha = 0.12f), spotColor = OffPalette.text.copy(alpha = 0.12f)))
+        .background(style.selected, shape)
+}
+
+/**
+ * A choice of view (a period, a window) as equal segments on a glass track; the chosen one sits
+ * on the selected fill. Replaces the underline tabs.
+ */
+@Composable
+fun <T> GlassSegmentedPicker(
+    items: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GlassSurface(modifier = modifier.fillMaxWidth(), shape = SegmentTrackShape) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(3.dp)
+                .selectableGroup(),
+        ) {
+            items.forEach { item ->
+                val isSelected = item == selected
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .clip(SegmentShape)
+                        .selectedFill(isSelected, SegmentShape)
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label(item),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isSelected) 1f else 0.55f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A round glass button for one icon: the gear, the back arrow. 40dp to see, 48dp to hit. */
+@Composable
+fun GlassIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        GlassSurface(modifier = Modifier.size(40.dp), shape = CircleShape) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/** A glass pill with a word on it, like the group switcher. */
+@Composable
+fun GlassPillButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailingIcon: ImageVector? = null,
+    mono: Boolean = false,
+) {
+    GlassSurface(modifier = modifier, shape = CircleShape) {
+        Row(
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = 36.dp)
+                .padding(start = 14.dp, end = if (trailingIcon != null) 8.dp else 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val style = MaterialTheme.typography.labelLarge
+            Text(
+                text,
+                style = if (mono) style.mono() else style,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
+            if (trailingIcon != null) {
+                Spacer(Modifier.width(2.dp))
+                Icon(trailingIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+/**
+ * A row of words on a floating glass pill, the chosen one on the selected fill. The tab bar.
+ */
+@Composable
+fun <T> GlassTabPill(
+    items: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GlassSurface(modifier = modifier, shape = CircleShape) {
+        Row(
+            modifier = Modifier
+                .padding(4.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            items.forEach { item ->
+                val isSelected = item == selected
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .selectedFill(isSelected, CircleShape)
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
+                        .padding(horizontal = 18.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label(item),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isSelected) 1f else 0.55f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}

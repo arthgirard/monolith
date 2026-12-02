@@ -6,15 +6,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -71,20 +71,21 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val backStack by navController.currentBackStackEntryAsState()
                 val currentTab = MainTab.forRoute(backStack?.destination?.route)
-                Scaffold(
-                    contentWindowInsets = WindowInsets(0),
-                    bottomBar = {
-                        if (currentTab != null) {
-                            MonolithBottomBar(current = currentTab, onSelect = navController::selectTab)
-                        }
-                    },
-                ) { padding ->
+                // The tab pill floats over the screens; each tab screen leaves room for it.
+                Box(Modifier.fillMaxSize()) {
                     MonolithNavHost(
                         navController = navController,
                         startDestination = route,
-                        modifier = Modifier.padding(padding),
+                        modifier = Modifier.fillMaxSize(),
                         onOnboardingCompleted = viewModel::markOnboardingCompleted,
                     )
+                    if (currentTab != null) {
+                        MonolithBottomBar(
+                            current = currentTab,
+                            onSelect = navController::selectTab,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
 
                 RecheckPermissionsOnResume(navController)
