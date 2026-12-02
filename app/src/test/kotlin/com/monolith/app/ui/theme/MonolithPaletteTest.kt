@@ -31,4 +31,9 @@ class MonolithPaletteTest {
         assertEquals(MidnightPalette.light, monolithColorScheme(lockedIn = true).secondary)
         assertEquals(OffPalette.text, monolithColorScheme(lockedIn = false).secondary)
     }
+
+    @Test fun data_colour_per_palette() {
+        assertEquals(Color(0xFF4058C8), monolithColorScheme(lockedIn = false).tertiary)
+        assertEquals(Color(0xFF8FA2F0), monolithColorScheme(lockedIn = true).tertiary)
+    }
 }

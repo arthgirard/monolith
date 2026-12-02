@@ -25,53 +25,62 @@ val MonolithMonoFamily = FontFamily(
 )
 
 /**
- * The voice of the headlines: a warm serif, one weight. Display and headline roles and titleLarge
- * use it; everything a person reads at length or taps stays in Inter. The 72pt optical size is
- * the display cut, drawn for the sizes these roles use.
+ * The brand's serif, one weight, used only through [MonolithBrandStyle]. The 72pt optical size is
+ * the display cut, drawn for the large sizes the wordmark and the wall's app name use.
  */
 val MonolithSerifFamily = FontFamily(
     Font(R.font.fraunces_regular, FontWeight.Normal),
 )
 
+/**
+ * The brand voice: the "monolith" wordmark and the blocked app's name on the wall. Nothing else is
+ * set in the serif; every title is Inter, so the app reads as a tool, not a slide.
+ */
+val MonolithBrandStyle = TextStyle(
+    fontFamily = MonolithSerifFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 22.sp,
+)
+
 val MonolithTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 44.sp,
         letterSpacing = (-0.5).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 30.sp,
         letterSpacing = (-0.25).sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = MonolithSerifFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = MonolithFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
     ),
     titleMedium = TextStyle(

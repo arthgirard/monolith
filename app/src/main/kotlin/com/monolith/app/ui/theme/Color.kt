@@ -21,6 +21,9 @@ object OffPalette {
     val groove = Color(0xFF0E0F13)
     /** The bottom of the cut, a step lighter than the groove's shadow. */
     val floor = Color(0xFF1C1E24)
+
+    /** The one colour data gets (chart bars, the friends live dot). Nothing else uses it. */
+    val data = Color(0xFF4058C8)
 }
 
 /** Monolith locked in: deep navy sky to a slate horizon, Pearl light, a white core. */
@@ -39,6 +42,9 @@ object MidnightPalette {
     /** The light in the grooves and along the horizon: silver with a breath of lavender. */
     val light = Color(0xFFD8D7EE)
     val core = Color(0xFFFFFFFF)
+
+    /** The data colour on Midnight: cobalt lifted to read on the navy. */
+    val data = Color(0xFF8FA2F0)
 }
 
 // Errors keep one red family across both palettes.

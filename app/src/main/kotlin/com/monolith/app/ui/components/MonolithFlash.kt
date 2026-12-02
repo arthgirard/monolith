@@ -1,5 +1,7 @@
 package com.monolith.app.ui.components
 
+import androidx.compose.ui.unit.sp
+import com.monolith.app.ui.theme.MonolithBrandStyle
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.components.stone.MonolithStone
@@ -110,7 +112,7 @@ fun MonolithFlash(
             ) {
                 Text(
                     stringResource(R.string.home_wordmark),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MonolithBrandStyle.copy(fontSize = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.reveal(flashDelay(1, play)),
                 )

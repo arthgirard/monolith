@@ -1,5 +1,6 @@
 package com.monolith.app.ui.home
 
+import com.monolith.app.ui.theme.MonolithBrandStyle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -135,7 +136,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = stringResource(R.string.home_wordmark),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MonolithBrandStyle,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.weight(1f))

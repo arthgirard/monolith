@@ -33,7 +33,7 @@ private val OffColors = lightColorScheme(
     onSecondary = OffPalette.card,
     secondaryContainer = Color(0xFFE2E4E9),
     onSecondaryContainer = OffPalette.text,
-    tertiary = OffPalette.text,
+    tertiary = OffPalette.data,
     onTertiary = OffPalette.card,
     tertiaryContainer = Color(0xFFE2E4E9),
     onTertiaryContainer = OffPalette.text,
@@ -78,7 +78,7 @@ private val MidnightColors = darkColorScheme(
     onSecondary = MidnightPalette.ground,
     secondaryContainer = Color(0xFF2A2F42),
     onSecondaryContainer = MidnightPalette.light,
-    tertiary = MidnightPalette.light,
+    tertiary = MidnightPalette.data,
     onTertiary = MidnightPalette.ground,
     tertiaryContainer = Color(0xFF2A2F42),
     onTertiaryContainer = MidnightPalette.light,
@@ -127,12 +127,14 @@ fun MonolithTheme(
     val onBackground by animateColorAsState(target.onBackground, spec, label = "onBackground")
     val onSurface by animateColorAsState(target.onSurface, spec, label = "onSurface")
     val secondary by animateColorAsState(target.secondary, spec, label = "secondary")
+    val tertiary by animateColorAsState(target.tertiary, spec, label = "tertiary")
     val colorScheme = target.copy(
         background = background,
         surface = surface,
         onBackground = onBackground,
         onSurface = onSurface,
         secondary = secondary,
+        tertiary = tertiary,
     )
     val view = LocalView.current
 
