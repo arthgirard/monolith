@@ -1,5 +1,6 @@
 package com.monolith.app.ui.settings
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import java.time.ZonedDateTime
 import com.monolith.app.util.formatNextFire
 import com.monolith.app.util.appLocale
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -275,7 +275,7 @@ private fun NameDialog(
     onDismiss: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf(current) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_name)) },
         text = {
@@ -321,7 +321,7 @@ private fun LanguagePicker(
     onSelect: (AppLanguage?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_language)) },
         text = {

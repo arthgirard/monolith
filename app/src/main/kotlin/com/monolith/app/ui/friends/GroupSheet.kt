@@ -1,5 +1,7 @@
 package com.monolith.app.ui.friends
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
+import com.monolith.app.ui.components.glass.GlassBottomSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,13 +13,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -56,7 +56,7 @@ fun GroupSheet(
     val lastGroup = identity.groups.size <= 1
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    GlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -87,7 +87,7 @@ fun GroupSheet(
     }
 
     if (confirmLeave) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmLeave = false },
             title = {
                 Text(stringResource(if (lastGroup) R.string.friends_leave_confirm_title else R.string.friends_leave_group_confirm_title))

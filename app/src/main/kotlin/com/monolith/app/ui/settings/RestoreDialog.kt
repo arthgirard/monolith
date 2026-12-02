@@ -1,10 +1,10 @@
 package com.monolith.app.ui.settings
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -40,7 +40,7 @@ fun RestoreDialog(
     val close = { viewModel.reset(); onDismiss() }
 
     when (val step = uiState.step) {
-        is RestoreStep.Entry -> AlertDialog(
+        is RestoreStep.Entry -> GlassAlertDialog(
             onDismissRequest = close,
             title = { Text(stringResource(R.string.backup_restore_title)) },
             text = {
@@ -68,7 +68,7 @@ fun RestoreDialog(
         )
         is RestoreStep.Confirm -> {
             val date = step.backupAt?.let { formatDateTime(context, it) }.orEmpty()
-            AlertDialog(
+            GlassAlertDialog(
                 onDismissRequest = close,
                 title = { Text(stringResource(R.string.backup_restore_title)) },
                 text = { Text(stringResource(R.string.backup_restore_confirm_body, date)) },
@@ -82,7 +82,7 @@ fun RestoreDialog(
                 },
             )
         }
-        is RestoreStep.Finished -> AlertDialog(
+        is RestoreStep.Finished -> GlassAlertDialog(
             onDismissRequest = close,
             title = { Text(stringResource(R.string.backup_restore_title)) },
             text = { Text(stringResource(step.message)) },

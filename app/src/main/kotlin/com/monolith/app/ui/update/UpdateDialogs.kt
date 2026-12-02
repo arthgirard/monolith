@@ -1,5 +1,6 @@
 package com.monolith.app.ui.update
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -73,13 +73,13 @@ fun UpdateDialogs(
     }
 
     when (state) {
-        UpdateUiState.Checking -> AlertDialog(
+        UpdateUiState.Checking -> GlassAlertDialog(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.update_check_cta)) },
             text = { CircularProgressIndicator(modifier = Modifier.size(32.dp)) },
             confirmButton = {},
         )
-        is UpdateUiState.Available -> AlertDialog(
+        is UpdateUiState.Available -> GlassAlertDialog(
             onDismissRequest = onLater,
             title = { Text(stringResource(R.string.update_available_title)) },
             text = { ReleaseNotes(state.update) },
@@ -94,7 +94,7 @@ fun UpdateDialogs(
         )
         // Stays up while Android's permission screen is open; coming back resumes the download
         // through onResume, or leaves this here to cancel.
-        is UpdateUiState.NeedsInstallPermission -> AlertDialog(
+        is UpdateUiState.NeedsInstallPermission -> GlassAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.update_install_permission_title)) },
             text = { Text(stringResource(R.string.update_install_permission_body)) },
@@ -114,7 +114,7 @@ fun UpdateDialogs(
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             },
         )
-        is UpdateUiState.Downloading -> AlertDialog(
+        is UpdateUiState.Downloading -> GlassAlertDialog(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.update_downloading)) },
             text = {
@@ -127,7 +127,7 @@ fun UpdateDialogs(
             confirmButton = {},
         )
         is UpdateUiState.Failed -> if (state.update != null) {
-            AlertDialog(
+            GlassAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.update_available_title)) },
                 text = { Text(stringResource(R.string.update_download_failed, state.message)) },

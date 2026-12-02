@@ -1,5 +1,6 @@
 package com.monolith.app.ui.home
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -40,7 +41,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -208,7 +208,7 @@ fun HomeScreen(
     }
 
     if (showBypassConfirm) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { showBypassConfirm = false },
             title = { Text(stringResource(R.string.bypass_confirm_title)) },
             text = { Text(stringResource(R.string.bypass_confirm_body)) },

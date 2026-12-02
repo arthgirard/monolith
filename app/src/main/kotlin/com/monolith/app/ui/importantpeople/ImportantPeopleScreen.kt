@@ -1,5 +1,6 @@
 package com.monolith.app.ui.importantpeople
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -238,7 +238,7 @@ private fun PersonDialog(
     val packageName = selectedApp?.packageName ?: editing?.packageName
     val canConfirm = packageName != null && (name.isNotBlank() || handle.isNotBlank())
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(

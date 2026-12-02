@@ -1,5 +1,6 @@
 package com.monolith.app.ui.nfclink
 
+import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -240,7 +240,7 @@ fun NfcLinkScreen(
     }
 
     if (confirmFresh) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmFresh = false },
             text = { Text(stringResource(R.string.tag_start_fresh_confirm)) },
             confirmButton = {

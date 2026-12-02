@@ -1,7 +1,12 @@
 package com.monolith.app.ui.onboarding
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.SceneBox
+import com.monolith.app.ui.components.stone.StoneGeometry
+import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
 import com.monolith.app.ui.components.stone.StoneLightFrame
-import com.monolith.app.ui.components.stone.MonolithStone
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -26,7 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -85,129 +89,141 @@ fun OnboardingScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Scaffold { padding ->
+    // The Home scene, the stone dark on its horizon: the first thing a new user sees is the object
+    // the whole app turns on. The steps sit on one glass panel rising over its foot.
+    val sceneDraw = rememberStoneSceneDraw(
+        light = StoneLightFrame.Dark,
+        breathing = false,
+        showSky = false,
+        daySky = true,
+        slabIn = { canvas -> onboardingSlab(canvas, StoneTop.toPx(), StoneHeight.toPx()) },
+    )
+    SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            // The monolith before it is ever lit: the first thing a new user sees is the object
-            // the whole app turns on. Recovery skips it; they have seen it.
-            if (!recovery) {
-                MonolithStone(
-                    light = StoneLightFrame.Dark,
-                    breathing = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                )
-                Spacer(Modifier.height(24.dp))
-            }
-            Text(
-                text = stringResource(
-                    if (recovery) R.string.permissions_recovery_title else R.string.onboarding_title,
-                ),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(
-                    if (recovery) R.string.permissions_recovery_subtitle else R.string.onboarding_subtitle,
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(StoneTop + StoneHeight - PanelOverlap))
+            GlassSurface(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(
+                        text = stringResource(
+                            if (recovery) R.string.permissions_recovery_title else R.string.onboarding_title,
+                        ),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(
+                            if (recovery) R.string.permissions_recovery_subtitle else R.string.onboarding_subtitle,
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(24.dp))
 
-            if (showRestrictedHint && !uiState.anyGranted) {
-                RestrictedSettingsHint(
-                    onOpenAppInfo = {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:${context.packageName}"),
+                    if (showRestrictedHint && !uiState.anyGranted) {
+                        RestrictedSettingsHint(
+                            onOpenAppInfo = {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.parse("package:${context.packageName}"),
+                                    ),
+                                )
+                            },
+                        )
+
+                        Spacer(Modifier.height(24.dp))
+                    }
+
+                    PermissionCard(
+                        title = stringResource(R.string.perm_usage_title),
+                        description = stringResource(R.string.perm_usage_desc),
+                        granted = uiState.usageAccessGranted,
+                        onGrant = {
+                            pendingRestrictedCheck = true
+                            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        },
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    PermissionCard(
+                        title = stringResource(R.string.perm_overlay_title),
+                        description = stringResource(R.string.perm_overlay_desc),
+                        granted = uiState.overlayGranted,
+                        onGrant = {
+                            pendingRestrictedCheck = true
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        },
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    PermissionCard(
+                        title = stringResource(R.string.perm_accessibility_title),
+                        description = stringResource(R.string.perm_accessibility_desc),
+                        granted = uiState.accessibilityGranted,
+                        onGrant = {
+                            pendingRestrictedCheck = true
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        },
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    PermissionCard(
+                        title = stringResource(R.string.perm_notifications_title),
+                        description = stringResource(R.string.perm_notifications_desc),
+                        granted = uiState.notificationAccessGranted,
+                        onGrant = {
+                            pendingRestrictedCheck = true
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        },
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    PermissionCard(
+                        title = stringResource(R.string.perm_post_notifications_title),
+                        description = stringResource(R.string.perm_post_notifications_desc),
+                        granted = uiState.postNotificationsGranted,
+                        onGrant = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+
+                    Button(
+                        shape = MonolithButtonShape,
+                        onClick = onFinished,
+                        enabled = uiState.allGranted,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (recovery) R.string.permissions_recovery_continue else R.string.onboarding_continue,
                             ),
                         )
-                    },
-                )
-
-                Spacer(Modifier.height(24.dp))
-            }
-
-            PermissionCard(
-                title = stringResource(R.string.perm_usage_title),
-                description = stringResource(R.string.perm_usage_desc),
-                granted = uiState.usageAccessGranted,
-                onGrant = {
-                    pendingRestrictedCheck = true
-                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                },
-            )
-            Spacer(Modifier.height(16.dp))
-            PermissionCard(
-                title = stringResource(R.string.perm_overlay_title),
-                description = stringResource(R.string.perm_overlay_desc),
-                granted = uiState.overlayGranted,
-                onGrant = {
-                    pendingRestrictedCheck = true
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}"),
-                        ),
-                    )
-                },
-            )
-            Spacer(Modifier.height(16.dp))
-            PermissionCard(
-                title = stringResource(R.string.perm_accessibility_title),
-                description = stringResource(R.string.perm_accessibility_desc),
-                granted = uiState.accessibilityGranted,
-                onGrant = {
-                    pendingRestrictedCheck = true
-                    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                },
-            )
-            Spacer(Modifier.height(16.dp))
-            PermissionCard(
-                title = stringResource(R.string.perm_notifications_title),
-                description = stringResource(R.string.perm_notifications_desc),
-                granted = uiState.notificationAccessGranted,
-                onGrant = {
-                    pendingRestrictedCheck = true
-                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                },
-            )
-            Spacer(Modifier.height(16.dp))
-            PermissionCard(
-                title = stringResource(R.string.perm_post_notifications_title),
-                description = stringResource(R.string.perm_post_notifications_desc),
-                granted = uiState.postNotificationsGranted,
-                onGrant = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                },
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            Button(
-                shape = MonolithButtonShape,
-                onClick = onFinished,
-                enabled = uiState.allGranted,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    stringResource(
-                        if (recovery) R.string.permissions_recovery_continue else R.string.onboarding_continue,
-                    ),
-                )
+                }
             }
+            Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+private val StoneTop = 24.dp
+private val StoneHeight = 170.dp
+private val PanelOverlap = 28.dp
+
+/** The slab standing [height] tall from [top], centred. */
+private fun onboardingSlab(canvas: Size, top: Float, height: Float): Rect {
+    val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
+    val centre = canvas.width / 2f
+    return Rect(centre - width / 2f, top, centre + width / 2f, top + height)
 }
 
 @Composable
