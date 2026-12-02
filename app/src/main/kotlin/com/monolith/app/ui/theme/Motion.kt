@@ -18,6 +18,7 @@ val MonolithSettle = CubicBezierEasing(0.2f, 0f, 0f, 1f)
  * overlay and one of 300ms in the nav host, chosen independently; anything new would have been
  * a third unrelated number.
  */
+/** The stone's lock-in timings live with their timeline: see `ui/components/stone/StoneLight.kt`. */
 object MonolithMotion {
     /** The plinth's fall. Long enough to read as weight, short enough not to delay the wall. */
     const val SlabDropMillis = 420
