@@ -366,13 +366,10 @@
     <string name="home_emergency_link">Musst du raus? Notfalloptionen</string>
     <string name="home_lock_in_cta">Loslegen</string>
     <string name="home_chip_today">%1$s heute</string>
-    <plurals name="home_chip_streak_days">
+    <plurals name="streak_days">
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
-    <string name="time_saved_chip_total">%1$s insgesamt</string>
-    <string name="time_saved_chip_best">Bestwert %1$s</string>
-    <string name="time_saved_chip_streak">%1$s Serie</string>
     <string name="friends_live_caption">● gerade fokussiert</string>
     <string name="settings_group_lock">Deine Sperre</string>
     <string name="settings_group_tag">Tag und Backup</string>
@@ -389,4 +386,14 @@
         <item quantity="one">kann warten. Heute schon einmal widerstanden.</item>
         <item quantity="other">kann warten. Heute schon %1$d-mal widerstanden.</item>
     </plurals>
+    <string name="time_saved_more_than">%1$s mehr als %2$s</string>
+    <string name="time_saved_less_than">%1$s weniger als %2$s</string>
+    <string name="time_saved_same_as">Genauso viel wie %1$s</string>
+    <string name="time_saved_prev_day">am Vortag</string>
+    <string name="time_saved_prev_week">in der Vorwoche</string>
+    <string name="time_saved_prev_month">im Vormonat</string>
+    <string name="time_saved_prev_year">im Vorjahr</string>
+    <string name="time_saved_stat_total">Insgesamt</string>
+    <string name="time_saved_stat_longest">Am längsten</string>
+    <string name="time_saved_stat_streak">Serie</string>
 </resources>

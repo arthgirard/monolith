@@ -20,7 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.monolith.app.R
 import com.monolith.app.ui.theme.mono
+import com.monolith.app.util.formatDuration
+import androidx.compose.ui.res.pluralStringResource
 
 /** One fact: what it is, and how much. */
 data class Stat(val label: String, val value: String)
@@ -74,5 +77,18 @@ fun StatBlock(
                 )
             }
         }
+    }
+}
+
+private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+
+/** A streak as people say it: days once it has lasted one, hours and minutes before that. */
+@Composable
+fun streakValue(streakMillis: Long): String {
+    val days = (streakMillis / DAY_MILLIS).toInt()
+    return if (days >= 1) {
+        pluralStringResource(R.plurals.streak_days, days, days)
+    } else {
+        formatDuration(streakMillis)
     }
 }

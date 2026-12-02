@@ -82,6 +82,14 @@ object TimeSavedCalculator {
     fun allTimeMillis(sessions: List<BlockSession>, ongoing: List<BlockSession> = emptyList()): Long =
         (sessions + ongoing).sumOf { it.durationMillis }
 
+    /** A day inside the period just before the one [anchor] falls in. */
+    fun previousAnchor(periodType: TimePeriodType, anchor: LocalDate): LocalDate = when (periodType) {
+        TimePeriodType.DAY -> anchor.minusDays(1)
+        TimePeriodType.WEEK -> anchor.minusWeeks(1)
+        TimePeriodType.MONTH -> anchor.minusMonths(1)
+        TimePeriodType.YEAR -> anchor.minusYears(1)
+    }
+
     /** Millis boundaries of the whole period, e.g. [monthStart, monthEnd). */
     fun periodRange(periodType: TimePeriodType, anchor: LocalDate): Pair<Long, Long> {
         val boundaries = bucketBoundaries(periodType, anchor)

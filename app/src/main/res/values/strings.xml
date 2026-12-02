@@ -370,13 +370,10 @@
     <string name="home_emergency_link">Need out? Emergency options</string>
     <string name="home_lock_in_cta">Lock in</string>
     <string name="home_chip_today">%1$s today</string>
-    <plurals name="home_chip_streak_days">
+    <plurals name="streak_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="time_saved_chip_total">%1$s total</string>
-    <string name="time_saved_chip_best">best %1$s</string>
-    <string name="time_saved_chip_streak">%1$s streak</string>
     <string name="friends_live_caption">● locked in now</string>
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
@@ -393,4 +390,14 @@
         <item quantity="one">can wait. You\'ve held it off once today.</item>
         <item quantity="other">can wait. You\'ve held it off %1$d times today.</item>
     </plurals>
+    <string name="time_saved_more_than">%1$s more than %2$s</string>
+    <string name="time_saved_less_than">%1$s less than %2$s</string>
+    <string name="time_saved_same_as">Same as %1$s</string>
+    <string name="time_saved_prev_day">the day before</string>
+    <string name="time_saved_prev_week">the week before</string>
+    <string name="time_saved_prev_month">the month before</string>
+    <string name="time_saved_prev_year">the year before</string>
+    <string name="time_saved_stat_total">All time</string>
+    <string name="time_saved_stat_longest">Longest</string>
+    <string name="time_saved_stat_streak">Streak</string>
 </resources>

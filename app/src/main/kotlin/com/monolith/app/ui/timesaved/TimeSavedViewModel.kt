@@ -31,6 +31,8 @@ data class TimeSavedUiState(
     val personalRecordMillis: Long = 0L,
     val allTimeMillis: Long = 0L,
     val streakMillis: Long = 0L,
+    /** The total of the period just before the one shown, for the comparison line. */
+    val previousTotalMillis: Long = 0L,
     /** The bucket "now" falls in, or null when the period shown is in the past. */
     val currentBucketIndex: Int? = null,
 )
@@ -71,6 +73,9 @@ class TimeSavedViewModel @Inject constructor(
             personalRecordMillis = personalRecord,
             allTimeMillis = TimeSavedCalculator.allTimeMillis(sessions, ongoing),
             streakMillis = streak,
+            previousTotalMillis = TimeSavedCalculator
+                .bucketsFor(type, TimeSavedCalculator.previousAnchor(type, anchorDate), sessions, ongoing)
+                .sumOf { it.durationMillis },
             currentBucketIndex = buckets.indexOfLast { it.bucketStartMillis <= now }
                 .takeIf { it >= 0 && periodEnd > now },
         )

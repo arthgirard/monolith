@@ -1,11 +1,19 @@
 package com.monolith.app.ui.timesaved
 
+import com.monolith.app.ui.components.streakValue
+import com.monolith.app.ui.components.UnderlineTabs
+import com.monolith.app.ui.components.StatBlock
+import com.monolith.app.ui.components.Stat
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import com.monolith.app.ui.theme.mono
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -59,7 +64,7 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeSavedScreen(
     viewModel: TimeSavedViewModel = hiltViewModel(),
@@ -67,9 +72,11 @@ fun TimeSavedScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.time_saved_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
@@ -77,31 +84,18 @@ fun TimeSavedScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
         ) {
-            val periods = listOf(
-                TimePeriodType.DAY to R.string.time_saved_day,
-                TimePeriodType.WEEK to R.string.time_saved_week,
-                TimePeriodType.MONTH to R.string.time_saved_month,
-                TimePeriodType.YEAR to R.string.time_saved_year,
+            val periods = listOf(TimePeriodType.DAY, TimePeriodType.WEEK, TimePeriodType.MONTH, TimePeriodType.YEAR)
+            UnderlineTabs(
+                items = periods,
+                selected = uiState.periodType,
+                label = { stringResource(periodLabelRes(it)) },
+                onSelect = viewModel::selectPeriodType,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                periods.forEachIndexed { index, (type, labelRes) ->
-                    SegmentedButton(
-                        selected = uiState.periodType == type,
-                        onClick = { viewModel.selectPeriodType(type) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = periods.size),
-                        colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = MaterialTheme.colorScheme.surface,
-                            activeContentColor = MaterialTheme.colorScheme.secondary,
-                            activeBorderColor = MaterialTheme.colorScheme.secondary,
-                        ),
-                        label = { Text(stringResource(labelRes)) },
-                    )
-                }
-            }
 
+            Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -116,15 +110,24 @@ fun TimeSavedScreen(
                 }
             }
 
-            Column {
+            // The period's one number, and how it compares with the one before.
+            Spacer(Modifier.height(16.dp))
+            // No visible label: the number is the screen's subject. TalkBack still hears what it is.
+            val totalDescription = stringResource(R.string.time_saved_total_label) + ", " + formatDuration(uiState.totalMillis)
+            Text(
+                formatDuration(uiState.totalMillis),
+                style = MaterialTheme.typography.displaySmall.mono().copy(fontWeight = FontWeight.Normal),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = totalDescription },
+            )
+            comparisonText(uiState)?.let {
                 Text(
-                    stringResource(R.string.time_saved_total_label),
-                    style = MaterialTheme.typography.labelMedium,
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(formatDuration(uiState.totalMillis), style = MaterialTheme.typography.displaySmall.mono())
             }
 
+            Spacer(Modifier.height(24.dp))
             if (uiState.totalMillis == 0L) {
                 Text(
                     stringResource(R.string.time_saved_empty),
@@ -139,24 +142,43 @@ fun TimeSavedScreen(
                 )
             }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatChip(stringResource(R.string.time_saved_chip_total, formatDuration(uiState.allTimeMillis)))
-                StatChip(stringResource(R.string.time_saved_chip_best, formatDuration(uiState.personalRecordMillis)))
-                StatChip(stringResource(R.string.time_saved_chip_streak, formatDuration(uiState.streakMillis)))
-            }
+            Spacer(Modifier.height(28.dp))
+            StatBlock(
+                stats = listOf(
+                    Stat(stringResource(R.string.time_saved_stat_total), formatDuration(uiState.allTimeMillis)),
+                    Stat(stringResource(R.string.time_saved_stat_longest), formatDuration(uiState.personalRecordMillis)),
+                    Stat(stringResource(R.string.time_saved_stat_streak), streakValue(uiState.streakMillis)),
+                ),
+                spread = true,
+            )
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
+private fun periodLabelRes(type: TimePeriodType): Int = when (type) {
+    TimePeriodType.DAY -> R.string.time_saved_day
+    TimePeriodType.WEEK -> R.string.time_saved_week
+    TimePeriodType.MONTH -> R.string.time_saved_month
+    TimePeriodType.YEAR -> R.string.time_saved_year
+}
+
+/** "40m more than the day before", or null when neither period has a minute in it. */
 @Composable
-private fun StatChip(text: String) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Text(text, style = MaterialTheme.typography.labelMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
+private fun comparisonText(uiState: TimeSavedUiState): String? {
+    val before = stringResource(
+        when (uiState.periodType) {
+            TimePeriodType.DAY -> R.string.time_saved_prev_day
+            TimePeriodType.WEEK -> R.string.time_saved_prev_week
+            TimePeriodType.MONTH -> R.string.time_saved_prev_month
+            TimePeriodType.YEAR -> R.string.time_saved_prev_year
+        },
+    )
+    return when (val c = periodComparison(uiState.totalMillis, uiState.previousTotalMillis)) {
+        is PeriodComparison.More -> stringResource(R.string.time_saved_more_than, formatDuration(c.deltaMillis), before)
+        is PeriodComparison.Less -> stringResource(R.string.time_saved_less_than, formatDuration(c.deltaMillis), before)
+        PeriodComparison.Same -> stringResource(R.string.time_saved_same_as, before)
+        PeriodComparison.None -> null
     }
 }
 
@@ -169,11 +191,10 @@ fun TimeSavedBarChart(
     showLabels: Boolean = true,
     highlightIndex: Int? = null,
 ) {
-    val barColor = MaterialTheme.colorScheme.primary
-    // Not surfaceVariant: the chart sits on the screen background on the stats screen and on a
-    // card on the home screen, so the track needs a tone that separates from both. Identical to
-    // surfaceVariant in light, a step lighter in dark.
-    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    // The data colour. Empty buckets are a short mark on the baseline rather than a full-height
+    // track: the time you gained is what should carry the weight, not the hours you didn't.
+    val barColor = MaterialTheme.colorScheme.tertiary
+    val emptyColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.14f)
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -187,8 +208,10 @@ fun TimeSavedBarChart(
                 val fraction = (bucket.durationMillis.toFloat() / capacity).coerceIn(0f, 1f)
                 val barHeight = size.height * fraction
                 val left = index * (barWidth + gap)
-                drawRect(color = trackColor, topLeft = Offset(left, 0f), size = Size(barWidth, size.height))
-                if (barHeight > 0f) {
+                if (barHeight <= 0f) {
+                    val mark = EmptyMark.toPx()
+                    drawRect(color = emptyColor, topLeft = Offset(left, size.height - mark), size = Size(barWidth, mark))
+                } else {
                     // With "now" on screen its bar is full ink and the rest step back; a past
                     // period has no "now", so every bar stays full.
                     val emphasis = if (highlightIndex == null || highlightIndex == index) 1f else 0.35f
@@ -211,7 +234,8 @@ fun TimeSavedBarChart(
     }
 }
 
-private val BarGap = 4.dp
+private val BarGap = 3.dp
+private val EmptyMark = 3.dp
 
 /**
  * Each label centred under its bar on one line. A label is often wider than its bar ("12a",

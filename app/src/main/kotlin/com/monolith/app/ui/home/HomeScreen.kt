@@ -286,7 +286,7 @@ private fun Chips(todayMillis: Long, streakMillis: Long, onClick: () -> Unit) {
         Chip(stringResource(R.string.home_chip_today, formatDuration(todayMillis)), onClick)
         val days = (streakMillis / DAY_MILLIS).toInt()
         val streak = if (days >= 1) {
-            pluralStringResource(R.plurals.home_chip_streak_days, days, days)
+            pluralStringResource(R.plurals.streak_days, days, days)
         } else {
             formatDuration(streakMillis)
         }

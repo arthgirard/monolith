@@ -367,13 +367,10 @@
     <string name="home_emergency_link">Besoin de sortir ? Options d\'urgence</string>
     <string name="home_lock_in_cta">Commencer</string>
     <string name="home_chip_today">%1$s aujourd\'hui</string>
-    <plurals name="home_chip_streak_days">
+    <plurals name="streak_days">
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
     </plurals>
-    <string name="time_saved_chip_total">%1$s au total</string>
-    <string name="time_saved_chip_best">record %1$s</string>
-    <string name="time_saved_chip_streak">série de %1$s</string>
     <string name="friends_live_caption">● concentré en ce moment</string>
     <string name="settings_group_lock">Ton verrou</string>
     <string name="settings_group_tag">Tag et sauvegarde</string>
@@ -390,4 +387,14 @@
         <item quantity="one">peut attendre. Tu l\'as déjà repoussé %1$d fois aujourd\'hui.</item>
         <item quantity="other">peut attendre. Tu l\'as déjà repoussé %1$d fois aujourd\'hui.</item>
     </plurals>
+    <string name="time_saved_more_than">%1$s de plus que %2$s</string>
+    <string name="time_saved_less_than">%1$s de moins que %2$s</string>
+    <string name="time_saved_same_as">Autant que %1$s</string>
+    <string name="time_saved_prev_day">la veille</string>
+    <string name="time_saved_prev_week">la semaine précédente</string>
+    <string name="time_saved_prev_month">le mois précédent</string>
+    <string name="time_saved_prev_year">l\'année précédente</string>
+    <string name="time_saved_stat_total">Au total</string>
+    <string name="time_saved_stat_longest">Plus longue</string>
+    <string name="time_saved_stat_streak">Série</string>
 </resources>

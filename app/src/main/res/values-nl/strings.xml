@@ -366,13 +366,10 @@
     <string name="home_emergency_link">Moet je eruit? Noodopties</string>
     <string name="home_lock_in_cta">Beginnen</string>
     <string name="home_chip_today">%1$s vandaag</string>
-    <plurals name="home_chip_streak_days">
+    <plurals name="streak_days">
         <item quantity="one">%d dag</item>
         <item quantity="other">%d dagen</item>
     </plurals>
-    <string name="time_saved_chip_total">%1$s totaal</string>
-    <string name="time_saved_chip_best">beste %1$s</string>
-    <string name="time_saved_chip_streak">reeks van %1$s</string>
     <string name="friends_live_caption">● nu gefocust</string>
     <string name="settings_group_lock">Jouw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>
@@ -389,4 +386,14 @@
         <item quantity="one">kan wachten. Je hebt het vandaag al één keer tegengehouden.</item>
         <item quantity="other">kan wachten. Je hebt het vandaag al %1$d keer tegengehouden.</item>
     </plurals>
+    <string name="time_saved_more_than">%1$s meer dan %2$s</string>
+    <string name="time_saved_less_than">%1$s minder dan %2$s</string>
+    <string name="time_saved_same_as">Evenveel als %1$s</string>
+    <string name="time_saved_prev_day">de dag ervoor</string>
+    <string name="time_saved_prev_week">de week ervoor</string>
+    <string name="time_saved_prev_month">de maand ervoor</string>
+    <string name="time_saved_prev_year">het jaar ervoor</string>
+    <string name="time_saved_stat_total">Totaal</string>
+    <string name="time_saved_stat_longest">Langste</string>
+    <string name="time_saved_stat_streak">Reeks</string>
 </resources>
