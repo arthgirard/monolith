@@ -64,10 +64,9 @@
     <string name="block_mode_active">Monolith aktiviert</string>
     <string name="block_mode_needs_tag_desc">Tag verknüpfen zum Sperren.</string>
     <string name="link_tag_cta">NFC-Tag verknüpfen</string>
-    <string name="relink_tag_cta">Tag neu verknüpfen</string>
     <string name="more_options_cta">Mehr Optionen</string>
-    <string name="manage_apps_cta">Blockierte Apps verwalten</string>
-    <string name="manage_important_people_cta">Wichtige Personen verwalten</string>
+    <string name="manage_apps_cta">Gesperrte Apps</string>
+    <string name="manage_important_people_cta">Wichtige Personen</string>
     <string name="bypass_confirm_title">15-Minuten-Freigabe starten?</string>
     <string name="bypass_confirm_body">Das schaltet Monolith für 15 Minuten ab. Sie bekommen nur eine Freigabe pro Sperre, der Tag setzt sie zurück. Nutzen Sie sie nur, wenn Sie Ihren Tag verloren haben.</string>
     <string name="bypass_confirm_start">Freigabe starten</string>
@@ -81,7 +80,7 @@
     <string name="next_scheduled_prefix">Nächste Sperre</string>
 
     <!-- Schedules -->
-    <string name="schedules_cta">Zeitpläne verwalten</string>
+    <string name="schedules_cta">Zeitpläne</string>
     <string name="schedules_title">Zeitpläne</string>
     <string name="schedules_subtitle">Zu diesen Zeiten schaltet sich Monolith selbst ein. Aus geht es nie von allein, dafür brauchen Sie weiter Ihren Tag.</string>
     <string name="schedules_empty">Noch keine Zeitpläne. Legen Sie einen an, damit Monolith von allein angeht.</string>
@@ -376,4 +375,15 @@
     <string name="time_saved_chip_best">Bestwert %1$s</string>
     <string name="time_saved_chip_streak">%1$s Serie</string>
     <string name="friends_live_caption">● gerade fokussiert</string>
+    <string name="settings_group_lock">Deine Sperre</string>
+    <string name="settings_group_tag">Tag und Backup</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_tag">Dein Tag</string>
+    <string name="settings_tag_linked">Verbunden</string>
+    <string name="settings_tag_not_linked">Nicht verbunden</string>
+    <string name="settings_schedules_none">Keine</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
 </resources>

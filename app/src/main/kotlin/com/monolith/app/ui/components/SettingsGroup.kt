@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +63,8 @@ fun SettingsRow(
     onClick: () -> Unit,
     enabled: Boolean = true,
     value: String? = null,
+    /** While Monolith is on and this row is the tag's to change: a lock instead of the arrow. */
+    locked: Boolean = false,
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     Row(
@@ -93,10 +96,10 @@ fun SettingsRow(
             Spacer(Modifier.width(8.dp))
         }
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            if (locked) Icons.Outlined.Lock else Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(if (locked) 16.dp else 20.dp),
         )
     }
 }

@@ -147,6 +147,9 @@ fun MonolithNavHost(
                 onBack = { navController.popBackStack() },
                 onEditStrictness = { navController.navigate(MonolithDestination.Strictness.route) },
                 onLinkTag = { navController.navigate(MonolithDestination.NfcLink.route) },
+                onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
+                onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
+                onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
             )
         }
         composable(MonolithDestination.Strictness.route) {

@@ -1,5 +1,16 @@
 package com.monolith.app.ui.settings
 
+import java.time.ZonedDateTime
+import com.monolith.app.util.formatNextFire
+import com.monolith.app.util.appLocale
+import com.monolith.app.domain.model.earliestNextFire
+import com.monolith.app.BuildConfig
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.foundation.layout.height
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -76,6 +87,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onEditStrictness: () -> Unit,
     onLinkTag: () -> Unit,
+    onOpenApps: () -> Unit,
+    onOpenPeople: () -> Unit,
+    onOpenSchedules: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -137,6 +151,69 @@ fun SettingsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(24.dp),
             ) {
+                val summary = viewModel.summary.collectAsState().value
+                val locale = appLocale()
+
+                GroupLabel(stringResource(R.string.settings_group_lock), first = true)
+                SettingsGroup {
+                    SettingsRow(
+                        icon = Icons.Filled.Apps,
+                        label = stringResource(R.string.manage_apps_cta),
+                        value = summary?.let { pluralStringResource(R.plurals.settings_apps_count, it.blockedCount, it.blockedCount) },
+                        locked = summary?.showsLock(SettingsEntry.BLOCKED_APPS) == true,
+                        onClick = onOpenApps,
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Filled.People,
+                        label = stringResource(R.string.manage_important_people_cta),
+                        value = summary?.peopleCount?.toString(),
+                        onClick = onOpenPeople,
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Filled.Schedule,
+                        label = stringResource(R.string.schedules_cta),
+                        value = summary?.let { scheduleValue(it, locale) },
+                        // A schedule is a lock that arrives on its own; without a tag it would
+                        // arrive with nothing to open it, so the row waits for one.
+                        enabled = summary?.tagLinked == true,
+                        onClick = onOpenSchedules,
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Filled.Lock,
+                        label = stringResource(R.string.strictness_title),
+                        value = stringResource(uiState.strictness.labelRes),
+                        enabled = !uiState.isLocked,
+                        locked = summary?.showsLock(SettingsEntry.STRICTNESS) == true,
+                        onClick = onEditStrictness,
+                    )
+                }
+
+                GroupLabel(stringResource(R.string.settings_group_tag))
+                SettingsGroup {
+                    SettingsRow(
+                        icon = Icons.Filled.Nfc,
+                        label = stringResource(R.string.settings_tag),
+                        value = stringResource(
+                            if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
+                        ),
+                        enabled = !uiState.isLocked,
+                        locked = summary?.showsLock(SettingsEntry.TAG) == true,
+                        onClick = onLinkTag,
+                    )
+                }
+                BackupSection(
+                    state = backupState,
+                    isLocked = uiState.isLocked,
+                    onToggle = viewModel::setBackupEnabled,
+                    onRestore = { showRestore = true },
+                    // Re-linking the same tag rewrites both records.
+                    onSaveToTag = onLinkTag,
+                )
+
+                GroupLabel(stringResource(R.string.settings_group_app))
                 SettingsGroup {
                     // Not behind the tag: it only changes what friends see.
                     SettingsRow(
@@ -154,36 +231,20 @@ fun SettingsScreen(
                     )
                     SettingsDivider()
                     SettingsRow(
-                        icon = Icons.Filled.Lock,
-                        label = stringResource(R.string.strictness_title),
-                        value = stringResource(uiState.strictness.labelRes),
-                        enabled = !uiState.isLocked,
-                        onClick = onEditStrictness,
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon = Icons.Filled.Nfc,
-                        label = stringResource(
-                            if (uiState.linkedTag == null) R.string.link_tag_cta else R.string.relink_tag_cta,
-                        ),
-                        enabled = !uiState.isLocked,
-                        onClick = onLinkTag,
-                    )
-                    SettingsDivider()
-                    SettingsRow(
                         icon = Icons.Filled.SystemUpdate,
                         label = stringResource(R.string.update_check_cta),
+                        value = BuildConfig.VERSION_NAME,
                         onClick = viewModel::checkForUpdates,
                     )
                 }
 
-                BackupSection(
-                    state = backupState,
-                    isLocked = uiState.isLocked,
-                    onToggle = viewModel::setBackupEnabled,
-                    onRestore = { showRestore = true },
-                    // Re-linking the same tag rewrites both records.
-                    onSaveToTag = onLinkTag,
+                Spacer(Modifier.height(32.dp))
+                Text(
+                    text = stringResource(R.string.copyright_notice),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -334,3 +395,25 @@ private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit
 private fun Context.findActivity(): Activity? = generateSequence(this) {
     (it as? ContextWrapper)?.baseContext
 }.filterIsInstance<Activity>().firstOrNull()
+
+/** A small label over each group of rows. */
+@Composable
+private fun GroupLabel(text: String, first: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = if (first) 0.dp else 24.dp, bottom = 8.dp),
+    )
+}
+
+/** The next time a schedule locks in, else how many there are, else none. */
+@Composable
+private fun scheduleValue(summary: SettingsSummary, locale: java.util.Locale): String {
+    val next = summary.schedules.earliestNextFire(ZonedDateTime.now())
+    return when {
+        next != null -> formatNextFire(next, locale)
+        summary.schedules.isNotEmpty() -> summary.schedules.size.toString()
+        else -> stringResource(R.string.settings_schedules_none)
+    }
+}

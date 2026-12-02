@@ -64,10 +64,9 @@
     <string name="block_mode_active">Monolith activated</string>
     <string name="block_mode_needs_tag_desc">Link a tag to lock in.</string>
     <string name="link_tag_cta">Link an NFC tag</string>
-    <string name="relink_tag_cta">Re-link tag</string>
     <string name="more_options_cta">More options</string>
-    <string name="manage_apps_cta">Manage blocked apps</string>
-    <string name="manage_important_people_cta">Manage important people</string>
+    <string name="manage_apps_cta">Blocked apps</string>
+    <string name="manage_important_people_cta">Important people</string>
     <string name="bypass_confirm_title">Start 15-minute bypass?</string>
     <string name="bypass_confirm_body">This temporarily disables Monolith for 15 minutes. You only get one bypass per lock, tap your tag to reset it. Use only if you\'ve lost your tag.</string>
     <string name="bypass_confirm_start">Start bypass</string>
@@ -82,7 +81,7 @@
     <string name="next_scheduled_prefix">Next block</string>
 
     <!-- Schedules -->
-    <string name="schedules_cta">Manage schedules</string>
+    <string name="schedules_cta">Schedules</string>
     <string name="schedules_title">Schedules</string>
     <string name="schedules_subtitle">Monolith switches on by itself at these times. It never switches off on its own, that still takes your tag.</string>
     <string name="schedules_empty">No schedules yet. Add one to have Monolith come on without you.</string>
@@ -380,4 +379,15 @@
     <string name="time_saved_chip_best">best %1$s</string>
     <string name="time_saved_chip_streak">%1$s streak</string>
     <string name="friends_live_caption">● locked in now</string>
+    <string name="settings_group_lock">Your lock</string>
+    <string name="settings_group_tag">Tag and backup</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_tag">Your tag</string>
+    <string name="settings_tag_linked">Linked</string>
+    <string name="settings_tag_not_linked">Not linked</string>
+    <string name="settings_schedules_none">None</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

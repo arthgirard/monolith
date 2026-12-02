@@ -64,10 +64,9 @@
     <string name="block_mode_active">Monolith aan</string>
     <string name="block_mode_needs_tag_desc">Koppel een tag en blokkeer.</string>
     <string name="link_tag_cta">NFC-tag koppelen</string>
-    <string name="relink_tag_cta">Tag opnieuw koppelen</string>
     <string name="more_options_cta">Meer opties</string>
-    <string name="manage_apps_cta">Geblokkeerde apps beheren</string>
-    <string name="manage_important_people_cta">Belangrijke mensen beheren</string>
+    <string name="manage_apps_cta">Geblokkeerde apps</string>
+    <string name="manage_important_people_cta">Belangrijke mensen</string>
     <string name="bypass_confirm_title">15 minuten ontgrendelen?</string>
     <string name="bypass_confirm_body">Dit zet Monolith 15 minuten uit. U krijgt één ontgrendeling per blok; uw tag zet hem terug. Alleen gebruiken als u de tag kwijt bent.</string>
     <string name="bypass_confirm_start">Ontgrendelen</string>
@@ -81,7 +80,7 @@
     <string name="next_scheduled_prefix">Volgend blok</string>
 
     <!-- Schedules -->
-    <string name="schedules_cta">Schema\'s beheren</string>
+    <string name="schedules_cta">Schema\'s</string>
     <string name="schedules_title">Schema\'s</string>
     <string name="schedules_subtitle">Monolith gaat op deze tijden vanzelf aan. Het gaat nooit vanzelf uit, daar blijft uw tag voor nodig.</string>
     <string name="schedules_empty">Nog geen schema\'s. Voeg er een toe en Monolith start zonder u.</string>
@@ -376,4 +375,15 @@
     <string name="time_saved_chip_best">beste %1$s</string>
     <string name="time_saved_chip_streak">reeks van %1$s</string>
     <string name="friends_live_caption">● nu gefocust</string>
+    <string name="settings_group_lock">Jouw slot</string>
+    <string name="settings_group_tag">Tag en back-up</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_tag">Jouw tag</string>
+    <string name="settings_tag_linked">Gekoppeld</string>
+    <string name="settings_tag_not_linked">Niet gekoppeld</string>
+    <string name="settings_schedules_none">Geen</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

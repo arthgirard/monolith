@@ -64,10 +64,9 @@
     <string name="block_mode_active">Monolith activé</string>
     <string name="block_mode_needs_tag_desc">Associez un tag pour verrouiller.</string>
     <string name="link_tag_cta">Associer un tag NFC</string>
-    <string name="relink_tag_cta">Réassocier le tag</string>
     <string name="more_options_cta">Plus d\'options</string>
-    <string name="manage_apps_cta">Gérer les applis bloquées</string>
-    <string name="manage_important_people_cta">Gérer les personnes clés</string>
+    <string name="manage_apps_cta">Apps bloquées</string>
+    <string name="manage_important_people_cta">Personnes importantes</string>
     <string name="bypass_confirm_title">Lancer 15 minutes de déblocage ?</string>
     <string name="bypass_confirm_body">Monolith se désactive pendant 15 minutes. Un seul déblocage par verrouillage, approchez votre tag pour le réarmer. À n\'utiliser que si vous avez perdu votre tag.</string>
     <string name="bypass_confirm_start">Lancer</string>
@@ -81,7 +80,7 @@
     <string name="next_scheduled_prefix">Prochain blocage</string>
 
     <!-- Schedules -->
-    <string name="schedules_cta">Gérer les routines</string>
+    <string name="schedules_cta">Plannings</string>
     <string name="schedules_title">Routines</string>
     <string name="schedules_subtitle">Monolith s\'active tout seul à ces heures. Il ne se coupe jamais seul, cela demande toujours votre tag.</string>
     <string name="schedules_empty">Aucune routine. Ajoutez-en une pour que Monolith démarre sans vous.</string>
@@ -377,4 +376,15 @@
     <string name="time_saved_chip_best">record %1$s</string>
     <string name="time_saved_chip_streak">série de %1$s</string>
     <string name="friends_live_caption">● concentré en ce moment</string>
+    <string name="settings_group_lock">Ton verrou</string>
+    <string name="settings_group_tag">Tag et sauvegarde</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_tag">Ton tag</string>
+    <string name="settings_tag_linked">Associé</string>
+    <string name="settings_tag_not_linked">Non associé</string>
+    <string name="settings_schedules_none">Aucun</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

@@ -11,7 +11,10 @@ import com.monolith.app.domain.model.TagCodeState
 import com.monolith.app.domain.model.tagCodeState
 import com.monolith.app.domain.repository.BackupRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
+import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
+import com.monolith.app.domain.usecase.ObserveBlockedPackagesUseCase
+import com.monolith.app.domain.usecase.ObserveImportantPeopleUseCase
 import com.monolith.app.domain.usecase.ObserveLinkedTagUseCase
 import com.monolith.app.domain.usecase.ObserveStrictnessUseCase
 import com.monolith.app.ui.update.UpdateFlow
@@ -58,7 +61,16 @@ class SettingsViewModel @Inject constructor(
     private val updateFlow: UpdateFlow,
     private val backupRepository: BackupRepository,
     private val leaderboardRepository: LeaderboardRepository,
+    observeBlockedPackages: ObserveBlockedPackagesUseCase,
+    observeImportantPeople: ObserveImportantPeopleUseCase,
+    observeBlockSchedules: ObserveBlockSchedulesUseCase,
 ) : ViewModel() {
+
+    private val counts = combine(
+        observeBlockedPackages(),
+        observeImportantPeople(),
+        observeBlockSchedules(),
+    ) { blocked, people, schedules -> Triple(blocked.size, people.size, schedules) }
 
     val displayName: StateFlow<String> = leaderboardRepository.observeDisplayName()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
@@ -133,6 +145,19 @@ class SettingsViewModel @Inject constructor(
     ) { strictness, linkedTag, blockState ->
         SettingsUiState(strictness = strictness, linkedTag = linkedTag, isLocked = blockState.isActive)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
+
+    /** What each row shows on its right. */
+    val summary: StateFlow<SettingsSummary?> = combine(counts, uiState, backupState) { (blocked, people, schedules), ui, backup ->
+        SettingsSummary(
+            blockedCount = blocked,
+            peopleCount = people,
+            schedules = schedules,
+            strictness = ui.strictness,
+            tagLinked = ui.linkedTag != null,
+            lastBackupAt = backup.lastBackupAt,
+            lockedIn = ui.isLocked,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val updateState: StateFlow<UpdateUiState> = updateFlow.state
 
