@@ -174,7 +174,6 @@
     <string name="not_now_cta">Agora não</string>
 
     <!-- Overlay. The app's own label is the headline, so there is no title string here: the wall names what you reached for rather than naming itself -->
-    <string name="overlay_body">bloqueado</string>
     <string name="overlay_go_home">Ir para a tela inicial</string>
     <string name="overlay_break_code_title">Quebre o código para abrir</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
@@ -386,5 +385,9 @@
     <plurals name="settings_apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="wall_can_wait">
+        <item quantity="one">pode esperar. Hoje você já resistiu uma vez.</item>
+        <item quantity="other">pode esperar. Hoje você já resistiu %1$d vezes.</item>
     </plurals>
 </resources>

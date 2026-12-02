@@ -1,5 +1,9 @@
 package com.monolith.app.ui.bypass
 
+import com.monolith.app.ui.theme.rememberAnimationsEnabled
+import com.monolith.app.ui.components.stone.rememberStoneLight
+import com.monolith.app.ui.components.stone.MonolithStone
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,17 +90,33 @@ fun BlockWall(
         else -> stringResource(R.string.overlay_a11y_wall_first, appLabel, heldText)
     }
 
+    // The light comes on once the slab has landed; a wall re-targeted at another app is already
+    // down and already lit. With animations off there is no drop, so it is down from the start.
+    val animationsEnabled = rememberAnimationsEnabled()
+    var landed by remember { mutableStateOf(slabLanded || !animationsEnabled) }
+    val light by rememberStoneLight(lit = landed && play)
+
     MonolithSlab(
         landed = slabLanded,
         modifier = modifier,
+        plinthColor = MaterialTheme.colorScheme.background,
         onLanded = {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            landed = true
             onSlabLanded()
         },
         plinth = {
+            MonolithStone(
+                light = light,
+                breathing = light.core >= 1f,
+                showSky = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .padding(Spacing.xxl)
                     // One node for the whole slab: element by element it reads as a scatter of
                     // fragments ("Instagram", "blocked", "Held", "4h 12m"); merged it reads as
@@ -104,32 +124,27 @@ fun BlockWall(
                     .semantics(mergeDescendants = true) { contentDescription = wallDescription },
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                Image(
-                    painterResource(R.drawable.ic_monolith_wordmark),
-                    contentDescription = null,
-                    // The full wordmark, not the bare mark: this is the one screen where the app
-                    // has to say who is doing the blocking, and the amber dot inside the mark
-                    // carries the accent the tinted glyph used to. Small on purpose -- it signs
-                    // the wall, it isn't the subject. The app you reached for is.
-                    modifier = Modifier
-                        .height(28.dp)
-                        .reveal(revealProgress(revealDelay(2), play)),
+                // The wordmark signs the wall, small: this is the one screen where the app has to
+                // say who is doing the blocking, but the app you reached for is the subject.
+                Text(
+                    stringResource(R.string.home_wordmark),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.reveal(revealProgress(revealDelay(2), play)),
                 )
-                Spacer(Modifier.height(Spacing.xl))
+                Spacer(Modifier.height(Spacing.md))
 
                 BypassEndedNotice(visible = wallState.bypassJustEnded && play)
 
                 Text(
                     appLabel.orEmpty(),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.reveal(revealProgress(revealDelay(2), play)),
                 )
-                // Mono: "blocked" is the wall's state, not a sentence about it, so it is set in
-                // the same material as the figures below rather than in the label's voice.
                 Text(
-                    stringResource(R.string.overlay_body),
-                    style = MaterialTheme.typography.bodyLarge.mono(),
+                    pluralStringResource(R.plurals.wall_can_wait, wallState.opensToday.coerceAtLeast(1), wallState.opensToday.coerceAtLeast(1)),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.reveal(revealProgress(revealDelay(3), play)),
                 )

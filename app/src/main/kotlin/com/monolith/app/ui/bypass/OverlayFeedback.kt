@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.monolith.app.R
 import com.monolith.app.ui.components.MIN_REPORTABLE_STREAK_MILLIS
+import com.monolith.app.ui.components.FlashStone
 import com.monolith.app.ui.components.MonolithFlash
 import com.monolith.app.util.formatDuration
 
@@ -27,6 +28,7 @@ fun TagDisabledFeedback(bankedStreakMillis: Long, modifier: Modifier = Modifier)
         statCaption = stringResource(R.string.overlay_stat_held)
             .takeIf { bankedStreakMillis >= MIN_REPORTABLE_STREAK_MILLIS },
         statValue = bankedStreakMillis.takeIf { it >= MIN_REPORTABLE_STREAK_MILLIS }?.let { formatDuration(it) },
+        stone = FlashStone.DRAINING,
         modifier = modifier,
     )
 }

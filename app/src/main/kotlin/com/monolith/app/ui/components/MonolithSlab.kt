@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -43,6 +44,8 @@ import kotlin.math.roundToInt
  * @param landed true when the slab is already down and must not re-drop. The service can
  *   retarget a live overlay at a second blocked app; replaying the fall there would read as a
  *   new interruption rather than the same wall changing what it names.
+ * @param plinthColor the slab's fill. The wall and the flashes pass the ground colour and paint
+ *   the monolith's sky inside, so the whole scene is what falls.
  * @param plinthHeightFraction the slab's share of the screen, or null to size it to its content.
  *   Null is for the puzzle and waiver, which are taller than a fixed slab and scroll.
  */
@@ -52,6 +55,7 @@ fun MonolithSlab(
     modifier: Modifier = Modifier,
     plinthHeightFraction: Float? = 0.58f,
     dropMillis: Int = MonolithMotion.SlabDropMillis,
+    plinthColor: Color = MaterialTheme.colorScheme.surface,
     onLanded: () -> Unit = {},
     plinth: @Composable ColumnScope.() -> Unit,
     ground: @Composable ColumnScope.() -> Unit,
@@ -83,7 +87,7 @@ fun MonolithSlab(
                 // stays reserved while it falls, so the ground content below doesn't slide with
                 // it and then jump into place at the end.
                 .offset { IntOffset(0, -((1f - drop.value) * plinthHeightPx).roundToInt()) }
-                .background(MaterialTheme.colorScheme.surface)
+                .background(plinthColor)
                 .clipToBounds(),
             content = plinth,
         )

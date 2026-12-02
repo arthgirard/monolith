@@ -1,5 +1,13 @@
 package com.monolith.app.ui.components
 
+import com.monolith.app.ui.theme.rememberAnimationsEnabled
+import com.monolith.app.ui.components.stone.rememberStoneLight
+import com.monolith.app.ui.components.stone.MonolithStone
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +63,22 @@ fun MonolithFlash(
     statCaption: String? = null,
     statValue: String? = null,
     play: Boolean = true,
+    stone: FlashStone = FlashStone.LIT,
 ) {
+    val animationsEnabled = rememberAnimationsEnabled()
+    // With animations off the slab never runs its drop, so it is down from the start.
+    var landed by remember { mutableStateOf(!animationsEnabled) }
+    val lit = when (stone) {
+        FlashStone.LIGHTING -> landed
+        FlashStone.DRAINING -> !landed
+        FlashStone.LIT -> true
+        FlashStone.DARK -> false
+    }
+    val light by rememberStoneLight(
+        lit = lit,
+        climbMillis = MonolithMotion.FlashClimbMillis,
+        coreMillis = MonolithMotion.FlashCoreMillis,
+    )
     val description = listOfNotNull(headline, supporting, statCaption?.let { "$it $statValue" })
         .joinToString(". ")
 
@@ -63,25 +86,31 @@ fun MonolithFlash(
         landed = false,
         modifier = modifier,
         dropMillis = MonolithMotion.FlashDropMillis,
+        plinthColor = MaterialTheme.colorScheme.background,
+        onLanded = { landed = true },
         plinth = {
+            MonolithStone(
+                light = light,
+                breathing = false,
+                showSky = stone == FlashStone.LIGHTING || stone == FlashStone.LIT,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .padding(Spacing.xxl)
                     .semantics(mergeDescendants = true) { contentDescription = description },
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                // The wordmark gets a row to itself. Sharing one with the state glyph made the
-                // glyph read as part of the logo lockup: two small squarish marks side by side,
-                // and no way to tell which one was the brand.
-                Image(
-                    painterResource(R.drawable.ic_monolith_wordmark),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .height(28.dp)
-                        .reveal(flashDelay(1, play)),
+                Text(
+                    stringResource(R.string.home_wordmark),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.reveal(flashDelay(1, play)),
                 )
-                Spacer(Modifier.height(Spacing.xl))
+                Spacer(Modifier.height(Spacing.md))
 
                 // The glyph trails the headline rather than leading it. Leading, it held the
                 // left rule and pushed every line of type on this surface in by its own width
@@ -135,6 +164,21 @@ fun MonolithFlash(
         },
         ground = {},
     )
+}
+
+/** What the small monolith on a flash does while it is up. */
+enum class FlashStone {
+    /** Monolith just came on: the light climbs once the slab lands. */
+    LIGHTING,
+
+    /** Monolith just went off: the light drains once the slab lands. */
+    DRAINING,
+
+    /** On, and staying on. */
+    LIT,
+
+    /** Off, or nothing changed. */
+    DARK,
 }
 
 /** The state glyph. Sized to sit beside the headline without competing with it. */

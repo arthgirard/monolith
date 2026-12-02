@@ -35,6 +35,7 @@ import com.monolith.app.nfc.NfcManager
 import com.monolith.app.util.AppLocale
 import com.monolith.app.util.formatDuration
 import com.monolith.app.ui.components.MIN_REPORTABLE_STREAK_MILLIS
+import com.monolith.app.ui.components.FlashStone
 import com.monolith.app.ui.components.MonolithFlash
 import com.monolith.app.ui.theme.MonolithMotion
 import com.monolith.app.ui.theme.MonolithTheme
@@ -172,21 +173,31 @@ private fun NfcTapOverlayScreen(
     // so an unrecognised tap is invisible rather than a dark flash over the foreground app.
     if (copy == null) return
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        MonolithFlash(
-            icon = copy.icon,
-            headline = stringResource(copy.headline),
-            supporting = stringResource(copy.body),
-            // Only a tap that ends a streak has a figure to report.
-            statCaption = stringResource(R.string.overlay_stat_held)
-                .takeIf { (done?.bankedStreakMillis ?: 0L) >= MIN_REPORTABLE_STREAK_MILLIS },
-            statValue = done?.bankedStreakMillis
-                ?.takeIf { it >= MIN_REPORTABLE_STREAK_MILLIS }
-                ?.let { formatDuration(it) },
-        )
+    val toggled = done?.result as? NfcTapResult.Toggled
+    // A lock is shown in Midnight with its light climbing; an unlock drains in the day palette;
+    // a tag that was never linked changes nothing, so the stone stays dark.
+    MonolithTheme(lockedIn = toggled?.nowActive == true) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            MonolithFlash(
+                stone = when {
+                    toggled == null -> FlashStone.DARK
+                    toggled.nowActive -> FlashStone.LIGHTING
+                    else -> FlashStone.DRAINING
+                },
+                icon = copy.icon,
+                headline = stringResource(copy.headline),
+                supporting = stringResource(copy.body),
+                // Only a tap that ends a streak has a figure to report.
+                statCaption = stringResource(R.string.overlay_stat_held)
+                    .takeIf { (done?.bankedStreakMillis ?: 0L) >= MIN_REPORTABLE_STREAK_MILLIS },
+                statValue = done?.bankedStreakMillis
+                    ?.takeIf { it >= MIN_REPORTABLE_STREAK_MILLIS }
+                    ?.let { formatDuration(it) },
+            )
+        }
     }
 }
 

@@ -176,7 +176,6 @@
 
     <!-- Overlay. The app's own label is the headline, so there is no title string here: the
          wall names what you reached for rather than naming itself. -->
-    <string name="overlay_body">blocked</string>
     <string name="overlay_go_home">Go to home screen</string>
     <string name="overlay_break_code_title">Break the code to unlock</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
@@ -389,5 +388,9 @@
     <plurals name="settings_apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="wall_can_wait">
+        <item quantity="one">can wait. You\'ve held it off once today.</item>
+        <item quantity="other">can wait. You\'ve held it off %1$d times today.</item>
     </plurals>
 </resources>

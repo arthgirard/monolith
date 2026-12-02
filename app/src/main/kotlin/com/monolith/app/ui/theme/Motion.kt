@@ -52,6 +52,12 @@ object MonolithMotion {
      */
     const val FlashHoldMillis = 1500L
 
+    /** The stone's light climbing on a flash: the lock-in moment, compressed to fit the hold. */
+    const val FlashClimbMillis = 700
+
+    /** The core coming on at the end of a flash's climb. */
+    const val FlashCoreMillis = 200
+
     /** Gap between consecutive slots resolving along a submitted guess row. */
     const val SlotRevealStaggerMillis = 60
 
