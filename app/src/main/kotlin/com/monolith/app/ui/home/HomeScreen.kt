@@ -189,6 +189,7 @@ fun HomeScreen(
                     ),
                     onClick = onOpenProgress,
                 )
+                Spacer(Modifier.height(8.dp))
                 when (status) {
                     HomeStatus.Loading -> Unit
                     HomeStatus.Ready -> PrimaryAction(stringResource(R.string.home_lock_in_cta)) { showActivateConfirm = true }

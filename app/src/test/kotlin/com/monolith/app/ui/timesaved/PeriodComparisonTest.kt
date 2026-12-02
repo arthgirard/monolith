@@ -11,4 +11,10 @@ class PeriodComparisonTest {
     @Test fun same_minutes_is_same() = assertEquals(PeriodComparison.Same, periodComparison(600_000, 630_000))
 
     @Test fun nothing_on_either_side_says_nothing() = assertEquals(PeriodComparison.None, periodComparison(0, 30_000))
+
+    // Different minute on the clock, but under a minute apart: "0m more" would say nothing.
+    @Test fun under_a_minute_apart_is_same() {
+        assertEquals(PeriodComparison.Same, periodComparison(660_000, 659_000))
+        assertEquals(PeriodComparison.Same, periodComparison(585_000, 630_000))
+    }
 }
