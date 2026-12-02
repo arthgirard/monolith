@@ -375,4 +375,5 @@
     <string name="time_saved_chip_total">%1$s insgesamt</string>
     <string name="time_saved_chip_best">Bestwert %1$s</string>
     <string name="time_saved_chip_streak">%1$s Serie</string>
+    <string name="friends_live_caption">● gerade fokussiert</string>
 </resources>

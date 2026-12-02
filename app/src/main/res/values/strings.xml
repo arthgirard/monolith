@@ -379,4 +379,5 @@
     <string name="time_saved_chip_total">%1$s total</string>
     <string name="time_saved_chip_best">best %1$s</string>
     <string name="time_saved_chip_streak">%1$s streak</string>
+    <string name="friends_live_caption">● locked in now</string>
 </resources>

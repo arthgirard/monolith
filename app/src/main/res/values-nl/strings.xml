@@ -375,4 +375,5 @@
     <string name="time_saved_chip_total">%1$s totaal</string>
     <string name="time_saved_chip_best">beste %1$s</string>
     <string name="time_saved_chip_streak">reeks van %1$s</string>
+    <string name="friends_live_caption">● nu gefocust</string>
 </resources>

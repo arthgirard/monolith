@@ -35,4 +35,11 @@ class BoardRowDisplayTest {
     fun `blocked apps alone are not a stat`() {
         assertTrue(sharesNoStats(hidden.copy(blockedApps = emptyList())))
     }
+
+    @Test
+    fun `live dot follows active even when nothing else is shared`() {
+        assertTrue(showsLiveDot(hidden.copy(active = true, savedMillis = 1L)))
+        assertFalse(showsLiveDot(hidden.copy(active = false, savedMillis = 1L)))
+        assertTrue(showsLiveDot(hidden.copy(active = true)))
+    }
 }

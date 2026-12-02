@@ -376,4 +376,5 @@
     <string name="time_saved_chip_total">%1$s in totale</string>
     <string name="time_saved_chip_best">record %1$s</string>
     <string name="time_saved_chip_streak">serie di %1$s</string>
+    <string name="friends_live_caption">● concentrato ora</string>
 </resources>

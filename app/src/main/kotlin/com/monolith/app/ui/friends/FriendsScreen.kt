@@ -109,6 +109,7 @@ import com.monolith.app.domain.usecase.groupLabels
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.SettingsDivider
 import com.monolith.app.ui.components.SettingsGroup
+import com.monolith.app.ui.components.SettingsRow
 import com.monolith.app.ui.components.SettingsToggleRow
 import com.monolith.app.ui.settings.RestoreDialog
 import com.monolith.app.ui.theme.mono
@@ -413,12 +414,31 @@ private fun BoardContent(uiState: FriendsUiState, group: GroupInfo, viewModel: F
     if (group.memberCount <= 1) AloneCard(group.inviteCode)
     val leaderMillis = uiState.rows.mapNotNull { it.savedMillis }.maxOrNull()
     if (uiState.rows.isNotEmpty()) {
-        SettingsGroup {
-            uiState.rows.forEachIndexed { index, row ->
-                if (index > 0) SettingsDivider(startInset = 20.dp)
-                BoardRowItem(row, leaderMillis, uiState.nowMillis, uiState.window, onOpenApps = { onOpenApps(row) })
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SettingsGroup {
+                uiState.rows.forEachIndexed { index, row ->
+                    if (index > 0) SettingsDivider(startInset = 20.dp)
+                    BoardRowItem(row, leaderMillis, uiState.nowMillis, uiState.window, onOpenApps = { onOpenApps(row) })
+                }
+            }
+            if (uiState.rows.any(::showsLiveDot)) {
+                Text(
+                    stringResource(R.string.friends_live_caption),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 20.dp),
+                )
             }
         }
+    }
+    // The group's actions in one place under the board, as well as in the top bar.
+    val context = LocalContext.current
+    SettingsGroup {
+        SettingsRow(Icons.Outlined.Share, stringResource(R.string.friends_invite_share), { shareInvite(context, group.inviteCode) })
+        SettingsDivider()
+        SettingsRow(Icons.Outlined.Tune, stringResource(R.string.friends_group_settings), { viewModel.openSheet(FriendsSheet.SETTINGS) })
+        SettingsDivider()
+        SettingsRow(Icons.Outlined.Add, stringResource(R.string.friends_add_group), { viewModel.openSheet(FriendsSheet.ADD) })
     }
 }
 
@@ -507,7 +527,7 @@ private fun BoardRowItem(row: BoardRow, leaderMillis: Long?, nowMillis: Long, wi
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (row.active) {
+                    if (showsLiveDot(row)) {
                         Spacer(Modifier.width(8.dp))
                         ActiveDot()
                     }
