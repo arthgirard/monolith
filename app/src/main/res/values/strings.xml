@@ -141,7 +141,7 @@
     <string name="important_people_remove_cta">Remove</string>
 
     <!-- Time saved -->
-    <string name="time_saved_title">Time Gained</string>
+    <string name="time_saved_title">Progress</string>
     <string name="time_saved_day">Day</string>
     <string name="time_saved_today">Today</string>
     <string name="time_saved_week">Week</string>
@@ -149,8 +149,7 @@
     <string name="time_saved_year">Year</string>
     <string name="time_saved_previous">Previous period</string>
     <string name="time_saved_next">Next period</string>
-    <string name="time_saved_total_label">Total time gained</string>
-    <string name="time_saved_record_label">Personal record (no blocked apps)</string>
+    <string name="time_saved_total_label">Time gained</string>
     <string name="time_saved_empty">No time gained yet for this period.</string>
 
     <!-- NFC link -->
@@ -273,10 +272,10 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Time saved today</string>
-    <string name="widget_time_saved_label">TIME SAVED TODAY</string>
-    <string name="widget_time_saved_description">Today\'s time saved, hour by hour.</string>
-    <string name="widget_time_saved_chart_description">Hourly chart of time saved today</string>
+    <string name="widget_time_saved_name">Time gained today</string>
+    <string name="widget_time_saved_label">Time gained today</string>
+    <string name="widget_time_saved_description">Today\'s time gained, hour by hour.</string>
+    <string name="widget_time_saved_chart_description">Hourly chart of time gained today</string>
     <string name="widget_refresh_description">Refresh</string>
     <string name="widget_stat_blocks">BLOCKS</string>
     <string name="widget_stat_held">HELD</string>
@@ -377,4 +376,7 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="time_saved_chip_total">%1$s total</string>
+    <string name="time_saved_chip_best">best %1$s</string>
+    <string name="time_saved_chip_streak">%1$s streak</string>
 </resources>

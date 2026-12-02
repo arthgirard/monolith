@@ -1,6 +1,13 @@
 package com.monolith.app.ui.timesaved
 
 import androidx.compose.foundation.Canvas
+import com.monolith.app.ui.theme.mono
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,7 +59,7 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TimeSavedScreen(
     viewModel: TimeSavedViewModel = hiltViewModel(),
@@ -115,16 +122,7 @@ fun TimeSavedScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(formatDuration(uiState.totalMillis), style = MaterialTheme.typography.displaySmall)
-            }
-
-            Column {
-                Text(
-                    stringResource(R.string.time_saved_record_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(formatDuration(uiState.personalRecordMillis), style = MaterialTheme.typography.titleLarge)
+                Text(formatDuration(uiState.totalMillis), style = MaterialTheme.typography.displaySmall.mono())
             }
 
             if (uiState.totalMillis == 0L) {
@@ -134,9 +132,31 @@ fun TimeSavedScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                TimeSavedBarChart(buckets = uiState.buckets, periodType = uiState.periodType)
+                TimeSavedBarChart(
+                    buckets = uiState.buckets,
+                    periodType = uiState.periodType,
+                    highlightIndex = uiState.currentBucketIndex,
+                )
+            }
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatChip(stringResource(R.string.time_saved_chip_total, formatDuration(uiState.allTimeMillis)))
+                StatChip(stringResource(R.string.time_saved_chip_best, formatDuration(uiState.personalRecordMillis)))
+                StatChip(stringResource(R.string.time_saved_chip_streak, formatDuration(uiState.streakMillis)))
             }
         }
+    }
+}
+
+@Composable
+private fun StatChip(text: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
     }
 }
 
@@ -147,6 +167,7 @@ fun TimeSavedBarChart(
     modifier: Modifier = Modifier,
     chartHeight: Dp = 160.dp,
     showLabels: Boolean = true,
+    highlightIndex: Int? = null,
 ) {
     val barColor = MaterialTheme.colorScheme.primary
     // Not surfaceVariant: the chart sits on the screen background on the stats screen and on a
@@ -168,8 +189,11 @@ fun TimeSavedBarChart(
                 val left = index * (barWidth + gap)
                 drawRect(color = trackColor, topLeft = Offset(left, 0f), size = Size(barWidth, size.height))
                 if (barHeight > 0f) {
+                    // With "now" on screen its bar is full ink and the rest step back; a past
+                    // period has no "now", so every bar stays full.
+                    val emphasis = if (highlightIndex == null || highlightIndex == index) 1f else 0.35f
                     drawRect(
-                        color = barColor,
+                        color = barColor.copy(alpha = barColor.alpha * emphasis),
                         topLeft = Offset(left, size.height - barHeight),
                         size = Size(barWidth, barHeight),
                     )

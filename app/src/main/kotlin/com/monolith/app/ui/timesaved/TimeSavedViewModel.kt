@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monolith.app.domain.model.TimePeriodType
 import com.monolith.app.domain.model.TimeSavedBucket
+import com.monolith.app.domain.usecase.GetCurrentStreakUseCase
 import com.monolith.app.domain.usecase.ObserveActiveSessionStartUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSessionsUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
@@ -28,6 +29,10 @@ data class TimeSavedUiState(
     val anchorDate: LocalDate = LocalDate.now(),
     val canGoNext: Boolean = false,
     val personalRecordMillis: Long = 0L,
+    val allTimeMillis: Long = 0L,
+    val streakMillis: Long = 0L,
+    /** The bucket "now" falls in, or null when the period shown is in the past. */
+    val currentBucketIndex: Int? = null,
 )
 
 @HiltViewModel
@@ -35,6 +40,7 @@ class TimeSavedViewModel @Inject constructor(
     observeBlockSessions: ObserveBlockSessionsUseCase,
     observeBlockState: ObserveBlockStateUseCase,
     observeActiveSessionStart: ObserveActiveSessionStartUseCase,
+    getCurrentStreak: GetCurrentStreakUseCase,
 ) : ViewModel() {
 
     private val zone = ZoneId.systemDefault()
@@ -50,8 +56,8 @@ class TimeSavedViewModel @Inject constructor(
         observeBlockState(),
         observeActiveSessionStart(),
         ticker,
-        combine(periodType, anchor, ::Pair),
-    ) { sessions, blockState, activeSessionStart, now, (type, anchorDate) ->
+        combine(periodType, anchor, getCurrentStreak(ticker), ::Triple),
+    ) { sessions, blockState, activeSessionStart, now, (type, anchorDate, streak) ->
         val ongoing = TimeSavedCalculator.ongoingSessions(blockState, activeSessionStart, now)
         val buckets = TimeSavedCalculator.bucketsFor(type, anchorDate, sessions, ongoing)
         val (_, periodEnd) = TimeSavedCalculator.periodRange(type, anchorDate)
@@ -63,6 +69,10 @@ class TimeSavedViewModel @Inject constructor(
             anchorDate = anchorDate,
             canGoNext = periodEnd <= now,
             personalRecordMillis = personalRecord,
+            allTimeMillis = TimeSavedCalculator.allTimeMillis(sessions, ongoing),
+            streakMillis = streak,
+            currentBucketIndex = buckets.indexOfLast { it.bucketStartMillis <= now }
+                .takeIf { it >= 0 && periodEnd > now },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TimeSavedUiState())
 

@@ -140,7 +140,7 @@
     <string name="important_people_remove_cta">Retirer</string>
 
     <!-- Time saved -->
-    <string name="time_saved_title">Temps gagné</string>
+    <string name="time_saved_title">Progrès</string>
     <string name="time_saved_day">Jour</string>
     <string name="time_saved_today">Aujourd\'hui</string>
     <string name="time_saved_week">Semaine</string>
@@ -148,8 +148,7 @@
     <string name="time_saved_year">Année</string>
     <string name="time_saved_previous">Période précédente</string>
     <string name="time_saved_next">Période suivante</string>
-    <string name="time_saved_total_label">Temps gagné au total</string>
-    <string name="time_saved_record_label">Record personnel (aucune appli bloquée)</string>
+    <string name="time_saved_total_label">Temps gagné</string>
     <string name="time_saved_empty">Aucun temps gagné sur cette période.</string>
 
     <!-- NFC link -->
@@ -271,10 +270,10 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Temps économisé aujourd\'hui</string>
-    <string name="widget_time_saved_label">TEMPS ÉCONOMISÉ</string>
-    <string name="widget_time_saved_description">Le temps économisé aujourd\'hui, heure par heure.</string>
-    <string name="widget_time_saved_chart_description">Graphique horaire du temps économisé aujourd\'hui</string>
+    <string name="widget_time_saved_name">Temps gagné aujourd\'hui</string>
+    <string name="widget_time_saved_label">Temps gagné aujourd\'hui</string>
+    <string name="widget_time_saved_description">Le temps gagné aujourd\'hui, heure par heure.</string>
+    <string name="widget_time_saved_chart_description">Graphique horaire du temps gagné aujourd\'hui</string>
     <string name="widget_refresh_description">Actualiser</string>
     <string name="widget_stat_blocks">BLOCAGES</string>
     <string name="widget_stat_held">TENU</string>
@@ -374,4 +373,7 @@
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
     </plurals>
+    <string name="time_saved_chip_total">%1$s au total</string>
+    <string name="time_saved_chip_best">record %1$s</string>
+    <string name="time_saved_chip_streak">série de %1$s</string>
 </resources>

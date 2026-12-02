@@ -140,7 +140,7 @@
     <string name="important_people_remove_cta">Verwijderen</string>
 
     <!-- Time saved -->
-    <string name="time_saved_title">Bespaarde tijd</string>
+    <string name="time_saved_title">Voortgang</string>
     <string name="time_saved_day">Dag</string>
     <string name="time_saved_today">Vandaag</string>
     <string name="time_saved_week">Week</string>
@@ -148,8 +148,7 @@
     <string name="time_saved_year">Jaar</string>
     <string name="time_saved_previous">Vorige periode</string>
     <string name="time_saved_next">Volgende periode</string>
-    <string name="time_saved_total_label">Totaal bespaard</string>
-    <string name="time_saved_record_label">Record (geen apps geblokkeerd)</string>
+    <string name="time_saved_total_label">Gewonnen tijd</string>
     <string name="time_saved_empty">Nog geen tijd bespaard deze periode.</string>
 
     <!-- NFC link -->
@@ -270,10 +269,10 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Bespaarde tijd</string>
-    <string name="widget_time_saved_label">BESPAARDE TIJD</string>
-    <string name="widget_time_saved_description">De tijd die u vandaag bespaarde, per uur.</string>
-    <string name="widget_time_saved_chart_description">Uurgrafiek van de tijd die u vandaag bespaarde</string>
+    <string name="widget_time_saved_name">Vandaag gewonnen tijd</string>
+    <string name="widget_time_saved_label">Vandaag gewonnen tijd</string>
+    <string name="widget_time_saved_description">Vandaag gewonnen tijd, uur per uur.</string>
+    <string name="widget_time_saved_chart_description">Grafiek per uur van de vandaag gewonnen tijd</string>
     <string name="widget_refresh_description">Vernieuwen</string>
     <string name="widget_stat_blocks">BLOKKEN</string>
     <string name="widget_stat_held">TEGENGEHOUDEN</string>
@@ -373,4 +372,7 @@
         <item quantity="one">%d dag</item>
         <item quantity="other">%d dagen</item>
     </plurals>
+    <string name="time_saved_chip_total">%1$s totaal</string>
+    <string name="time_saved_chip_best">beste %1$s</string>
+    <string name="time_saved_chip_streak">reeks van %1$s</string>
 </resources>

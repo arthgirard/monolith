@@ -140,7 +140,7 @@
     <string name="important_people_remove_cta">Entfernen</string>
 
     <!-- Time saved -->
-    <string name="time_saved_title">Gewonnene Zeit</string>
+    <string name="time_saved_title">Fortschritt</string>
     <string name="time_saved_day">Tag</string>
     <string name="time_saved_today">Heute</string>
     <string name="time_saved_week">Woche</string>
@@ -148,8 +148,7 @@
     <string name="time_saved_year">Jahr</string>
     <string name="time_saved_previous">Vorheriger Zeitraum</string>
     <string name="time_saved_next">Nächster Zeitraum</string>
-    <string name="time_saved_total_label">Gesamt gewonnene Zeit</string>
-    <string name="time_saved_record_label">Rekord (ohne blockierte Apps)</string>
+    <string name="time_saved_total_label">Gewonnene Zeit</string>
     <string name="time_saved_empty">Noch keine Zeit in diesem Zeitraum.</string>
 
     <!-- NFC link -->
@@ -270,10 +269,10 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Heute gespart</string>
-    <string name="widget_time_saved_label">HEUTE GESPART</string>
-    <string name="widget_time_saved_description">Heute gesparte Zeit, Stunde für Stunde.</string>
-    <string name="widget_time_saved_chart_description">Stundendiagramm der heute gesparten Zeit</string>
+    <string name="widget_time_saved_name">Heute gewonnene Zeit</string>
+    <string name="widget_time_saved_label">Heute gewonnene Zeit</string>
+    <string name="widget_time_saved_description">Heute gewonnene Zeit, Stunde für Stunde.</string>
+    <string name="widget_time_saved_chart_description">Stündliches Diagramm der heute gewonnenen Zeit</string>
     <string name="widget_refresh_description">Aktualisieren</string>
     <string name="widget_stat_blocks">SPERREN</string>
     <string name="widget_stat_held">GEHALTEN</string>
@@ -373,4 +372,7 @@
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
+    <string name="time_saved_chip_total">%1$s insgesamt</string>
+    <string name="time_saved_chip_best">Bestwert %1$s</string>
+    <string name="time_saved_chip_streak">%1$s Serie</string>
 </resources>
