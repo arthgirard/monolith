@@ -59,6 +59,8 @@ data class HomeUiState(
     val sessionStartMillis: Long? = null,
     /** The current streak, for Home's chip. */
     val streakMillis: Long = 0L,
+    /** False only for the placeholder before the first real emission. */
+    val loaded: Boolean = false,
 ) {
     /**
      * What Monolith is letting through right now, or null while it holds (or is off). Decided by
@@ -128,6 +130,7 @@ class HomeViewModel @Inject constructor(
             todayBuckets = todayBuckets,
             nowMillis = now,
             sessionStartMillis = activeSessionStart,
+            loaded = true,
         )
     }
 

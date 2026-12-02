@@ -24,8 +24,13 @@ private const val MUTED_ALPHA = 0x8C
 
 private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
 
-fun widgetPalette(enforcing: Boolean): WidgetPalette = if (enforcing) {
-    WidgetPalette(background = MIDNIGHT, text = CREAM, muted = withAlpha(CREAM, MUTED_ALPHA), bar = PEARL, accent = PEARL)
+/**
+ * [lockedIn] picks the palette, like the app's theme: a bypass or an unlock keeps Midnight.
+ * [enforcing] only dims the mark while something is let through.
+ */
+fun widgetPalette(lockedIn: Boolean, enforcing: Boolean = lockedIn): WidgetPalette = if (lockedIn) {
+    val muted = withAlpha(CREAM, MUTED_ALPHA)
+    WidgetPalette(background = MIDNIGHT, text = CREAM, muted = muted, bar = PEARL, accent = if (enforcing) PEARL else muted)
 } else {
     WidgetPalette(background = PAPER, text = INK, muted = withAlpha(INK, MUTED_ALPHA), bar = INK, accent = INK)
 }

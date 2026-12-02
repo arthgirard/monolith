@@ -4,6 +4,9 @@ import com.monolith.app.service.EnforcementStatus
 
 /** What Home says right now. One of four, decided in one place so the screen only renders it. */
 sealed interface HomeStatus {
+    /** Nothing read yet. Shows nothing rather than a guess that would flash or replay the climb. */
+    data object Loading : HomeStatus
+
     /** Off, and no tag to turn it back off with: linking comes first. */
     data object NoTag : HomeStatus
 
@@ -18,6 +21,7 @@ sealed interface HomeStatus {
 }
 
 fun homeStatus(state: HomeUiState): HomeStatus {
+    if (!state.loaded) return HomeStatus.Loading
     state.pause?.let { return HomeStatus.Paused(it) }
     val block = state.blockState
     if (block.isActive) {

@@ -10,7 +10,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -137,12 +137,26 @@ fun MonolithTheme(
     val view = LocalView.current
 
     if (!view.isInEditMode) {
-        SideEffect {
+        // Applied per palette, and put back when this theme leaves: a nested theme (the
+        // onboarding finish, the tap flash) would otherwise leave its bars behind, since the
+        // outer theme only re-applies when its own lockedIn changes.
+        DisposableEffect(lockedIn) {
             val window = (view.context as Activity).window
+            val insets = WindowCompat.getInsetsController(window, view)
+            val previousStatus = window.statusBarColor
+            val previousNav = window.navigationBarColor
+            val previousLightStatus = insets.isAppearanceLightStatusBars
+            val previousLightNav = insets.isAppearanceLightNavigationBars
             window.statusBarColor = target.background.toArgb()
             window.navigationBarColor = target.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !lockedIn
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !lockedIn
+            insets.isAppearanceLightStatusBars = !lockedIn
+            insets.isAppearanceLightNavigationBars = !lockedIn
+            onDispose {
+                window.statusBarColor = previousStatus
+                window.navigationBarColor = previousNav
+                insets.isAppearanceLightStatusBars = previousLightStatus
+                insets.isAppearanceLightNavigationBars = previousLightNav
+            }
         }
     }
 

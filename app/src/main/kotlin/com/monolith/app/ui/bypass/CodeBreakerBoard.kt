@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -237,7 +238,7 @@ private fun GuessRow(guess: CodeBreaker.Guess, animate: Boolean, modifier: Modif
 }
 
 /**
- * Accent = right symbol, right slot. Muted = right symbol, wrong slot. Sunken = not in the code.
+ * Accent = right symbol, right slot. Half accent = right symbol, wrong slot. Sunken = not in the code.
  * The state is also exposed to TalkBack, so the result never depends on telling three fills
  * apart by colour alone.
  */
@@ -315,22 +316,26 @@ private fun MonolithSymbolPicker(onSymbolPress: (Int) -> Unit, modifier: Modifie
 @Composable
 private fun slotColor(result: SlotResult?): Color = when (result) {
     SlotResult.EXACT -> MaterialTheme.colorScheme.secondary
-    SlotResult.PARTIAL -> MaterialTheme.colorScheme.onSurfaceVariant
+    // Pearl at half strength: a mid tone between the bright exact tile and the dark miss, so the
+    // three read apart by lightness alone. The mid grey sat 1.6:1 from Pearl and read as exact.
+    SlotResult.PARTIAL -> MaterialTheme.colorScheme.secondary.copy(alpha = PARTIAL_ALPHA).compositeOver(MaterialTheme.colorScheme.surface)
     SlotResult.MISS, null -> MaterialTheme.colorScheme.surfaceContainerHighest
 }
 
 /**
- * The ink a symbol is drawn in. On the dark tiles (a miss, an empty slot, the picker) it is
- * [onSurface]; on the two light result fills, Pearl and the mid grey, it is the ground colour.
+ * The ink a symbol is drawn in. On the dark and mid tiles (a miss, a wrong slot, an empty slot,
+ * the picker) it is [onSurface]; on the bright exact tile, Pearl, it is the ground colour.
  * One ink everywhere would keep a shape looking like one shape, but on the Midnight wall the
  * light text on Pearl is about 1.2:1 and the symbol disappears. The result is also exposed to
  * TalkBack as a stateDescription, so colour is not the only signal either way.
  */
 @Composable
 private fun symbolInk(result: SlotResult? = null): Color = when (result) {
-    SlotResult.EXACT, SlotResult.PARTIAL -> MaterialTheme.colorScheme.onSecondary
-    SlotResult.MISS, null -> MaterialTheme.colorScheme.onSurface
+    SlotResult.EXACT -> MaterialTheme.colorScheme.onSecondary
+    SlotResult.PARTIAL, SlotResult.MISS, null -> MaterialTheme.colorScheme.onSurface
 }
+
+private const val PARTIAL_ALPHA = 0.45f
 
 private fun slotStateRes(result: SlotResult): Int = when (result) {
     SlotResult.EXACT -> R.string.codebreaker_slot_state_exact

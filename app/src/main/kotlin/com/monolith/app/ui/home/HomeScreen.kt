@@ -102,6 +102,12 @@ fun HomeScreen(
     }
 
     val status = homeStatus(uiState)
+    // Until the first real state arrives, an empty page. Drawing the default state would show
+    // "no tag" for a frame and, when locked in, start the stone dark and replay the climb.
+    if (status == HomeStatus.Loading) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
     val isActive = uiState.blockState.isActive
     val light by rememberStoneLight(lit = isActive)
     // Above the stone the sky's top colour continues, so the header and the sky are one surface.
@@ -144,7 +150,8 @@ fun HomeScreen(
 
             MonolithStone(
                 light = light,
-                breathing = isActive,
+                // Breathing starts once the core is fully on, so the first breath begins at full.
+                breathing = light.core >= 1f,
                 showSky = isActive,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -176,6 +183,7 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 when (status) {
+                    HomeStatus.Loading -> Unit
                     HomeStatus.Ready -> PrimaryAction(stringResource(R.string.home_lock_in_cta)) { showActivateConfirm = true }
                     HomeStatus.NoTag -> PrimaryAction(stringResource(R.string.link_tag_cta), onLinkTag)
                     is HomeStatus.LockedIn -> EmergencyLine(
@@ -240,6 +248,7 @@ private fun StatusLine(status: HomeStatus, state: HomeUiState, onLinkTag: () -> 
     val secondary = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
     val style = MaterialTheme.typography.bodyMedium
     when (status) {
+        HomeStatus.Loading -> Unit
         HomeStatus.NoTag -> Text(
             stringResource(R.string.block_mode_needs_tag_desc),
             style = style,

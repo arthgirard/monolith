@@ -112,7 +112,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
                 val sizes = appWidgetIds.associateWith { sizeOf(context, manager, it) }
                 // A bypass pauses enforcement without ending the session, and the mark shouldn't claim to
                 // be holding the line while it's paused.
-                val detail = detailFor(sizes.values, ongoing, blockState.isEnforcing(now), now)
+                val detail = detailFor(sizes.values, ongoing, blockState.isActive, blockState.isEnforcing(now), now)
 
                 // Reading a day of sessions is usually quicker than the eye can register, so
                 // without a floor the spinner is a flicker that reads as a glitch rather than as
@@ -168,12 +168,13 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     private suspend fun detailFor(
         sizes: Collection<WidgetSize>,
         ongoing: List<BlockSession>,
+        lockedIn: Boolean,
         enforcing: Boolean,
         now: Long,
     ): WidgetDetail {
         // The mark is coloured at every size, so that flag survives the early return the bands
         // don't need.
-        if (sizes.none { it.tier.showStats }) return WidgetDetail(enforcing = enforcing)
+        if (sizes.none { it.tier.showStats }) return WidgetDetail(lockedIn = lockedIn, enforcing = enforcing)
 
         val hits = observeBlockHits().first()
         val topApps = if (sizes.any { it.tier.showApps }) {
@@ -207,6 +208,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
             // end up with two definitions of the same streak.
             streakMillis = GetCurrentStreakUseCase.streakOf(ongoing),
             topApps = topApps,
+            lockedIn = lockedIn,
             enforcing = enforcing,
         )
     }
@@ -218,7 +220,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
      * render left on screen -- which is how the refresh spinner once got stuck on.
      */
     private fun applyDetail(context: Context, views: RemoteViews, appRows: Int, detail: WidgetDetail, tier: WidgetTier) {
-        applyPalette(views, detail.enforcing)
+        applyPalette(views, detail.lockedIn, detail.enforcing)
 
         val statsVisibility = if (tier.showStats) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_divider, statsVisibility)
@@ -254,19 +256,19 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * Colours every view by state, light when off and Midnight with Pearl while enforcing, the
+     * Colours every view by state, light when off and Midnight with Pearl while on (paused included), the
      * same switch the app's theme makes. Stated on every update: the host reuses inflated views,
      * so a colour left unmentioned would keep whatever the last render set. The bitmaps are white
      * masks, so the colour filter is what gives them their colour. The refresh spinner keeps the
      * neutral grey from the layout: its tint can't be set remotely below API 31.
      */
-    private fun applyPalette(views: RemoteViews, enforcing: Boolean) {
-        val palette = widgetPalette(enforcing)
+    private fun applyPalette(views: RemoteViews, lockedIn: Boolean, enforcing: Boolean) {
+        val palette = widgetPalette(lockedIn, enforcing)
         // A second drawable rather than a tint keeps the rounded corners on every API level.
         views.setInt(
             R.id.widget_root,
             "setBackgroundResource",
-            if (enforcing) R.drawable.widget_background_on else R.drawable.widget_background,
+            if (lockedIn) R.drawable.widget_background_on else R.drawable.widget_background,
         )
         TEXT_IDS.forEach { views.setTextColor(it, palette.text) }
         MUTED_IDS.forEach { views.setTextColor(it, palette.muted) }
@@ -292,6 +294,8 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         val topApps: List<TopApp> = emptyList(),
         /** Whether Monolith is actually holding the line right now, which colours the mark. */
         val enforcing: Boolean = false,
+        /** Whether Monolith is on at all, paused or not, which picks the palette. */
+        val lockedIn: Boolean = false,
     )
 
     private data class TopApp(val label: String, val icon: Bitmap?, val count: Int, val barFraction: Float)

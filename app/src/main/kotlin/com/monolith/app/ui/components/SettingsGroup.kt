@@ -81,17 +81,21 @@ fun SettingsRow(
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(14.dp))
+        // The label takes the room and wraps; the value stays on one line. Long labels
+        // ("Rechercher des mises à jour") otherwise squeezed the value into a vertical stack.
         Text(
             label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
+            modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
         if (value != null) {
             Text(
                 value,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                maxLines = 1,
             )
             Spacer(Modifier.width(8.dp))
         }
