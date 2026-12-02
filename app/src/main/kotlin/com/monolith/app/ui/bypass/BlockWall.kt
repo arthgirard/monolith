@@ -1,5 +1,7 @@
 package com.monolith.app.ui.bypass
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -139,11 +141,16 @@ fun BlockWall(
 
                 BypassEndedNotice(visible = wallState.bypassJustEnded && play)
 
+                // The one name set in the brand voice: what you reached for. Other apps' names run
+                // long, so it takes two lines at most and steps down in size until it fits.
+                var nameSize by remember(appLabel) { mutableFloatStateOf(WallNameMaxSp) }
                 Text(
                     appLabel.orEmpty(),
-                    // The one name set in the brand voice: what you reached for.
-                    style = MonolithBrandStyle.copy(fontSize = 36.sp, lineHeight = 44.sp),
+                    style = MonolithBrandStyle.copy(fontSize = nameSize.sp, lineHeight = (nameSize * WallNameLineRatio).sp),
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (it.hasVisualOverflow) nameSize = nextWallNameSize(nameSize, overflowed = true) },
                     modifier = Modifier.reveal(revealProgress(revealDelay(2), play)),
                 )
                 Text(
@@ -320,3 +327,13 @@ private fun formatStreak(millis: Long): String {
 }
 
 private const val BYPASS_NOTICE_HOLD_MILLIS = 3000L
+
+/** The app name's size on the wall: 36sp, stepping down 2sp at a time to 28sp for long names. */
+private const val WallNameMaxSp = 36f
+private const val WallNameMinSp = 28f
+private const val WallNameStepSp = 2f
+private const val WallNameLineRatio = 44f / 36f
+
+/** The size to try next for the app name: smaller if it [overflowed] two lines, never under the floor. */
+internal fun nextWallNameSize(currentSp: Float, overflowed: Boolean): Float =
+    if (overflowed) maxOf(WallNameMinSp, currentSp - WallNameStepSp) else currentSp
