@@ -365,4 +365,7 @@
     <string name="backup_restore_unreadable">Deze back-up kan niet worden gelezen.</string>
     <string name="backup_restore_none">Geen back-up gevonden. Uw vriendengroepen zijn terug.</string>
     <string name="backup_restore_done">Hersteld.</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_progress">Voortgang</string>
+    <string name="tab_friends">Vrienden</string>
 </resources>

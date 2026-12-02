@@ -55,7 +55,6 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeSavedScreen(
-    onBack: () -> Unit,
     viewModel: TimeSavedViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -64,11 +63,6 @@ fun TimeSavedScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.time_saved_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
             )
         },
     ) { padding ->

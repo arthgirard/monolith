@@ -369,4 +369,7 @@
     <string name="backup_restore_unreadable">This backup can\'t be read.</string>
     <string name="backup_restore_none">No backup found. Your friends groups are back.</string>
     <string name="backup_restore_done">Restored.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_friends">Friends</string>
 </resources>

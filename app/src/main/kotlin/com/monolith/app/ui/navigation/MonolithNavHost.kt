@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -34,11 +35,13 @@ private const val ONBOARDING_STEPS = 4
 fun MonolithNavHost(
     navController: NavHostController,
     startDestination: String,
+    modifier: Modifier = Modifier,
     onOnboardingCompleted: () -> Unit = {},
 ) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        modifier = modifier,
         enterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
         exitTransition = { fadeOut(tween(TRANSITION_DURATION_MILLIS)) },
         popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
@@ -112,9 +115,9 @@ fun MonolithNavHost(
                 onManageApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onManageImportantPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onLinkTag = { navController.navigate(MonolithDestination.NfcLink.route) },
-                onViewTimeSaved = { navController.navigate(MonolithDestination.TimeSaved.route) },
+                onViewTimeSaved = { navController.selectTab(MainTab.PROGRESS) },
                 onManageSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
-                onOpenFriends = { navController.navigate(MonolithDestination.Friends.route) },
+                onOpenFriends = { navController.selectTab(MainTab.FRIENDS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
             )
         }
@@ -128,11 +131,10 @@ fun MonolithNavHost(
             NfcLinkScreen(onBack = { navController.popBackStack() })
         }
         composable(MonolithDestination.TimeSaved.route) {
-            TimeSavedScreen(onBack = { navController.popBackStack() })
+            TimeSavedScreen()
         }
         composable(MonolithDestination.Friends.route) {
             FriendsScreen(
-                onBack = { navController.popBackStack() },
                 onOpenApps = { navController.navigate(MonolithDestination.FriendApps.route) },
             )
         }

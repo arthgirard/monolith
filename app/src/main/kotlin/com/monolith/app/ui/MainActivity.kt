@@ -6,23 +6,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.monolith.app.nfc.NfcManager
 import com.monolith.app.nfc.NfcTagBus
 import com.monolith.app.service.BackupScheduler
 import com.monolith.app.service.LeaderboardSyncer
+import com.monolith.app.ui.navigation.MainTab
+import com.monolith.app.ui.navigation.MonolithBottomBar
 import com.monolith.app.ui.navigation.MonolithDestination
 import com.monolith.app.ui.navigation.MonolithNavHost
+import com.monolith.app.ui.navigation.selectTab
 import com.monolith.app.ui.theme.MonolithTheme
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.util.AppLocale
@@ -61,11 +69,23 @@ class MainActivity : ComponentActivity() {
                 val route = startDestination ?: return@MonolithTheme
 
                 val navController = rememberNavController()
-                MonolithNavHost(
-                    navController = navController,
-                    startDestination = route,
-                    onOnboardingCompleted = viewModel::markOnboardingCompleted,
-                )
+                val backStack by navController.currentBackStackEntryAsState()
+                val currentTab = MainTab.forRoute(backStack?.destination?.route)
+                Scaffold(
+                    contentWindowInsets = WindowInsets(0),
+                    bottomBar = {
+                        if (currentTab != null) {
+                            MonolithBottomBar(current = currentTab, onSelect = navController::selectTab)
+                        }
+                    },
+                ) { padding ->
+                    MonolithNavHost(
+                        navController = navController,
+                        startDestination = route,
+                        modifier = Modifier.padding(padding),
+                        onOnboardingCompleted = viewModel::markOnboardingCompleted,
+                    )
+                }
 
                 RecheckPermissionsOnResume(navController)
 
@@ -85,7 +105,7 @@ class MainActivity : ComponentActivity() {
                     // Onboarding owns the back stack until permissions are granted; the widget's
                     // stats aren't worth dropping someone into the middle of that.
                     if (route == MonolithDestination.Home.route) {
-                        navController.navigate(MonolithDestination.TimeSaved.route)
+                        navController.selectTab(MainTab.PROGRESS)
                     }
                 }
 

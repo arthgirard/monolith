@@ -154,12 +154,6 @@ fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 // Same corner the overflow menu used to sit in. Its two items live in Settings
                 // now, so the corner leads there instead of opening a menu on the way.
-                IconButton(onClick = onOpenFriends) {
-                    Icon(
-                        Icons.Outlined.Group,
-                        contentDescription = stringResource(R.string.friends_title),
-                    )
-                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(
                         Icons.Filled.Settings,

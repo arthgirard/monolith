@@ -123,7 +123,6 @@ private const val MIN_REFRESH_SPIN_MILLIS = 800L
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FriendsScreen(
-    onBack: () -> Unit,
     onOpenApps: () -> Unit,
     viewModel: FriendsViewModel = hiltViewModel(),
 ) {
@@ -170,9 +169,6 @@ fun FriendsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.friends_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
-                },
                 actions = {
                     if (group != null) {
                         IconButton(onClick = { shareInvite(context, group.inviteCode) }) {

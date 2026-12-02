@@ -365,4 +365,7 @@
     <string name="backup_restore_unreadable">Diese Sicherung kann nicht gelesen werden.</string>
     <string name="backup_restore_none">Keine Sicherung gefunden. Ihre Freundesgruppen sind zurück.</string>
     <string name="backup_restore_done">Wiederhergestellt.</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_progress">Fortschritt</string>
+    <string name="tab_friends">Freunde</string>
 </resources>

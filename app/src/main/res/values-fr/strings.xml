@@ -366,4 +366,7 @@
     <string name="backup_restore_unreadable">Cette sauvegarde est illisible.</string>
     <string name="backup_restore_none">Aucune sauvegarde trouvée. Vos groupes d\'amis sont de retour.</string>
     <string name="backup_restore_done">Restauré.</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_progress">Progrès</string>
+    <string name="tab_friends">Amis</string>
 </resources>

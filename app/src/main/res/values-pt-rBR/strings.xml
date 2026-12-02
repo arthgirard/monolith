@@ -366,4 +366,7 @@
     <string name="backup_restore_unreadable">Não é possível ler este backup.</string>
     <string name="backup_restore_none">Nenhum backup encontrado. Seus grupos de amigos estão de volta.</string>
     <string name="backup_restore_done">Restaurado.</string>
+    <string name="tab_home">Início</string>
+    <string name="tab_progress">Progresso</string>
+    <string name="tab_friends">Amigos</string>
 </resources>
