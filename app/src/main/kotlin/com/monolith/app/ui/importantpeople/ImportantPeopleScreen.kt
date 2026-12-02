@@ -1,5 +1,6 @@
 package com.monolith.app.ui.importantpeople
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -84,6 +85,7 @@ fun ImportantPeopleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = { Text(stringResource(R.string.important_people_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

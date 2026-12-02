@@ -1,20 +1,17 @@
 package com.monolith.app.ui.timesaved
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import com.monolith.app.ui.components.streakValue
 import com.monolith.app.ui.components.UnderlineTabs
 import com.monolith.app.ui.components.StatBlock
 import com.monolith.app.ui.components.Stat
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import com.monolith.app.ui.theme.mono
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,7 +72,7 @@ fun TimeSavedScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.time_saved_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = monolithTopBarColors(),
             )
         },
     ) { padding ->

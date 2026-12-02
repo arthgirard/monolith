@@ -19,6 +19,10 @@ private const val MIDNIGHT = 0xFF0F1422.toInt()
 private const val CREAM = 0xFFF3EFE6.toInt()
 private const val PEARL = 0xFFD8D7EE.toInt()
 
+/** The data colour (cobalt), as on the Progress chart. */
+private const val DATA_OFF = 0xFF4058C8.toInt()
+private const val DATA_MIDNIGHT = 0xFF8FA2F0.toInt()
+
 /** Secondary text: the text colour at 55%. */
 private const val MUTED_ALPHA = 0x8C
 
@@ -30,7 +34,7 @@ private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (
  */
 fun widgetPalette(lockedIn: Boolean, enforcing: Boolean = lockedIn): WidgetPalette = if (lockedIn) {
     val muted = withAlpha(CREAM, MUTED_ALPHA)
-    WidgetPalette(background = MIDNIGHT, text = CREAM, muted = muted, bar = PEARL, accent = if (enforcing) PEARL else muted)
+    WidgetPalette(background = MIDNIGHT, text = CREAM, muted = muted, bar = DATA_MIDNIGHT, accent = if (enforcing) PEARL else muted)
 } else {
-    WidgetPalette(background = PAPER, text = INK, muted = withAlpha(INK, MUTED_ALPHA), bar = INK, accent = INK)
+    WidgetPalette(background = PAPER, text = INK, muted = withAlpha(INK, MUTED_ALPHA), bar = DATA_OFF, accent = INK)
 }

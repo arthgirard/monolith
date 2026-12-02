@@ -1,5 +1,6 @@
 package com.monolith.app.ui.schedule
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +76,7 @@ fun ScheduleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = { Text(stringResource(R.string.schedules_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

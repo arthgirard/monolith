@@ -1,5 +1,6 @@
 package com.monolith.app.ui.onboarding
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,6 +72,7 @@ fun NameScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = { Text(stringResource(R.string.onboarding_configuration_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

@@ -1,5 +1,6 @@
 package com.monolith.app.ui.friends
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import com.monolith.app.ui.components.UnderlineTabs
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
@@ -7,7 +8,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.TopAppBarDefaults
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -154,7 +154,7 @@ fun FriendsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.friends_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = monolithTopBarColors(),
                 actions = {
                     if (group != null) {
                         GroupMenu(

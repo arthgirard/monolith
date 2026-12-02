@@ -14,8 +14,13 @@ class WidgetPaletteTest {
     @Test fun on_is_midnight_with_pearl() {
         val p = widgetPalette(lockedIn = true, enforcing = true)
         assertEquals(0xFF0F1422.toInt(), p.background)
-        assertEquals(0xFFD8D7EE.toInt(), p.bar)
+        assertEquals(0xFFD8D7EE.toInt(), p.accent)
         assertEquals(0xFFF3EFE6.toInt(), p.text)
+    }
+
+    @Test fun bars_are_the_data_colour() {
+        assertEquals(0xFF4058C8.toInt(), widgetPalette(lockedIn = false).bar)
+        assertEquals(0xFF8FA2F0.toInt(), widgetPalette(lockedIn = true).bar)
     }
 
     @Test fun paused_keeps_midnight_and_dims_the_mark() {

@@ -1,5 +1,6 @@
 package com.monolith.app.ui.friends
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ fun BlockedAppsScreen(onBack: () -> Unit, viewModel: FriendsViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = {
                     Text(member.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
@@ -98,18 +100,11 @@ fun BlockedAppsScreen(onBack: () -> Unit, viewModel: FriendsViewModel) {
                     )
                 }
             }
-            // A lazy list can't sit inside SettingsGroup, so each row draws its own share of the card.
+            // Plain rows on the page, a hairline between them, like every other list.
             itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
-                val top = if (index == 0) 16.dp else 0.dp
-                val bottom = if (index == apps.lastIndex) 16.dp else 0.dp
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-                        .background(MaterialTheme.colorScheme.surface),
-                ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     AppRow(app)
-                    if (index > 0) Box(Modifier.align(Alignment.TopStart)) { SettingsDivider(startInset = 20.dp + IconSize + 16.dp) }
+                    if (index > 0) Box(Modifier.align(Alignment.TopStart)) { SettingsDivider(startInset = IconSize + 16.dp) }
                 }
             }
         }
@@ -119,7 +114,7 @@ fun BlockedAppsScreen(onBack: () -> Unit, viewModel: FriendsViewModel) {
 @Composable
 private fun AppRow(app: SharedApp) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

@@ -1,5 +1,6 @@
 package com.monolith.app.ui.strictness
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,9 +30,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -65,6 +63,7 @@ fun StrictnessScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = {
                     Text(
                         if (onboardingStep != null) {
@@ -176,15 +175,12 @@ private fun LevelCard(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
     val alpha = if (enabled) 1f else DisabledAlpha
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface, shape)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(20.dp),
+            .padding(vertical = 16.dp),
     ) {
         Icon(
             if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,

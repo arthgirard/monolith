@@ -1,5 +1,6 @@
 package com.monolith.app.ui.appselector
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -66,6 +67,7 @@ fun AppSelectorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = {
                     Text(
                         if (onboardingStep != null) {

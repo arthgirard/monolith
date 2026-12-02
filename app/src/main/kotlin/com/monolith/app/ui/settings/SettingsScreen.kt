@@ -1,5 +1,6 @@
 package com.monolith.app.ui.settings
 
+import com.monolith.app.ui.components.monolithTopBarColors
 import java.time.ZonedDateTime
 import com.monolith.app.util.formatNextFire
 import com.monolith.app.util.appLocale
@@ -135,6 +136,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = monolithTopBarColors(),
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
