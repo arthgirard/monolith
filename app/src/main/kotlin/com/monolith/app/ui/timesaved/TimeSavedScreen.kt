@@ -16,7 +16,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.HairlineAlpha
-import com.monolith.app.ui.components.glass.GlassSegmentedPicker
+import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassSurface
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
@@ -119,7 +119,7 @@ fun TimeSavedScreen(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
             )
             val periods = listOf(TimePeriodType.DAY, TimePeriodType.WEEK, TimePeriodType.MONTH, TimePeriodType.YEAR)
-            GlassSegmentedPicker(
+            SegmentedPicker(
                 items = periods,
                 selected = uiState.periodType,
                 label = { stringResource(periodLabelRes(it)) },

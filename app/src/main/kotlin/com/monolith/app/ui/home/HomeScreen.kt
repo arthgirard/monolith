@@ -10,7 +10,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.monolith.app.ui.components.glass.GlassIconButton
+import com.monolith.app.ui.components.glass.PlainIconButton
 import com.monolith.app.ui.components.glass.GlassSurface
 import com.monolith.app.ui.components.glass.SceneBox
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
@@ -161,7 +161,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Spacer(Modifier.weight(1f))
-                    GlassIconButton(
+                    PlainIconButton(
                         icon = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings_title),
                         onClick = onOpenSettings,

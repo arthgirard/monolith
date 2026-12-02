@@ -1,6 +1,7 @@
 package com.monolith.app.ui.components.glass
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,8 +37,13 @@ import com.monolith.app.ui.theme.mono
 /** Room a tab screen leaves at the bottom for the floating tab pill and its margin. */
 val TabPillReservedHeight = 72.dp
 
-private val SegmentTrackShape = RoundedCornerShape(12.dp)
 private val SegmentShape = RoundedCornerShape(9.dp)
+
+/** How far a disabled glass button's label fades. */
+fun glassButtonContentAlpha(enabled: Boolean): Float = if (enabled) 1f else 0.4f
+
+/** The soft fill under the chosen segment of a plain picker: ink at this alpha. */
+fun plainSelectedAlpha(lockedIn: Boolean): Float = if (lockedIn) 0.10f else 0.07f
 
 /** The selected item's fill inside a glass control, with a hairline shadow when off. */
 @Composable
@@ -51,96 +57,146 @@ private fun Modifier.selectedFill(selected: Boolean, shape: Shape): Modifier {
 }
 
 /**
- * A choice of view (a period, a window) as equal segments on a glass track; the chosen one sits
- * on the selected fill. Replaces the underline tabs.
+ * A choice of view (a period, a window) as equal segments, plain on the scene; the chosen one
+ * sits on a soft fill of ink.
  */
 @Composable
-fun <T> GlassSegmentedPicker(
+fun <T> SegmentedPicker(
     items: List<T>,
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassSurface(modifier = modifier.fillMaxWidth(), shape = SegmentTrackShape) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(3.dp)
-                .selectableGroup(),
-        ) {
-            items.forEach { item ->
-                val isSelected = item == selected
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 40.dp)
-                        .clip(SegmentShape)
-                        .selectedFill(isSelected, SegmentShape)
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) }),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label(item),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isSelected) 1f else 0.55f),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** A round glass button for one icon: the gear, the back arrow. 40dp to see, 48dp to hit. */
-@Composable
-fun GlassIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.size(48.dp), contentAlignment = Alignment.Center) {
-        GlassSurface(modifier = Modifier.size(40.dp), shape = CircleShape) {
+    val fill = MaterialTheme.colorScheme.onBackground.copy(alpha = plainSelectedAlpha(isLockedInTheme()))
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        items.forEach { item ->
+            val isSelected = item == selected
             Box(
-                Modifier
-                    .size(40.dp)
-                    .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(SegmentShape)
+                    .then(if (isSelected) Modifier.background(fill, SegmentShape) else Modifier)
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) }),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
+                Text(
+                    label(item),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isSelected) 1f else 0.55f),
+                    maxLines = 1,
+                )
             }
         }
     }
 }
 
-/** A glass pill with a word on it, like the group switcher. */
+/** A plain icon on the scene: the gear, the back arrow. 48dp to hit. */
 @Composable
-fun GlassPillButton(
+fun PlainIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f), modifier = Modifier.size(22.dp))
+    }
+}
+
+/** An outlined pill with a word on it, like the group switcher. */
+@Composable
+fun OutlinedPillButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailingIcon: ImageVector? = null,
     mono: Boolean = false,
 ) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .border(1.dp, ink.copy(alpha = 0.2f), CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 36.dp)
+            .padding(start = 14.dp, end = if (trailingIcon != null) 8.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val style = MaterialTheme.typography.labelLarge
+        Text(
+            text,
+            style = if (mono) style.mono() else style,
+            color = ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 160.dp),
+        )
+        if (trailingIcon != null) {
+            Spacer(Modifier.width(2.dp))
+            Icon(trailingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/**
+ * A screen's one main action, on glass: Continue, Submit, Go to home screen. Everything else on a
+ * screen is plain, so this is the one thing that floats.
+ */
+@Composable
+fun GlassButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+) {
+    val ink = MaterialTheme.colorScheme.onBackground.copy(alpha = glassButtonContentAlpha(enabled))
     GlassSurface(modifier = modifier, shape = CircleShape) {
         Row(
             modifier = Modifier
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = 36.dp)
-                .padding(start = 14.dp, end = if (trailingIcon != null) 8.dp else 14.dp),
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val style = MaterialTheme.typography.labelLarge
+            if (leadingIcon != null) {
+                Icon(leadingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
                 text,
-                style = if (mono) style.mono() else style,
-                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
             )
-            if (trailingIcon != null) {
-                Spacer(Modifier.width(2.dp))
-                Icon(trailingIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(18.dp))
-            }
+        }
+    }
+}
+
+/** A round glass button for adding: a schedule, a person. */
+@Composable
+fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    GlassSurface(modifier = modifier.size(56.dp), shape = CircleShape) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(24.dp))
         }
     }
 }

@@ -139,7 +139,7 @@ private fun SceneHeader(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                GlassIconButton(
+                PlainIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.navigate_back),
                     onClick = onBack,

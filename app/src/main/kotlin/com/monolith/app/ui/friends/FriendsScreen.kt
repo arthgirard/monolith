@@ -24,8 +24,8 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
-import com.monolith.app.ui.components.glass.GlassPillButton
-import com.monolith.app.ui.components.glass.GlassSegmentedPicker
+import com.monolith.app.ui.components.glass.OutlinedPillButton
+import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassSurface
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
@@ -299,7 +299,7 @@ fun FriendsScreen(
                                             )
                                         }
                                     }
-                                    GlassSegmentedPicker(
+                                    SegmentedPicker(
                                         items = listOf(BoardWindow.DAY, BoardWindow.WEEK, BoardWindow.MONTH),
                                         selected = uiState.window,
                                         label = { stringResource(windowLabelRes(it)) },
@@ -368,7 +368,7 @@ private fun GroupMenu(
     Box {
         val label = labels.getValue(selected.id)
         // A group that is still just its invite code shows it as the data it is.
-        GlassPillButton(
+        OutlinedPillButton(
             text = label.text,
             onClick = { open = true },
             trailingIcon = Icons.Filled.ArrowDropDown,
