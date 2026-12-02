@@ -1,0 +1,20 @@
+package com.monolith.app.widget
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class WidgetPaletteTest {
+    @Test fun off_is_light() {
+        val p = widgetPalette(enforcing = false)
+        assertEquals(0xFFEFF0F3.toInt(), p.background)
+        assertEquals(0xFF1B1D23.toInt(), p.text)
+        assertEquals(0x8C1B1D23.toInt(), p.muted)
+    }
+
+    @Test fun on_is_midnight_with_pearl() {
+        val p = widgetPalette(enforcing = true)
+        assertEquals(0xFF0F1422.toInt(), p.background)
+        assertEquals(0xFFD8D7EE.toInt(), p.bar)
+        assertEquals(0xFFF3EFE6.toInt(), p.text)
+    }
+}

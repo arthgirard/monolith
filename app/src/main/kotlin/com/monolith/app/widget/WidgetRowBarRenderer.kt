@@ -9,9 +9,8 @@ import android.graphics.Paint
  * list reads as a ranking at a glance rather than as three numbers to compare by eye. The chart's
  * bars turned on their side.
  *
- * Drawn the same way the chart is, and for the same reason -- a white alpha mask the layout tints
- * with `@color/widget_bar`, so the launcher resolves the one colour against its own configuration
- * rather than this process resolving it against a possibly stale one. See TimeSavedChartRenderer.
+ * Drawn the same way the chart is: a white alpha mask the provider colours from WidgetPalette.
+ * See TimeSavedChartRenderer.
  */
 object WidgetRowBarRenderer {
 

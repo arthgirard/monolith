@@ -13,13 +13,9 @@ import java.time.ZoneId
  * Canvas, and a 24-view LinearLayout would blow past the update transaction budget, so the whole
  * chart -- bars and hour labels -- travels as one bitmap.
  *
- * The bitmap is drawn as an alpha mask in white, never in a real colour, and the layout tints it
- * with `@color/widget_bar`. That matters: a colour looked up here would be resolved against *this*
- * process's configuration, while everything else in the widget is resolved by the launcher against
- * its own. The two disagree whenever the app process outlives a day/night switch -- which it does,
- * because the enforcement service keeps it alive -- and the chart would then be drawn from
- * values-night while the background and labels came from values. Letting the host resolve the one
- * colour keeps the whole widget on a single configuration.
+ * The bitmap is drawn as an alpha mask in white, never in a real colour. The provider colours it
+ * with a colour filter from WidgetPalette, so the chart switches with the rest of the widget when
+ * Monolith turns on or off.
  */
 object TimeSavedChartRenderer {
 

@@ -18,13 +18,8 @@
          wall is always Midnight, so this is the Midnight ground: the slab falls onto it. -->
     <color name="monolith_background">#0F1422</color>
 
-    <!-- Widget palette. RemoteViews can't read MaterialTheme, so the colours the Time Saved
-         screen pulls from the Compose scheme are mirrored here. -->
-    <color name="widget_background">#FFFFFF</color>
-    <color name="widget_text">#0B0B0D</color>
-    <color name="widget_muted">#8A8A8F</color>
-    <color name="widget_bar">#0B0B0D</color>
-    <!-- The rule above the detail bands. The text colour at 12%, matching both the in-app
-         Hairline and TimeSavedChartRenderer.TRACK_ALPHA, so the widget has one rule weight. -->
-    <color name="widget_divider">#1F0B0B0D</color>
+    <!-- Widget layout defaults, before the provider applies WidgetPalette: the off palette. The
+         rule above the detail bands is the ink at 12%, matching the in-app Hairline and
+         TimeSavedChartRenderer.TRACK_ALPHA. -->
+    <color name="monolith_ink_hairline">#1F1B1D23</color>
 </resources>

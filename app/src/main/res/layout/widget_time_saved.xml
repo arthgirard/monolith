@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/widget_time_saved_label"
-            android:textColor="@color/widget_muted"
+            android:textColor="@color/monolith_muted"
             android:textSize="11dp"
             android:fontFamily="@font/inter_medium"
             android:letterSpacing="0.08"
@@ -57,7 +57,7 @@
                 android:layout_height="match_parent"
                 android:padding="8dp"
                 android:src="@drawable/ic_refresh"
-                android:tint="@color/widget_muted"
+                android:tint="@color/monolith_muted"
                 android:contentDescription="@string/widget_refresh_description" />
 
             <!-- Takes the icon's place while a manual refresh is in flight. -->
@@ -67,7 +67,7 @@
                 android:layout_height="16dp"
                 android:layout_gravity="center"
                 android:indeterminate="true"
-                android:indeterminateTint="@color/widget_muted"
+                android:indeterminateTint="@color/monolith_muted"
                 android:visibility="gone" />
 
         </FrameLayout>
@@ -77,7 +77,7 @@
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:src="@drawable/ic_monolith_mark"
-            android:tint="@color/widget_muted"
+            android:tint="@color/monolith_muted"
             android:contentDescription="@string/app_name" />
 
     </LinearLayout>
@@ -87,7 +87,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="@color/widget_text"
+        android:textColor="@color/monolith_ink"
         android:textSize="28dp"
         android:fontFamily="@font/inter_semibold"
         android:maxLines="1" />
@@ -99,7 +99,7 @@
         android:layout_weight="1"
         android:layout_marginTop="8dp"
         android:scaleType="fitXY"
-        android:tint="@color/widget_bar"
+        android:tint="@color/monolith_ink"
         android:contentDescription="@string/widget_time_saved_chart_description" />
 
 
@@ -120,7 +120,7 @@
         android:layout_height="1dp"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="10dp"
-        android:background="@color/widget_divider"
+        android:background="@color/monolith_ink_hairline"
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
@@ -143,7 +143,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_stat_blocks"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/monolith_muted"
                 android:textSize="9dp"
                 android:fontFamily="@font/inter_medium"
                 android:letterSpacing="0.08"
@@ -154,7 +154,7 @@
                 android:id="@+id/widget_stat_blocks_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/widget_text"
+                android:textColor="@color/monolith_ink"
                 android:textSize="16dp"
                 android:fontFamily="@font/inter_semibold"
                 android:fontFeatureSettings="tnum"
@@ -173,7 +173,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_stat_held"
-                android:textColor="@color/widget_muted"
+                android:textColor="@color/monolith_muted"
                 android:textSize="9dp"
                 android:fontFamily="@font/inter_medium"
                 android:letterSpacing="0.08"
@@ -184,7 +184,7 @@
                 android:id="@+id/widget_stat_held_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/widget_text"
+                android:textColor="@color/monolith_ink"
                 android:textSize="16dp"
                 android:fontFamily="@font/inter_semibold"
                 android:fontFeatureSettings="tnum"
@@ -228,7 +228,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -239,7 +239,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -259,7 +259,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>
@@ -289,7 +289,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -300,7 +300,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -320,7 +320,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>
@@ -350,7 +350,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -361,7 +361,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -381,7 +381,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>
@@ -411,7 +411,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -422,7 +422,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -437,7 +437,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>
@@ -467,7 +467,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -478,7 +478,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -493,7 +493,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>
@@ -523,7 +523,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/widget_text"
+                    android:textColor="@color/monolith_ink"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_regular"
                     android:maxLines="1"
@@ -534,7 +534,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textColor="@color/widget_muted"
+                    android:textColor="@color/monolith_muted"
                     android:textSize="11dp"
                     android:fontFamily="@font/inter_medium"
                     android:fontFeatureSettings="tnum"
@@ -549,7 +549,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
                 android:scaleType="fitXY"
-                android:tint="@color/widget_bar"
+                android:tint="@color/monolith_ink"
                 android:importantForAccessibility="no" />
 
         </LinearLayout>

@@ -218,15 +218,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
      * render left on screen -- which is how the refresh spinner once got stuck on.
      */
     private fun applyDetail(context: Context, views: RemoteViews, appRows: Int, detail: WidgetDetail, tier: WidgetTier) {
-        // Amber while Monolith is actually enforcing, muted otherwise. Resolved in this process
-        // rather than left to the launcher, which the chart deliberately avoids -- safe only
-        // because both of these are defined once in values/ with no night variant, so there is no
-        // second value for this process to pick the wrong one of.
-        views.setInt(
-            R.id.widget_mark,
-            "setColorFilter",
-            context.getColor(if (detail.enforcing) R.color.monolith_pearl else R.color.widget_muted),
-        )
+        applyPalette(views, detail.enforcing)
 
         val statsVisibility = if (tier.showStats) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_divider, statsVisibility)
@@ -259,6 +251,30 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
                 app.icon?.let { views.setImageViewBitmap(row.iconId, it) }
             }
         }
+    }
+
+    /**
+     * Colours every view by state, light when off and Midnight with Pearl while enforcing, the
+     * same switch the app's theme makes. Stated on every update: the host reuses inflated views,
+     * so a colour left unmentioned would keep whatever the last render set. The bitmaps are white
+     * masks, so the colour filter is what gives them their colour. The refresh spinner keeps the
+     * neutral grey from the layout: its tint can't be set remotely below API 31.
+     */
+    private fun applyPalette(views: RemoteViews, enforcing: Boolean) {
+        val palette = widgetPalette(enforcing)
+        // A second drawable rather than a tint keeps the rounded corners on every API level.
+        views.setInt(
+            R.id.widget_root,
+            "setBackgroundResource",
+            if (enforcing) R.drawable.widget_background_on else R.drawable.widget_background,
+        )
+        TEXT_IDS.forEach { views.setTextColor(it, palette.text) }
+        MUTED_IDS.forEach { views.setTextColor(it, palette.muted) }
+        views.setInt(R.id.widget_refresh_icon, "setColorFilter", palette.muted)
+        views.setInt(R.id.widget_mark, "setColorFilter", palette.accent)
+        views.setInt(R.id.widget_chart, "setColorFilter", palette.bar)
+        APP_ROW_IDS.forEach { views.setInt(it.barId, "setColorFilter", palette.bar) }
+        views.setInt(R.id.widget_divider, "setBackgroundColor", (palette.text and 0x00FFFFFF) or (HAIRLINE_ALPHA shl 24))
     }
 
     /**
@@ -360,6 +376,20 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     }
 
     private companion object {
+        val TEXT_IDS = listOf(
+            R.id.widget_total, R.id.widget_stat_blocks_value, R.id.widget_stat_held_value,
+            R.id.widget_app_1_label, R.id.widget_app_2_label, R.id.widget_app_3_label,
+            R.id.widget_app_4_label, R.id.widget_app_5_label, R.id.widget_app_6_label,
+        )
+        val MUTED_IDS = listOf(
+            R.id.widget_label, R.id.widget_stat_blocks_label, R.id.widget_stat_held_label,
+            R.id.widget_app_1_count, R.id.widget_app_2_count, R.id.widget_app_3_count,
+            R.id.widget_app_4_count, R.id.widget_app_5_count, R.id.widget_app_6_count,
+        )
+
+        /** The divider: the text colour at 12%, matching TimeSavedChartRenderer's track. */
+        const val HAIRLINE_ALPHA = 0x1F
+
         val APP_ROW_IDS = listOf(
             AppRowIds(R.id.widget_app_1, R.id.widget_app_1_icon, R.id.widget_app_1_bar, R.id.widget_app_1_label, R.id.widget_app_1_count),
             AppRowIds(R.id.widget_app_2, R.id.widget_app_2_icon, R.id.widget_app_2_bar, R.id.widget_app_2_label, R.id.widget_app_2_count),
