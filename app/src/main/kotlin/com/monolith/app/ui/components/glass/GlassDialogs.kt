@@ -43,7 +43,7 @@ fun GlassAlertDialog(
     BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
         val blurred = rememberWindowBlurBehind()
         CompositionLocalProvider(LocalSceneBackdrop provides null) {
-            GlassSurface(modifier = Modifier.fillMaxWidth(), windowBlurred = blurred) {
+            GlassSurface(modifier = Modifier.fillMaxWidth(), style = popupGlassStyle(isLockedInTheme(), blurred)) {
                 Column(Modifier.padding(24.dp)) {
                     if (title != null) {
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
@@ -85,7 +85,7 @@ fun GlassBottomSheet(
     val lockedIn = isLockedInTheme()
     // The sheet's window is only reachable from inside it, so the tint follows what it reports.
     var blurred by remember { mutableStateOf(false) }
-    val style = glassStyle(lockedIn, blur = blurred)
+    val style = popupGlassStyle(lockedIn, windowBlurred = blurred)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,

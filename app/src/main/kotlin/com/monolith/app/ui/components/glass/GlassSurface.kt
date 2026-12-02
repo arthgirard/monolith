@@ -33,20 +33,19 @@ import com.monolith.app.ui.theme.OffPalette
  * blur, the surface draws that scene again behind itself, shifted to line up with the real one
  * (it follows scrolling, since both positions are read in window space), and blurs it. Then the
  * tint, a thin border and a highlight along the top edge. With no scene or no blur it is the
- * same surface with a stronger tint. [windowBlurred] says the window itself already blurs what is
- * behind it (a dialog, a sheet), so the light tint is enough there too.
+ * same surface with a stronger tint. A pop-up passes its own [style] (see popupGlassStyle).
  */
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = GlassPanelShape,
     lockedIn: Boolean = isLockedInTheme(),
-    windowBlurred: Boolean = false,
+    style: GlassStyle? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val backdrop = LocalSceneBackdrop.current
     val blur = backdrop != null && blurSupported()
-    val style = glassStyle(lockedIn, blur || windowBlurred)
+    val style = style ?: glassStyle(lockedIn, blur)
     var origin by remember { mutableStateOf(Offset.Zero) }
     val shadowColor = if (lockedIn) Color.Black.copy(alpha = 0.6f) else OffPalette.text.copy(alpha = 0.30f)
 

@@ -26,4 +26,12 @@ class GlassStyleTest {
         assertEquals(Color.White.copy(alpha = 0.85f), glassStyle(lockedIn = false, blur = true).selected)
         assertEquals(Color(0xFFD8D7EE).copy(alpha = 0.18f), glassStyle(lockedIn = true, blur = false).selected)
     }
+
+    @Test fun popups_are_more_opaque_than_panels() {
+        assertEquals(0.72f, popupGlassStyle(lockedIn = false, windowBlurred = true).tint.alpha, 0.005f)
+        assertEquals(0.72f, popupGlassStyle(lockedIn = true, windowBlurred = true).tint.alpha, 0.005f)
+        assertEquals(0.92f, popupGlassStyle(lockedIn = false, windowBlurred = false).tint.alpha, 0.005f)
+        assertEquals(0.94f, popupGlassStyle(lockedIn = true, windowBlurred = false).tint.alpha, 0.005f)
+        assertEquals(glassStyle(lockedIn = true, blur = true).border, popupGlassStyle(lockedIn = true, windowBlurred = true).border)
+    }
 }

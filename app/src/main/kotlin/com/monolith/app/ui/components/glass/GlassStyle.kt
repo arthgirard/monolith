@@ -47,6 +47,21 @@ fun glassStyle(lockedIn: Boolean, blur: Boolean): GlassStyle = if (lockedIn) {
 
 private val BlurRadius = 22.dp
 
+/**
+ * The glass for a pop-up (a dialog, a sheet): the panel glass with a firmer tint, since a pop-up
+ * is read rather than glanced at. [windowBlurred] says its window blurs the screen behind it.
+ */
+fun popupGlassStyle(lockedIn: Boolean, windowBlurred: Boolean): GlassStyle {
+    val base = glassStyle(lockedIn, blur = windowBlurred)
+    val alpha = when {
+        lockedIn && windowBlurred -> GlassPalette.nightPopupAlpha
+        lockedIn -> GlassPalette.nightPopupFallbackAlpha
+        windowBlurred -> GlassPalette.offPopupAlpha
+        else -> GlassPalette.offPopupFallbackAlpha
+    }
+    return base.copy(tint = base.tint.copy(alpha = alpha), blurRadius = 0.dp)
+}
+
 /** Whether the theme is Midnight, for glass. */
 @Composable
 fun isLockedInTheme(): Boolean = LocalLockedIn.current

@@ -51,6 +51,12 @@ object GlassPalette {
     val nightTint = Color(0xFF181E30)
     const val nightTintAlpha = 0.42f
     const val nightFallbackAlpha = 0.85f
+
+    /** Pop-ups (dialogs, sheets) carry text to read in one go, so they sit on a firmer tint. */
+    const val offPopupAlpha = 0.72f
+    const val nightPopupAlpha = 0.72f
+    const val offPopupFallbackAlpha = 0.92f
+    const val nightPopupFallbackAlpha = 0.94f
     val nightBorder = Color(0xFFD8D7EE).copy(alpha = 0.14f)
     val nightHighlight = Color(0xFFD8D7EE).copy(alpha = 0.10f)
     val nightSelected = Color(0xFFD8D7EE).copy(alpha = 0.18f)
