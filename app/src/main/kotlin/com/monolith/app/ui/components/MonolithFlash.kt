@@ -1,25 +1,27 @@
 package com.monolith.app.ui.components
 
+import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
+import com.monolith.app.ui.components.stone.StoneGeometry
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.theme.MonolithBrandStyle
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.stone.rememberStoneLight
-import com.monolith.app.ui.components.stone.MonolithStone
 import com.monolith.app.ui.components.stone.fullScreenStoneInset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -94,77 +95,86 @@ fun MonolithFlash(
         plinthHeightFraction = 1f,
         onLanded = { landed = true },
         plinth = {
-            MonolithStone(
+            // The horizon at 60% of the screen, the stone filling the sky above it, and the words
+            // just under the horizon, clear of the glow. The lower ground stays empty, so nothing
+            // is pressed against the bottom edge.
+            val inset = fullScreenStoneInset()
+            val scene = rememberStoneSceneDraw(
                 light = light,
                 breathing = false,
                 showSky = stone == FlashStone.LIGHTING || stone == FlashStone.LIT,
-                topInset = fullScreenStoneInset(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                daySky = false,
+                slabIn = { canvas -> flashSlab(canvas, inset.toPx(), FlashHorizonFraction) },
             )
-            Column(
-                modifier = Modifier
+            BoxWithConstraints(
+                Modifier
                     .fillMaxWidth()
-                    .padding(Spacing.xxl)
-                    .semantics(mergeDescendants = true) { contentDescription = description },
-                verticalArrangement = Arrangement.Bottom,
+                    .weight(1f)
+                    .drawBehind(scene),
             ) {
-                Text(
-                    stringResource(R.string.home_wordmark),
-                    style = MonolithBrandStyle.copy(fontSize = 18.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.reveal(flashDelay(1, play)),
-                )
-                Spacer(Modifier.height(Spacing.md))
-
-                // The glyph trails the headline rather than leading it. Leading, it held the
-                // left rule and pushed every line of type on this surface in by its own width
-                // plus a gap -- the wall's rule is the one thing every screen here shares, and a
-                // status glyph is not worth breaking it for. Trailing, the text starts where it
-                // always starts and the glyph still sits on the line it describes.
-                Row(
-                    modifier = Modifier.reveal(flashDelay(2, play)),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = maxHeight * FlashHorizonFraction + FlashGroundGap)
+                        .padding(horizontal = Spacing.xxl)
+                        .semantics(mergeDescendants = true) { contentDescription = description },
                 ) {
                     Text(
-                        headline,
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(Modifier.width(Spacing.md))
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.height(GlyphSize),
-                    )
-                }
-                if (supporting != null) {
-                    Text(
-                        supporting,
-                        style = MaterialTheme.typography.bodyLarge,
+                        stringResource(R.string.home_wordmark),
+                        style = MonolithBrandStyle.copy(fontSize = 18.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.reveal(flashDelay(3, play)),
+                        modifier = Modifier.reveal(flashDelay(1, play)),
                     )
-                }
+                    Spacer(Modifier.height(Spacing.md))
 
-                // The rule only draws when it has something to separate. On a flash with no
-                // figure to report it would be a line under nothing.
-                if (statCaption != null && statValue != null) {
-                    Spacer(Modifier.height(Spacing.xl))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(flashDelay(4, play))
-                            .height(1.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant),
-                    )
-                    Spacer(Modifier.height(Spacing.xl))
-                    StatReadout(
-                        caption = statCaption,
-                        value = statValue,
-                        modifier = Modifier.reveal(flashDelay(5, play)),
-                    )
+                    // The glyph trails the headline rather than leading it. Leading, it held the
+                    // left rule and pushed every line of type on this surface in by its own width
+                    // plus a gap -- the wall's rule is the one thing every screen here shares, and a
+                    // status glyph is not worth breaking it for. Trailing, the text starts where it
+                    // always starts and the glyph still sits on the line it describes.
+                    Row(
+                        modifier = Modifier.reveal(flashDelay(2, play)),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            headline,
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.width(Spacing.md))
+                        Icon(
+                            icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.height(GlyphSize),
+                        )
+                    }
+                    if (supporting != null) {
+                        Text(
+                            supporting,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.reveal(flashDelay(3, play)),
+                        )
+                    }
+
+                    // The rule only draws when it has something to separate. On a flash with no
+                    // figure to report it would be a line under nothing.
+                    if (statCaption != null && statValue != null) {
+                        Spacer(Modifier.height(Spacing.xl))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(flashDelay(4, play))
+                                .height(1.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant),
+                        )
+                        Spacer(Modifier.height(Spacing.xl))
+                        StatReadout(
+                            caption = statCaption,
+                            value = statValue,
+                            modifier = Modifier.reveal(flashDelay(5, play)),
+                        )
+                    }
                 }
             }
         },
@@ -185,6 +195,24 @@ enum class FlashStone {
 
     /** Off, or nothing changed. */
     DARK,
+}
+
+/** Where a flash's horizon falls, as a share of the screen's height. */
+private const val FlashHorizonFraction = 0.6f
+
+/** Room between a flash's horizon and its first line of words, clear of the glow. */
+private val FlashGroundGap = 28.dp
+
+/**
+ * A flash's slab: from under the cutout [topInset] down to the horizon at [horizonFraction] of
+ * the [canvas] height, the stone's own proportions, centred.
+ */
+internal fun flashSlab(canvas: Size, topInset: Float, horizonFraction: Float): Rect {
+    val bottom = canvas.height * horizonFraction
+    val height = (bottom - topInset).coerceAtLeast(1f)
+    val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
+    val centre = canvas.width / 2f
+    return Rect(centre - width / 2f, topInset, centre + width / 2f, bottom)
 }
 
 /** The state glyph. Sized to sit beside the headline without competing with it. */
