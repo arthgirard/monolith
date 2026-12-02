@@ -15,6 +15,10 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,7 +27,8 @@ import com.monolith.app.ui.theme.GlassSheetShape
 
 /**
  * An alert on glass: the same slots as Material's AlertDialog, on a glass panel. A dialog is its
- * own window with no scene behind it to blur, so the glass takes its stronger fallback tint.
+ * own window, so the window blurs the screen behind it where the phone allows; elsewhere the glass
+ * takes its stronger fallback tint.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,8 +41,9 @@ fun GlassAlertDialog(
     text: @Composable (() -> Unit)? = null,
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
+        val blurred = rememberWindowBlurBehind()
         CompositionLocalProvider(LocalSceneBackdrop provides null) {
-            GlassSurface(modifier = Modifier.fillMaxWidth()) {
+            GlassSurface(modifier = Modifier.fillMaxWidth(), windowBlurred = blurred) {
                 Column(Modifier.padding(24.dp)) {
                     if (title != null) {
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
@@ -66,8 +72,8 @@ fun GlassAlertDialog(
 }
 
 /**
- * A bottom sheet on glass: the fallback tint (a sheet has no scene of its own to blur), the sheet
- * shape, no tonal lift.
+ * A bottom sheet on glass: its window blurs the screen behind it where the phone allows (else
+ * the stronger fallback tint), the sheet shape, no tonal lift.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +82,10 @@ fun GlassBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val style = glassStyle(isLockedInTheme(), blur = false)
+    val lockedIn = isLockedInTheme()
+    // The sheet's window is only reachable from inside it, so the tint follows what it reports.
+    var blurred by remember { mutableStateOf(false) }
+    val style = glassStyle(lockedIn, blur = blurred)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -85,6 +94,7 @@ fun GlassBottomSheet(
         contentColor = MaterialTheme.colorScheme.onBackground,
         tonalElevation = 0.dp,
     ) {
+        blurred = rememberWindowBlurBehind()
         CompositionLocalProvider(LocalSceneBackdrop provides null) {
             Column(content = content)
         }
