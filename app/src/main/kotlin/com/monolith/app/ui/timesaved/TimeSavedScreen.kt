@@ -1,10 +1,32 @@
 package com.monolith.app.ui.timesaved
 
-import com.monolith.app.ui.components.monolithTopBarColors
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.sp
+import com.monolith.app.ui.components.HairlineAlpha
+import com.monolith.app.ui.components.glass.GlassSegmentedPicker
+import com.monolith.app.ui.components.glass.GlassSurface
+import com.monolith.app.ui.components.glass.LocalSceneBackdrop
+import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.glass.isLockedInTheme
+import com.monolith.app.ui.components.glass.rememberSceneBackdrop
+import com.monolith.app.ui.components.glass.sceneBackdrop
+import com.monolith.app.ui.components.stone.drawSceneSky
+import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.streakValue
-import com.monolith.app.ui.components.UnderlineTabs
-import com.monolith.app.ui.components.StatBlock
-import com.monolith.app.ui.components.Stat
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.text.font.FontWeight
@@ -12,7 +34,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import com.monolith.app.ui.theme.mono
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,13 +45,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,7 +60,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
@@ -60,95 +77,144 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeSavedScreen(
     viewModel: TimeSavedViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lockedIn = isLockedInTheme()
+    val animations = rememberAnimationsEnabled()
+    val night by animateFloatAsState(if (lockedIn) 1f else 0f, tween(if (animations) 600 else 0), label = "night")
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.time_saved_title)) },
-                colors = monolithTopBarColors(),
-            )
-        },
-    ) { padding ->
+    // The bars stand in the scene itself, so the panel over their feet blurs them too. The chart's
+    // slot in the layout is measured in window space and drawn in the scene's.
+    var chartInWindow by remember { mutableStateOf(Rect.Zero) }
+    val barColors = HorizonBarColors(
+        current = MaterialTheme.colorScheme.tertiary,
+        other = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.30f),
+        empty = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16f),
+        glowAlpha = if (lockedIn) 0.70f else 0.55f,
+    )
+    val buckets = uiState.buckets
+    val highlight = uiState.currentBucketIndex
+    var sceneOrigin by remember { mutableStateOf(Offset.Zero) }
+    val backdrop = rememberSceneBackdrop {
+        val chart = chartInWindow.translate(-sceneOrigin)
+        val horizon = if (chart.height > 0f) chart.bottom else size.height * 0.55f
+        drawSceneSky(horizon, night)
+        if (chart.height > 0f) drawHorizonBars(buckets, chart, highlight, barColors)
+    }
+
+    CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
+                .onGloballyPositioned { sceneOrigin = it.positionInWindow() }
+                .sceneBackdrop(backdrop)
+                .verticalScroll(rememberScrollState()),
         ) {
+            Text(
+                stringResource(R.string.time_saved_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
+            )
             val periods = listOf(TimePeriodType.DAY, TimePeriodType.WEEK, TimePeriodType.MONTH, TimePeriodType.YEAR)
-            UnderlineTabs(
+            GlassSegmentedPicker(
                 items = periods,
                 selected = uiState.periodType,
                 label = { stringResource(periodLabelRes(it)) },
                 onSelect = viewModel::selectPeriodType,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
-
-            Spacer(Modifier.height(16.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = viewModel::goToPrevious) {
                     Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.time_saved_previous))
                 }
-                Text(periodLabel(uiState.periodType, uiState.anchorDate), style = MaterialTheme.typography.titleMedium)
+                Text(periodLabel(uiState.periodType, uiState.anchorDate), style = MaterialTheme.typography.titleSmall)
                 IconButton(onClick = viewModel::goToNext, enabled = uiState.canGoNext) {
                     Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.time_saved_next))
                 }
             }
 
-            // The period's one number, and how it compares with the one before.
-            Spacer(Modifier.height(16.dp))
-            // No visible label: the number is the screen's subject. TalkBack still hears what it is.
-            val totalDescription = stringResource(R.string.time_saved_total_label) + ", " + formatDuration(uiState.totalMillis)
-            Text(
-                formatDuration(uiState.totalMillis),
-                style = MaterialTheme.typography.displaySmall.mono().copy(fontWeight = FontWeight.Normal),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = totalDescription },
-            )
-            comparisonText(uiState)?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // The period's one number, in the sky, and how it compares with the one before.
+            Column(Modifier.padding(horizontal = 24.dp)) {
+                if (uiState.totalMillis == 0L) {
+                    Text(
+                        stringResource(R.string.time_saved_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                } else {
+                    // No visible label: the number is the screen's subject. TalkBack still hears what it is.
+                    val totalDescription = stringResource(R.string.time_saved_total_label) + ", " + formatDuration(uiState.totalMillis)
+                    Text(
+                        formatDuration(uiState.totalMillis),
+                        style = MaterialTheme.typography.displaySmall.mono().copy(fontWeight = FontWeight.Normal, fontSize = 40.sp, letterSpacing = (-1).sp),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = totalDescription },
+                    )
+                    comparisonText(uiState)?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
 
-            Spacer(Modifier.height(24.dp))
-            if (uiState.totalMillis == 0L) {
-                Text(
-                    stringResource(R.string.time_saved_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                TimeSavedBarChart(
-                    buckets = uiState.buckets,
-                    periodType = uiState.periodType,
-                    highlightIndex = uiState.currentBucketIndex,
-                )
-            }
-
-            Spacer(Modifier.height(28.dp))
-            StatBlock(
-                stats = listOf(
-                    Stat(stringResource(R.string.time_saved_stat_total), formatDuration(uiState.allTimeMillis)),
-                    Stat(stringResource(R.string.time_saved_stat_longest), formatDuration(uiState.personalRecordMillis)),
-                    Stat(stringResource(R.string.time_saved_stat_streak), streakValue(uiState.streakMillis)),
-                ),
-                spread = true,
+            // The chart's slot: the scene draws the bars here, standing on the horizon at its foot.
+            Spacer(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ChartInset, vertical = 0.dp)
+                    .padding(top = 20.dp)
+                    .height(ChartHeight)
+                    .onGloballyPositioned { chartInWindow = it.boundsInWindow() },
             )
-            Spacer(Modifier.height(24.dp))
+
+            GlassSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .offset(y = -PanelOverlap)
+                    .padding(horizontal = 12.dp),
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                    val locale = appLocale()
+                    val labels = buckets.mapIndexedNotNull { index, bucket ->
+                        bucketLabel(uiState.periodType, index, bucket.bucketStartMillis, locale)?.let { index to it }
+                    }
+                    BarLabels(labels, barCount = buckets.size, color = MaterialTheme.colorScheme.onSurfaceVariant, emphasis = highlight)
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = HairlineAlpha),
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Record(formatDuration(uiState.allTimeMillis), stringResource(R.string.time_saved_stat_total), Modifier.weight(1f))
+                        Record(formatDuration(uiState.personalRecordMillis), stringResource(R.string.time_saved_stat_longest), Modifier.weight(1f))
+                        Record(streakValue(uiState.streakMillis), stringResource(R.string.time_saved_stat_streak), Modifier.weight(1f))
+                    }
+                }
+            }
+            Spacer(Modifier.height(TabPillReservedHeight))
         }
+    }
+}
+
+/** The chart's side margin: the panel's 12dp plus its 14dp padding, so the labels sit under their bars. */
+private val ChartInset = 26.dp
+private val ChartHeight = 140.dp
+private val PanelOverlap = 30.dp
+
+/** One record: a mono value over its label. */
+@Composable
+private fun Record(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleMedium.mono().copy(fontSize = 15.sp), color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
@@ -178,55 +244,50 @@ private fun comparisonText(uiState: TimeSavedUiState): String? {
     }
 }
 
-@Composable
-fun TimeSavedBarChart(
-    buckets: List<TimeSavedBucket>,
-    periodType: TimePeriodType,
-    modifier: Modifier = Modifier,
-    chartHeight: Dp = 160.dp,
-    showLabels: Boolean = true,
-    highlightIndex: Int? = null,
-) {
-    // The data colour. Empty buckets are a short mark on the baseline rather than a full-height
-    // track: the time you gained is what should carry the weight, not the hours you didn't.
-    val barColor = MaterialTheme.colorScheme.tertiary
-    val emptyColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.14f)
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+/** The chart's colours: [current] for "now", [other] for the rest, [empty] for a bare mark. */
+data class HorizonBarColors(val current: Color, val other: Color, val empty: Color, val glowAlpha: Float)
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(chartHeight)) {
-            val barCount = buckets.size
-            if (barCount == 0) return@Canvas
-            val gap = BarGap.toPx()
-            val barWidth = (size.width - gap * (barCount - 1)) / barCount
-            buckets.forEachIndexed { index, bucket ->
-                val capacity = bucket.capacityMillis.coerceAtLeast(1L).toFloat()
-                val fraction = (bucket.durationMillis.toFloat() / capacity).coerceIn(0f, 1f)
-                val barHeight = size.height * fraction
-                val left = index * (barWidth + gap)
-                if (barHeight <= 0f) {
-                    val mark = EmptyMark.toPx()
-                    drawRect(color = emptyColor, topLeft = Offset(left, size.height - mark), size = Size(barWidth, mark))
-                } else {
-                    // With "now" on screen its bar is full ink and the rest step back; a past
-                    // period has no "now", so every bar stays full.
-                    val emphasis = if (highlightIndex == null || highlightIndex == index) 1f else 0.35f
-                    drawRect(
-                        color = barColor.copy(alpha = barColor.alpha * emphasis),
-                        topLeft = Offset(left, size.height - barHeight),
-                        size = Size(barWidth, barHeight),
-                    )
-                }
+/**
+ * The period's bars standing on the horizon along the bottom of [area], like small slabs. With
+ * "now" on screen ([highlightIndex]) its bar takes the data colour and a glow at its foot; a past
+ * period has no "now" and every bar is the data colour. Empty buckets are a short mark on the
+ * horizon: the time you gained carries the weight, not the hours you didn't.
+ */
+fun DrawScope.drawHorizonBars(buckets: List<TimeSavedBucket>, area: Rect, highlightIndex: Int?, colors: HorizonBarColors) {
+    val barCount = buckets.size
+    if (barCount == 0) return
+    val gap = BarGap.toPx()
+    val barWidth = (area.width - gap * (barCount - 1)) / barCount
+    buckets.forEachIndexed { index, bucket ->
+        val capacity = bucket.capacityMillis.coerceAtLeast(1L).toFloat()
+        val fraction = (bucket.durationMillis.toFloat() / capacity).coerceIn(0f, 1f)
+        val barHeight = area.height * fraction
+        val left = area.left + index * (barWidth + gap)
+        if (barHeight <= 0f) {
+            val mark = EmptyMark.toPx()
+            drawRect(colors.empty, Offset(left, area.bottom - mark), Size(barWidth, mark))
+            return@forEachIndexed
+        }
+        val isNow = highlightIndex == index
+        val color = if (highlightIndex == null || isNow) colors.current else colors.other
+        if (isNow) {
+            val glowWidth = barWidth + 28.dp.toPx()
+            val glowHeight = 14.dp.toPx()
+            val center = Offset(left + barWidth / 2f, area.bottom)
+            scale(scaleX = 1f, scaleY = glowHeight / glowWidth, pivot = center) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to colors.current.copy(alpha = colors.glowAlpha),
+                        1f to Color.Transparent,
+                        center = center,
+                        radius = glowWidth / 2f,
+                    ),
+                    radius = glowWidth / 2f,
+                    center = center,
+                )
             }
         }
-        if (showLabels) {
-            Spacer(Modifier.height(4.dp))
-            val locale = appLocale()
-            val labels = buckets.mapIndexedNotNull { index, bucket ->
-                bucketLabel(periodType, index, bucket.bucketStartMillis, locale)?.let { index to it }
-            }
-            BarLabels(labels, barCount = buckets.size, color = labelColor)
-        }
+        drawRect(color, Offset(left, area.bottom - barHeight), Size(barWidth, barHeight))
     }
 }
 
@@ -239,11 +300,18 @@ private val EmptyMark = 3.dp
  * are nudged inward rather than cut off at the chart's edges.
  */
 @Composable
-private fun BarLabels(labels: List<Pair<Int, String>>, barCount: Int, color: Color) {
+internal fun BarLabels(labels: List<Pair<Int, String>>, barCount: Int, color: Color, emphasis: Int? = null) {
     Layout(
         content = {
-            labels.forEach { (_, label) ->
-                Text(label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, softWrap = false)
+            labels.forEach { (index, label) ->
+                val strong = index == emphasis
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Medium),
+                    color = if (strong) MaterialTheme.colorScheme.onBackground else color,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         },
         modifier = Modifier.fillMaxWidth(),
