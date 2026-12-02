@@ -278,7 +278,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_background)
         TEXT_IDS.forEach { colour(it, "setTextColor") { p -> p.text } }
         MUTED_IDS.forEach { colour(it, "setTextColor") { p -> p.muted } }
-        colour(R.id.widget_refresh_icon, "setColorFilter") { it.muted }
+        colour(R.id.widget_refresh_icon, "setColorFilter") { it.mutedSolid }
         colour(R.id.widget_mark, "setColorFilter") { it.accent }
         colour(R.id.widget_chart, "setColorFilter") { it.bar }
         APP_ROW_IDS.forEach { row -> colour(row.barId, "setColorFilter") { it.bar } }

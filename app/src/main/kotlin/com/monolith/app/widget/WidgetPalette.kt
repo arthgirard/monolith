@@ -7,22 +7,23 @@ import android.content.res.Configuration
  * RemoteViews can't read MaterialTheme, so these mirror ui/theme/Color.kt as ARGB ints and the
  * provider applies them to every view on each update.
  *
- * [background] and [border] are the panel the widget sits on: a surface of its own on the
- * wallpaper, so it takes the glass panel's shape with a firm tint and a hairline (a widget can't
- * blur). res/drawable/widget_background.xml and its drawable-night twin draw the same values.
+ * [background] is the opaque panel; res/drawable/widget_background.xml and its drawable-night
+ * twin draw the same colour. [muted] is for text, where alpha fades. [mutedSolid] is the same ink
+ * already laid on the panel, for icons: an image tint with alpha mixes with the white mask rather
+ * than fading it, so a translucent tint comes out near white.
  */
 data class WidgetPalette(
     val background: Int,
-    val border: Int,
     val text: Int,
     val muted: Int,
+    val mutedSolid: Int,
     val bar: Int,
     val accent: Int,
 )
 
 private const val INK = 0xFF1B1D23.toInt()
-private const val WHITE = 0xFFFFFFFF.toInt()
-private const val MIDNIGHT_PANEL = 0xFF181E30.toInt()
+private const val PAPER = 0xFFEFF0F3.toInt()
+private const val MIDNIGHT = 0xFF0F1422.toInt()
 private const val CREAM = 0xFFF3EFE6.toInt()
 private const val PEARL = 0xFFD8D7EE.toInt()
 
@@ -33,13 +34,17 @@ private const val DATA_MIDNIGHT = 0xFF8FA2F0.toInt()
 /** Secondary text: the text colour at 55%. */
 private const val MUTED_ALPHA = 0x8C
 
-/** The panel's tint: 78% white by day, 82% Midnight at night. Its hairline: 65% white, 14% Pearl. */
-private const val DAY_PANEL_ALPHA = 0xC7
-private const val NIGHT_PANEL_ALPHA = 0xD1
-private const val DAY_BORDER_ALPHA = 0xA6
-private const val NIGHT_BORDER_ALPHA = 0x24
-
 private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)
+
+/** [color] at [alpha]/255 laid over the opaque [under], as one opaque colour. */
+private fun over(color: Int, alpha: Int, under: Int): Int {
+    fun channel(shift: Int): Int {
+        val top = (color shr shift) and 0xFF
+        val bottom = (under shr shift) and 0xFF
+        return Math.round(top * alpha / 255f + bottom * (255 - alpha) / 255f)
+    }
+    return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
 
 /**
  * [night] picks the palette and follows the system's dark theme, not Monolith's state: the widget
@@ -48,24 +53,24 @@ private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (
  * [enforcing], muted otherwise.
  */
 fun widgetPalette(night: Boolean, enforcing: Boolean = false): WidgetPalette = if (night) {
-    val muted = withAlpha(CREAM, MUTED_ALPHA)
+    val mutedSolid = over(CREAM, MUTED_ALPHA, MIDNIGHT)
     WidgetPalette(
-        background = withAlpha(MIDNIGHT_PANEL, NIGHT_PANEL_ALPHA),
-        border = withAlpha(PEARL, NIGHT_BORDER_ALPHA),
+        background = MIDNIGHT,
         text = CREAM,
-        muted = muted,
+        muted = withAlpha(CREAM, MUTED_ALPHA),
+        mutedSolid = mutedSolid,
         bar = DATA_MIDNIGHT,
-        accent = if (enforcing) PEARL else muted,
+        accent = if (enforcing) PEARL else mutedSolid,
     )
 } else {
-    val muted = withAlpha(INK, MUTED_ALPHA)
+    val mutedSolid = over(INK, MUTED_ALPHA, PAPER)
     WidgetPalette(
-        background = withAlpha(WHITE, DAY_PANEL_ALPHA),
-        border = withAlpha(WHITE, DAY_BORDER_ALPHA),
+        background = PAPER,
         text = INK,
-        muted = muted,
+        muted = withAlpha(INK, MUTED_ALPHA),
+        mutedSolid = mutedSolid,
         bar = DATA_OFF,
-        accent = if (enforcing) INK else muted,
+        accent = if (enforcing) INK else mutedSolid,
     )
 }
 
