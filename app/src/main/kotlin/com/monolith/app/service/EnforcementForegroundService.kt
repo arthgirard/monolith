@@ -25,6 +25,7 @@ import com.monolith.app.domain.repository.AppUnlockRepository
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.usecase.TimeSavedCalculator
 import com.monolith.app.ui.MainActivity
+import com.monolith.app.widget.TimeSavedWidgetRefresher
 import com.monolith.app.util.AppLocale
 import com.monolith.app.util.formatDuration
 import dagger.hilt.android.AndroidEntryPoint
@@ -232,7 +233,14 @@ class EnforcementForegroundService : Service() {
             todayMillis = TimeSavedCalculator.totalFor(TimePeriodType.DAY, LocalDate.now(), snapshot.sessions, ongoing),
         )
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(frame))
+        // A bypass running out writes nothing to any store, so nothing else tells the widget its
+        // stone should light again. This loop is already redrawing at that minute.
+        if (lastStoneOff != null && lastStoneOff != frame.stoneOff) TimeSavedWidgetRefresher.refresh(this)
+        lastStoneOff = frame.stoneOff
     }
+
+    /** The stone's state in the last frame drawn, to catch a bypass running out (see [render]). */
+    @Volatile private var lastStoneOff: Boolean? = null
 
     private fun buildNotification(frame: Frame): Notification {
         localized = AppLocale.wrapAlways(this)

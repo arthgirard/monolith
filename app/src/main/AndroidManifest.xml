@@ -277,9 +277,9 @@
         </receiver>
 
         <!--
-            Home-screen widget for today's time saved. Exported because the launcher hosts it in
+            Home-screen widget: the stone and the week. Exported because the launcher hosts it in
             its own process; the extra actions are protected broadcasts that move which day
-            "today" is, so the chart rolls over instead of going stale.
+            "today" is, so the numbers roll over instead of going stale.
         -->
         <receiver
             android:name=".widget.TimeSavedWidgetProvider"
