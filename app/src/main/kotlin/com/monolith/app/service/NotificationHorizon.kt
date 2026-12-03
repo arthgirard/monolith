@@ -52,26 +52,22 @@ object NotificationHorizon {
         return total - heldMillis
     }
 
-    /** The shade's side margins and the card's padding, which the views never get. */
-    private const val SHADE_INSET_DP = 64
-
     /**
      * Drawn at the screen's real density so lines and edges stay sharp, up to this width. Past it
      * (landscape, tablets) both sides shrink together and the shade scales the bitmap up a little.
-     * The scene at the cap is about 1.7 MB of ARGB_8888, inside what Android accepts for a
-     * notification's custom views.
      */
     private const val MAX_WIDTH_PX = 1080
 
     /**
-     * A bitmap's size in pixels, at the shape its view will actually have: as wide as the shade
-     * leaves it and [heightDp] tall. The views scale with fitXY, so a bitmap of any other shape
-     * would stretch the slab.
+     * A bitmap's size in pixels for a view [viewWidthDp] wide and [heightDp] tall, at the view's
+     * own shape. The shade never tells the app how wide a notification is, so the width is an
+     * estimate: only pictures that stretch sideways without harm (lines along the horizon) are
+     * drawn this way.
      */
-    fun bitmapSizePx(screenWidthDp: Int, density: Float, heightDp: Float): Pair<Int, Int> {
-        val viewWidthDp = (screenWidthDp - SHADE_INSET_DP).coerceAtLeast(1).toFloat()
-        val widthPx = (viewWidthDp * density).roundToInt().coerceIn(1, MAX_WIDTH_PX)
-        val heightPx = (widthPx * heightDp / viewWidthDp).roundToInt().coerceAtLeast(1)
+    fun bitmapSizePx(viewWidthDp: Float, density: Float, heightDp: Float): Pair<Int, Int> {
+        val widthDp = viewWidthDp.coerceAtLeast(1f)
+        val widthPx = (widthDp * density).roundToInt().coerceIn(1, MAX_WIDTH_PX)
+        val heightPx = (widthPx * heightDp / widthDp).roundToInt().coerceAtLeast(1)
         return widthPx to heightPx
     }
 }

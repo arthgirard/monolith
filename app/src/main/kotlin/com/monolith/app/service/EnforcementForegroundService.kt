@@ -322,18 +322,22 @@ class EnforcementForegroundService : Service() {
         views.setViewVisibility(R.id.notification_app_icon, if (icon != null) View.VISIBLE else View.GONE)
         if (icon != null) views.setImageViewBitmap(R.id.notification_app_icon, icon)
 
-        // The horizon, rendered at the view's own shape so fitXY never stretches the slab.
-        val (widthPx, heightPx) = bitmapSize(SCENE_HEIGHT_DP)
-        val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_DP * resources.displayMetrics.density / widthPx)
-        views.setImageViewBitmap(
-            R.id.notification_horizon,
-            HorizonRenderer.renderScene(widthPx, heightPx, frame.spans, ticks, frame.stoneOff, palette),
+        // The timeline at the panel's guessed width (it only holds lines, so a wrong guess just
+        // stretches them a little); the slab at its exact size, so it never stretches at all.
+        val density = resources.displayMetrics.density
+        val (widthPx, heightPx) = NotificationHorizon.bitmapSizePx(
+            resources.configuration.screenWidthDp - PANEL_INSET_DP - TIMELINE_MARGINS_DP,
+            density,
+            HorizonRenderer.TIMELINE_DP,
         )
+        val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_DP * density / widthPx)
+        views.setImageViewBitmap(R.id.notification_timeline, HorizonRenderer.renderTimeline(widthPx, heightPx, frame.spans, ticks, palette))
+        views.setImageViewBitmap(R.id.notification_stone, HorizonRenderer.renderStone(HorizonRenderer.SCENE_STONE, density, frame.stoneOff, palette))
 
         val since = clockTime(frame.cycleStart)
         val pausedText = formatDuration(frame.pausedMillis)
         views.setContentDescription(
-            R.id.notification_horizon,
+            R.id.notification_timeline,
             localized.getString(R.string.enforcement_horizon_description, since, pausedText, frame.reaches),
         )
         views.setTextViewText(R.id.notification_axis_start, since)
@@ -357,8 +361,10 @@ class EnforcementForegroundService : Service() {
      */
     private fun buildStripView(frame: Frame): RemoteViews {
         val views = RemoteViews(packageName, R.layout.notification_enforcement_collapsed)
-        val (widthPx, heightPx) = bitmapSize(STRIP_HEIGHT_DP)
-        views.setImageViewBitmap(R.id.notification_strip, HorizonRenderer.renderStrip(widthPx, heightPx, frame.stoneOff, palette))
+        views.setImageViewBitmap(
+            R.id.notification_strip_stone,
+            HorizonRenderer.renderStone(HorizonRenderer.STRIP_STONE, resources.displayMetrics.density, frame.stoneOff, palette),
+        )
         setTimer(views, R.id.notification_strip_timer, frame)
         views.setTextViewText(
             R.id.notification_strip_label,
@@ -385,13 +391,6 @@ class EnforcementForegroundService : Service() {
             views.setChronometerCountDown(id, false)
         }
     }
-
-    /** A bitmap's pixel size for a view [heightDp] tall spanning the notification's width. */
-    private fun bitmapSize(heightDp: Float): Pair<Int, Int> = NotificationHorizon.bitmapSizePx(
-        resources.configuration.screenWidthDp,
-        resources.displayMetrics.density,
-        heightDp,
-    )
 
     /** A wall-clock time on the phone's 12- or 24-hour clock. */
     private fun clockTime(millis: Long): String = DateFormat.getTimeFormat(localized).format(Date(millis))
@@ -440,9 +439,14 @@ class EnforcementForegroundService : Service() {
 
         private const val ICON_DP = 32f
 
-        /** The scene and strip views' heights in their layouts. */
-        private const val SCENE_HEIGHT_DP = 128f
-        private const val STRIP_HEIGHT_DP = 48f
+        /**
+         * How much narrower than the screen the expanded panel is: the shade's margins and the
+         * template's icon column (about 120dp on a Pixel). Only the timeline depends on it.
+         */
+        private const val PANEL_INSET_DP = 120f
+
+        /** The timeline view's start and end margins in the panel. */
+        private const val TIMELINE_MARGINS_DP = 18f + 59f
 
         /** Reaches closer than this share one tick. */
         private const val TICK_GAP_DP = 5f

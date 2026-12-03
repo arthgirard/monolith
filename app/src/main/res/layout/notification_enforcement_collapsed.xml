@@ -2,17 +2,20 @@
 <!--
     The collapsed row of the ongoing notification: a slim Midnight strip, the live timer and what
     it is counting on the left, the reaches in the middle-right, and the slab on its horizon at the
-    right end (drawn in the strip bitmap). 48dp: the most Android 12+ gives a collapsed custom view.
+    right end (an image of its exact size over the strip's sky drawable). 48dp: the most Android 12+ gives a collapsed custom view.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="48dp">
+    android:layout_height="48dp"
+    android:background="@drawable/notification_strip_sky">
 
+    <!-- The slab and its lead of horizon, the size of HorizonRenderer.STRIP_STONE. -->
     <ImageView
-        android:id="@+id/notification_strip"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:id="@+id/notification_strip_stone"
+        android:layout_width="118dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         tools:ignore="ContentDescription" />

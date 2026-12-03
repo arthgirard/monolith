@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The expanded body of the ongoing notification: one Midnight panel. The scene bitmap is its sky
-    and horizon, with the label and the live timer laid over the sky; below the horizon, on the
-    panel's own ground, the time axis and three stats. DecoratedCustomViewStyle supplies only the
+    The expanded body of the ongoing notification: one Midnight panel. The scene on top is three
+    layers: the sky (a drawable, any width), the timeline (the one bitmap drawn at a guessed width,
+    only lines along the horizon) and the slab (drawn at its exact dp size, pinned right), with the
+    label and the live timer laid over the sky. Below the horizon, on the panel's own ground, the
+    time axis and three stats. DecoratedCustomViewStyle supplies only the
     header around this (icon, "Monolith", the expand chevron).
 
     Only views RemoteViews inflates: LinearLayout, FrameLayout, ImageView, TextView, Chronometer.
@@ -19,13 +21,30 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="128dp">
+        android:layout_height="128dp"
+        android:background="@drawable/notification_sky">
 
-        <!-- Sky, the cycle on the horizon, the slab at now. Rendered at this view's shape. -->
+        <!-- The cycle along the horizon (110dp down), from the left margin to just short of the
+             slab. HorizonRenderer.TIMELINE_DP tall, its horizon 26dp down. -->
         <ImageView
-            android:id="@+id/notification_horizon"
+            android:id="@+id/notification_timeline"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="32dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="59dp"
+            android:layout_marginBottom="12dp"
+            android:scaleType="fitXY"
+            tools:ignore="ContentDescription" />
+
+        <!-- The slab at now, the size of HorizonRenderer.SCENE_STONE. -->
+        <ImageView
+            android:id="@+id/notification_stone"
+            android:layout_width="88dp"
+            android:layout_height="82dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginBottom="12dp"
+            android:importantForAccessibility="no"
             android:scaleType="fitXY"
             tools:ignore="ContentDescription" />
 

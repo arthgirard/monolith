@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
@@ -18,14 +17,10 @@ import androidx.core.graphics.withTranslation
 import com.monolith.app.R
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.StonePoint
+import kotlin.math.roundToInt
 
-/** Every colour the horizon scene paints, resolved once from values/ (none has a night variant). */
+/** Every colour the drawn layers paint, resolved once from values/ (none has a night variant). */
 data class HorizonPalette(
-    val skyTop: Int,
-    val skyMid: Int,
-    val skyLow: Int,
-    val skyHorizon: Int,
-    val ground: Int,
     val slab: Int,
     val groove: Int,
     val pearl: Int,
@@ -35,11 +30,6 @@ data class HorizonPalette(
         fun from(context: Context): HorizonPalette {
             fun c(id: Int) = ContextCompat.getColor(context, id)
             return HorizonPalette(
-                skyTop = c(R.color.monolith_sky_top),
-                skyMid = c(R.color.monolith_sky_mid),
-                skyLow = c(R.color.monolith_sky_low),
-                skyHorizon = c(R.color.monolith_sky_horizon),
-                ground = c(R.color.monolith_midnight),
                 slab = c(R.color.monolith_slab),
                 groove = c(R.color.monolith_groove),
                 pearl = c(R.color.monolith_pearl),
@@ -50,89 +40,87 @@ data class HorizonPalette(
 }
 
 /**
- * Draws the notification's two pictures of the cycle on the app's night horizon.
+ * Where a slab stands in its own bitmap, every measure in dp. The bitmap is drawn at exactly this
+ * size and the layout gives its view the same size, so the slab is never scaled.
  *
- * The scene tops the expanded panel: time running from the moment Monolith came on (left) to now
- * (right), held time lit along the horizon, pauses left dark, a cobalt stem for every reach for a
- * blocked app, and the slab standing at now. The panel's text is laid over its sky, and the
- * panel's ground continues below it, so only its top corners are rounded.
+ * @property horizonDp the horizon's height from the bitmap's top.
+ * @property rightDp the slab's right edge, measured from the bitmap's right edge.
+ * @property leadDp a stretch of lit horizon leading in to the slab, or 0 for none.
+ */
+data class StoneSpec(
+    val widthDp: Float,
+    val heightDp: Float,
+    val horizonDp: Float,
+    val slabDp: Float,
+    val rightDp: Float,
+    val leadDp: Float,
+)
+
+/**
+ * Draws the notification's pictures of the cycle, in layers that each keep their shape.
  *
- * The strip is the collapsed row: the same sky with the slab on a short stretch of horizon at its
- * right end, the timer laid over its left.
+ * The shade never says how wide a notification is, so nothing with a shape may stretch to fill
+ * it. The sky and ground are drawables (gradients stretch freely). The timeline is the only
+ * bitmap drawn at an estimated width, and it holds nothing but lines along the horizon and small
+ * stems, which a little sideways stretch leaves looking the same. The slab is drawn at its exact
+ * size in dp and pinned to the panel's right edge.
  *
  * Plain [Canvas], not Compose: this runs in the foreground service and ends up as RemoteViews
  * bitmaps. The slab follows [StoneGeometry] and the same strokes as the app's SceneDraw, so the
- * stone in the shade is the stone on Home. Sizes are in dp, turned into pixels through the
- * bitmap's own height, which the caller renders at the view's shape and real density.
+ * stone in the shade is the stone on Home.
  */
 object HorizonRenderer {
 
-    /** The scene view is this tall in the layout; every scene measure below is in its dp. */
-    private const val SCENE_DP = 128f
-    private const val SCENE_HORIZON_DP = 110f
-    private const val SCENE_SLAB_DP = 74f
-    private const val SCENE_MARGIN_DP = 18f
-    private const val PANEL_CORNER_DP = 20f
+    /** The timeline view is this tall in the layout; its horizon sits this far down. */
+    const val TIMELINE_DP = 32f
+    private const val TIMELINE_HORIZON_DP = 26f
 
-    private const val STRIP_DP = 48f
-    private const val STRIP_HORIZON_DP = 39f
-    private const val STRIP_SLAB_DP = 28f
-    private const val STRIP_CORNER_DP = 14f
+    /** The panel's slab: 74dp on the horizon, its view 34dp..116dp down the 128dp scene. */
+    val SCENE_STONE = StoneSpec(widthDp = 88f, heightDp = 82f, horizonDp = 76f, slabDp = 74f, rightDp = 18f, leadDp = 0f)
+
+    /** The collapsed strip's slab, with its short lead of lit horizon. */
+    val STRIP_STONE = StoneSpec(widthDp = 118f, heightDp = 48f, horizonDp = 39f, slabDp = 28f, rightDp = 16f, leadDp = 86f)
 
     private const val PAUSED_LIGHT_ALPHA = 0.32f
+    private const val TICK_DP = 4.5f
 
-    fun renderScene(
-        widthPx: Int,
-        heightPx: Int,
-        spans: List<PortraitSpan>,
-        ticks: List<Float>,
-        paused: Boolean,
-        palette: HorizonPalette,
-    ): Bitmap {
+    /**
+     * Held time lit along the horizon, pauses dark, a cobalt stem for every reach, from the
+     * cycle's start at the left edge to now at the right. [heightPx] is the view's height at the
+     * screen's density; [widthPx] is the shade's width as best it can be guessed.
+     */
+    fun renderTimeline(widthPx: Int, heightPx: Int, spans: List<PortraitSpan>, ticks: List<Float>, palette: HorizonPalette): Bitmap {
         val w = widthPx.toFloat()
-        val h = heightPx.toFloat()
-        val dp = h / SCENE_DP
+        val dp = heightPx / TIMELINE_DP
         val bitmap = createBitmap(widthPx, heightPx)
         val canvas = Canvas(bitmap)
-        // Top corners only: the panel's ground carries on below the horizon.
-        val r = PANEL_CORNER_DP * dp
-        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f), Path.Direction.CW) })
-
-        val hy = SCENE_HORIZON_DP * dp
-        drawSky(canvas, w, h, hy, dp, palette)
-
-        val transform = slabAt(right = w - SCENE_MARGIN_DP * dp, horizon = hy, heightPx = SCENE_SLAB_DP * dp)
-        val x0 = SCENE_MARGIN_DP * dp
-        val x1 = transform.x(StoneGeometry.slabLeft) - 14f * dp
-        drawTimeline(canvas, spans, x0, x1, hy, dp, palette)
-        drawTicks(canvas, ticks, x0, x1, hy, dp, palette)
-        drawStone(canvas, transform, paused, palette)
+        val hy = TIMELINE_HORIZON_DP * dp
+        drawTimeline(canvas, spans, 0f, w, hy, dp, palette)
+        drawTicks(canvas, ticks, 0f, w, hy, dp, palette)
         return bitmap
     }
 
-    fun renderStrip(widthPx: Int, heightPx: Int, paused: Boolean, palette: HorizonPalette): Bitmap {
-        val w = widthPx.toFloat()
-        val h = heightPx.toFloat()
-        val dp = h / STRIP_DP
+    /** The slab on its stretch of horizon, at [spec]'s exact size. Dark when [off]. */
+    fun renderStone(spec: StoneSpec, density: Float, off: Boolean, palette: HorizonPalette): Bitmap {
+        val widthPx = (spec.widthDp * density).roundToInt().coerceAtLeast(1)
+        val heightPx = (spec.heightDp * density).roundToInt().coerceAtLeast(1)
         val bitmap = createBitmap(widthPx, heightPx)
         val canvas = Canvas(bitmap)
-        val r = STRIP_CORNER_DP * dp
-        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, r, r, Path.Direction.CW) })
+        val hy = spec.horizonDp * density
+        val transform = slabAt(right = widthPx - spec.rightDp * density, horizon = hy, heightPx = spec.slabDp * density)
 
-        val hy = STRIP_HORIZON_DP * dp
-        drawSky(canvas, w, h, hy, dp, palette)
-        val transform = slabAt(right = w - 16f * dp, horizon = hy, heightPx = STRIP_SLAB_DP * dp)
-
-        // A short stretch of lit horizon leading in to the slab, dashed while the wall is open.
-        val lead = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 1.5f * dp
-            color = withAlpha(palette.pearl, if (paused) 0.35f else 0.85f)
-            if (paused) pathEffect = DashPathEffect(floatArrayOf(2f * dp, 3f * dp), 0f)
+        if (spec.leadDp > 0f) {
+            // Lit while locked in, dashed while the wall is open.
+            val lead = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 1.5f * density
+                color = withAlpha(palette.pearl, if (off) 0.35f else 0.85f)
+                if (off) pathEffect = DashPathEffect(floatArrayOf(2f * density, 3f * density), 0f)
+            }
+            val end = transform.x(StoneGeometry.slabLeft) - 2f * density
+            canvas.drawPath(Path().apply { moveTo(end - spec.leadDp * density, hy); lineTo(end, hy) }, lead)
         }
-        val end = transform.x(StoneGeometry.slabLeft) - 2f * dp
-        canvas.drawPath(Path().apply { moveTo(end - 86f * dp, hy); lineTo(end, hy) }, lead)
-        drawStone(canvas, transform, paused, palette)
+        drawStone(canvas, transform, off, palette)
         return bitmap
     }
 
@@ -150,24 +138,6 @@ object HorizonRenderer {
             points.forEachIndexed { i, p -> if (i == 0) moveTo(x(p.x), y(p.y)) else lineTo(x(p.x), y(p.y)) }
             if (close) close()
         }
-    }
-
-    private fun drawSky(canvas: Canvas, w: Float, h: Float, hy: Float, dp: Float, palette: HorizonPalette) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.isDither = true
-        paint.shader = LinearGradient(
-            0f, 0f, 0f, hy,
-            intArrayOf(palette.skyTop, palette.skyMid, palette.skyLow, palette.skyHorizon),
-            floatArrayOf(0f, 0.55f, 0.85f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(0f, 0f, w, hy, paint)
-        paint.shader = null
-        paint.color = palette.ground
-        canvas.drawRect(0f, hy, w, h, paint)
-        paint.color = palette.skyHorizon
-        paint.strokeWidth = maxOf(1f, dp)
-        canvas.drawLine(0f, hy, w, hy, paint)
     }
 
     /**
@@ -245,11 +215,13 @@ object HorizonRenderer {
             strokeWidth = 1.5f * dp
             color = palette.cobalt
         }
-        val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.cobalt }
+        // A square head, like the slab's core; kept whole at either end of the bitmap.
+        val head = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.cobalt }
+        val half = TICK_DP * dp / 2f
         ticks.forEach { f ->
-            val x = x0 + f * (x1 - x0)
+            val x = (x0 + f * (x1 - x0)).coerceIn(x0 + half, x1 - half)
             canvas.drawLine(x, hy - 3f * dp, x, hy - 18f * dp, stem)
-            canvas.drawCircle(x, hy - 20f * dp, 2.6f * dp, dot)
+            canvas.drawRect(x - half, hy - 18f * dp - 2f * half, x + half, hy - 18f * dp, head)
         }
     }
 

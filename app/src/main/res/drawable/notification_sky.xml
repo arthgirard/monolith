@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The expanded panel's sky, down to the horizon 110dp into the 128dp scene; the panel's own
+    Midnight ground shows below it. A drawable rather than part of a bitmap, so it fills whatever
+    width the shade gives without stretching anything. Same stops as the app's night sky.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="34dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerY="0.64"
+                android:startColor="@color/monolith_sky_top"
+                android:centerColor="@color/monolith_sky_mid"
+                android:endColor="@color/monolith_sky_low" />
+            <corners
+                android:topLeftRadius="20dp"
+                android:topRightRadius="20dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="18dp"
+        android:top="94dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/monolith_sky_low"
+                android:endColor="@color/monolith_sky_horizon" />
+        </shape>
+    </item>
+    <item
+        android:bottom="17dp"
+        android:top="110dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/monolith_sky_horizon" />
+        </shape>
+    </item>
+</layer-list>
