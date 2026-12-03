@@ -1,94 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The stone (narrow sizes): the monolith on its horizon, one number under it. The sky is the
-    root's background (widget_scene_stone_*), its horizon 84dp down (WidgetShapes.STONE_HORIZON_DP).
-    The logo sits centred 8dp down; the slab is 56dp (WidgetSceneRenderer.STONE_SLAB_DP) and the
-    stone bitmap's top is the slab's top, so 84 - 56 = 28dp down. Text in dp, see widget_app_rows.
+    The stone (narrow sizes). It stands on the widget's bottom edge: the ground is as tall as the
+    figures and app rows on it, and the sky takes the rest, so a taller widget means more sky, not
+    a gap. The stone sits in the ground, pulled up by its slab's height (48dp,
+    WidgetSceneRenderer.STONE_SLAB_DP) so its foot is on the horizon and its light lies over it;
+    clipChildren is off on the way up so it can draw there. Sizes: WidgetShapes.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="SpUsage"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_scene_stone_day">
+    android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
-    <include
-        android:id="@+id/widget_logo"
-        layout="@layout/widget_logo"
-        android:layout_width="wrap_content"
-        android:layout_height="16dp"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="8dp" />
-
-    <ImageView
-        android:id="@+id/widget_stone"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="28dp"
-        android:importantForAccessibility="no" />
-
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/widget_sky"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="94dp"
-        android:orientation="vertical"
-        android:gravity="center_horizontal">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_sky_day">
 
-        <LinearLayout
+        <include
+            android:id="@+id/widget_logo"
+            layout="@layout/widget_logo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="8dp" />
 
-            <TextView
-                android:id="@+id/widget_number"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="19dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1" />
+    </FrameLayout>
 
-            <Chronometer
-                android:id="@+id/widget_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="19dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1"
-                android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/widget_ground"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingBottom="15dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:background="@drawable/widget_ground_day">
 
-        </LinearLayout>
+        <ImageView
+            android:id="@+id/widget_stone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-48dp"
+            android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
+            android:id="@+id/widget_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" />
+
+        <ImageView
             android:id="@+id/widget_caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:textSize="11dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1" />
+            android:layout_marginTop="1dp" />
+
+        <!-- An ImageView, not a View: RemoteViews inflates only @RemoteView classes. -->
+        <ImageView
+            android:id="@+id/widget_apps_rule"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="7dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/widget_apps"
+            layout="@layout/widget_app_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
     </LinearLayout>
 
-    <!-- An ImageView, not a View: RemoteViews inflates only @RemoteView classes. -->
-    <ImageView
-        android:id="@+id/widget_apps_rule"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="140dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
-
-    <include
-        android:id="@+id/widget_apps"
-        layout="@layout/widget_app_rows"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="148dp" />
-
-</FrameLayout>
+</LinearLayout>

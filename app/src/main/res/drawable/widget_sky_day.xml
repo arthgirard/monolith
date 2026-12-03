@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The widget's sky while off (day): whatever height the widget leaves it, a gradient down to a
+    lower band of fixed height over the horizon, as the app's sky (SceneDraw) runs. Top corners
+    round with the widget. WidgetSceneRenderer.drawSky draws the same, for the glass's blur.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="34dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#F7F7FA" android:endColor="#EEEFF4" />
+            <corners android:topLeftRadius="24dp" android:topRightRadius="24dp" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|fill_horizontal" android:height="34dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#EEEFF4" android:centerColor="#E1E2EA" android:centerY="0.75" android:endColor="#D2D4E0" />
+        </shape>
+    </item>
+</layer-list>

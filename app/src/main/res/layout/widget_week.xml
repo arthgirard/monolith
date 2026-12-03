@@ -1,153 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The week under glass (wide sizes). Horizon 96dp down (WidgetShapes.WEEK_HORIZON_DP). The slab
-    is 26 x 64dp centred on 44dp, so 31dp in and 32dp down; the bars stand on the horizon from 96dp
-    to 10dp short of the right edge; the glass is 42dp tall from 10dp above the horizon, 10dp in
-    from each side. All of it mirrors WidgetSceneRenderer, which draws the blur behind the glass
-    from the same numbers. Text in dp, see widget_app_rows.
+    The week under glass (wide sizes). Like the stone it stands on the bottom edge: the ground holds
+    the glass's lower part and the app rows, the sky takes the rest. The horizon band (stone and
+    bars, standing on its bottom) and the glass (10dp over the horizon) sit in the ground, pulled
+    up, with clipChildren off so they draw over the sky. Measures mirror WidgetSceneRenderer,
+    which draws the blur behind the glass from the same numbers.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="SpUsage"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_scene_week_day">
-
-    <include
-        android:id="@+id/widget_logo"
-        layout="@layout/widget_logo"
-        android:layout_width="wrap_content"
-        android:layout_height="16dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="14dp"
-        android:layout_marginTop="10dp" />
-
-    <ImageView
-        android:id="@+id/widget_stone"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="31dp"
-        android:layout_marginTop="32dp"
-        android:importantForAccessibility="no" />
-
-    <ImageView
-        android:id="@+id/widget_bars"
-        android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:layout_marginTop="26dp"
-        android:layout_marginStart="96dp"
-        android:layout_marginEnd="10dp"
-        android:scaleType="fitXY"
-        android:contentDescription="@string/widget_week_description" />
+    android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <FrameLayout
+        android:id="@+id/widget_sky"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginTop="86dp"
-        android:layout_marginStart="10dp"
-        android:layout_marginEnd="10dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_sky_day">
 
-        <ImageView
-            android:id="@+id/widget_glass"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="fitXY"
-            android:importantForAccessibility="no" />
+        <include
+            android:id="@+id/widget_logo"
+            layout="@layout/widget_logo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="10dp" />
 
-        <ImageView
-            android:id="@+id/widget_glass_border"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/widget_glass_border_day"
-            android:importantForAccessibility="no" />
+    </FrameLayout>
 
-        <LinearLayout
+    <LinearLayout
+        android:id="@+id/widget_ground"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="14dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:background="@drawable/widget_ground_day">
+
+        <!-- The horizon band: 60dp standing on the horizon. Slab 22 x 56dp centred on 44dp. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_height="60dp"
+            android:layout_marginTop="-60dp"
+            android:clipChildren="false">
+
+            <ImageView
+                android:id="@+id/widget_stone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="33dp"
+                android:importantForAccessibility="no" />
+
+            <ImageView
+                android:id="@+id/widget_bars"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginStart="96dp"
+                android:layout_marginEnd="10dp"
+                android:scaleType="fitXY"
+                android:contentDescription="@string/widget_week_description" />
+
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="-10dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp">
+
+            <ImageView
+                android:id="@+id/widget_glass"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no" />
+
+            <ImageView
+                android:id="@+id/widget_glass_border"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_glass_border_day"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:gravity="bottom">
 
-            <TextView
-                android:id="@+id/widget_number"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="16dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1" />
+                <ImageView
+                    android:id="@+id/widget_number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
 
-            <Chronometer
-                android:id="@+id/widget_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="16dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1"
-                android:visibility="gone" />
-
-                <TextView
+                <ImageView
                     android:id="@+id/widget_caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textSize="11dp"
-                    android:fontFamily="@font/geist_regular"
-                    android:maxLines="1"
-                    android:ellipsize="end" />
+                    android:layout_marginStart="6dp" />
 
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_week_total"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="16dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1" />
+                android:orientation="horizontal"
+                android:gravity="bottom">
 
-            <TextView
-                android:id="@+id/widget_week_caption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textSize="11dp"
-                android:fontFamily="@font/geist_regular"
-                android:maxLines="1" />
+                <ImageView
+                    android:id="@+id/widget_week_total"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
 
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_week_caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp" />
 
-    </FrameLayout>
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_apps_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="138dp"
-        android:layout_marginStart="14dp"
-        android:textSize="10dp"
-        android:fontFamily="@font/geist_medium"
-        android:letterSpacing="0.06"
-        android:maxLines="1"
-        android:visibility="gone" />
+            </LinearLayout>
 
-    <include
-        android:id="@+id/widget_apps"
-        layout="@layout/widget_app_rows"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="156dp" />
+        </FrameLayout>
 
-</FrameLayout>
+        <ImageView
+            android:id="@+id/widget_apps_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="3dp"
+            android:layout_marginStart="14dp"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/widget_apps"
+            layout="@layout/widget_app_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+</LinearLayout>

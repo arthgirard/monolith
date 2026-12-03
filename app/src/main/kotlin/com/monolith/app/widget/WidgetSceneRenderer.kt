@@ -3,10 +3,15 @@ package com.monolith.app.widget
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
@@ -19,8 +24,8 @@ import androidx.core.graphics.withClip
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.StoneLightFrame
 import com.monolith.app.ui.components.stone.StonePathCache
-import com.monolith.app.ui.components.stone.drawSceneSky
 import com.monolith.app.ui.components.stone.drawStoneAt
+import com.monolith.app.ui.theme.DayPalette
 import com.monolith.app.ui.theme.GlassPalette
 import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.OffPalette
@@ -29,39 +34,51 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The widget's drawn parts. The sky and ground are drawables (gradients stretch freely); what has
- * a shape is drawn here at its own size, so a launcher that reports its size loosely can't squash
+ * The widget's drawn parts. Sky and ground are drawables (gradients stretch freely); what has a
+ * shape is drawn here at its own size, so a launcher that reports its size loosely can't squash
  * it. The stone goes through [drawStoneAt], the code Home draws with, so it is the same stone.
  *
- * Every dp measure here is the layouts' own geometry (widget_stone.xml, widget_stone_wide.xml,
+ * Text is drawn here too, as alpha masks the layout tints: a launcher inflates a widget in a
+ * restricted context, where Android ignores an app's own fonts, so Geist and Fraunces only reach
+ * the home screen as pictures.
+ *
+ * The dp measures are the layouts' own (widget_stone.xml, widget_stone_wide.xml,
  * widget_week.xml): change one, change both.
  */
 object WidgetSceneRenderer {
 
-    /** The week's slab. */
-    const val SLAB_DP = 64f
+    /** The stone shape's slab. */
+    const val STONE_SLAB_DP = 48f
 
-    /** The stone shape's slab, a little shorter than the week's so the logo fits above it. */
-    const val STONE_SLAB_DP = 56f
+    /** The week's slab, centred this far in, its bitmap this wide. */
+    const val WEEK_SLAB_DP = 56f
+    const val WEEK_STONE_CENTER_DP = 44f
+    const val WEEK_STONE_WIDTH_DP = 22f
 
-    /** Room the stone bitmap keeps under the horizon for the light lying at its foot. */
+    /** Room the upright stone's bitmap keeps under its foot for the light lying there. */
     const val STONE_BELOW_DP = 6f
 
     /** The sideways stone's slab never grows past this, so its light stays inside its 72dp view. */
     const val WIDE_SLAB_MAX_DP = 48f
 
-    /** The week's slab stands centred this far from the left edge. */
-    const val WEEK_STONE_CENTER_DP = 44f
-    const val WEEK_STONE_WIDTH_DP = 26f
-
     const val BARS_LEFT_DP = 96f
     const val BARS_RIGHT_DP = 10f
-    const val BARS_HEIGHT_DP = 70f
+    const val BARS_HEIGHT_DP = 60f
 
     const val GLASS_SIDE_DP = 10f
     const val GLASS_ABOVE_HORIZON_DP = 10f
     const val GLASS_HEIGHT_DP = 42f
     const val GLASS_CORNER_DP = 14f
+
+    /** The sky's lower band, a fixed height above the horizon, as the sky drawables draw it. */
+    const val DAY_LOW_BAND_DP = 34f
+    const val NIGHT_LOW_BAND_DP = 38f
+
+    /** A text bitmap's baseline sits this far down, as a share of its size... */
+    private const val ASCENT_EM = 0.9f
+
+    /** ...with this much under it, so lines side by side align on their baselines by their bottoms. */
+    private const val DESCENT_DP = 3.5f
 
     /** Blur reach at one pixel per dp, about the app's glass. */
     private const val GLASS_BLUR_DP = 10
@@ -91,10 +108,10 @@ object WidgetSceneRenderer {
         }
     }
 
-    /** The week's stone: only the slab, [WEEK_STONE_WIDTH_DP] x [SLAB_DP]. Its foot is under the glass. */
+    /** The week's stone: only the slab, its foot at the bottom edge, under the glass. */
     fun weekStone(lit: Boolean, density: Float): Bitmap =
-        draw(WEEK_STONE_WIDTH_DP, SLAB_DP, density) {
-            drawStone(WEEK_STONE_WIDTH_DP / 2f, SLAB_DP, SLAB_DP, lit, density)
+        draw(WEEK_STONE_WIDTH_DP, WEEK_SLAB_DP, density) {
+            drawStone(WEEK_STONE_WIDTH_DP / 2f, WEEK_SLAB_DP, WEEK_SLAB_DP, lit, density)
         }
 
     /** Seven bars standing on the bottom edge, today last. */
@@ -106,20 +123,25 @@ object WidgetSceneRenderer {
     }
 
     /**
-     * What the week's glass panel shows: the scene behind it blurred, under the glass tint, with
-     * the panel's corners cut. Drawn at one pixel per dp, since a blur has no detail to lose; the
-     * layout stretches it to the panel and lays a crisp border over it.
+     * What the week's glass shows: the scene behind it blurred, under the glass tint, its corners
+     * cut. [skyDp] is the sky's height as the reported size puts it. Drawn at one pixel per dp,
+     * since a blur has no detail to lose; the layout stretches it over the panel under a crisp
+     * border.
      */
-    fun glass(widthDp: Int, heightDp: Int, night: Boolean, stoneLit: Boolean, fractions: List<Float>): Bitmap {
+    fun glass(widthDp: Int, skyDp: Int, night: Boolean, stoneLit: Boolean, fractions: List<Float>): Bitmap {
         val w = widthDp.coerceAtLeast(1)
-        val h = heightDp.coerceAtLeast(1)
-        val horizon = WidgetShapes.WEEK_HORIZON_DP.toFloat()
-        val scene = draw(w.toFloat(), h.toFloat(), 1f) {
-            drawSceneSky(horizon, if (night) 1f else 0f)
-            drawStone(WEEK_STONE_CENTER_DP, horizon, SLAB_DP, stoneLit, 1f)
-        }
+        val horizon = skyDp.coerceAtLeast(GLASS_ABOVE_HORIZON_DP.toInt())
+        val h = horizon + GLASS_HEIGHT_DP.toInt()
+        val scene = createBitmap(w, h)
+        drawSky(Canvas(scene), w.toFloat(), horizon.toFloat(), h.toFloat(), night)
+        CanvasDrawScope().draw(
+            Density(1f),
+            LayoutDirection.Ltr,
+            androidx.compose.ui.graphics.Canvas(Canvas(scene)),
+            Size(w.toFloat(), h.toFloat()),
+        ) { drawStone(WEEK_STONE_CENTER_DP, horizon.toFloat(), WEEK_SLAB_DP, stoneLit, 1f) }
         val barsWidth = (w - BARS_LEFT_DP - BARS_RIGHT_DP).coerceAtLeast(1f)
-        drawBars(Canvas(scene), fractions, night, BARS_LEFT_DP, horizon, barsWidth, 1f)
+        drawBars(Canvas(scene), fractions, night, BARS_LEFT_DP, horizon.toFloat(), barsWidth, 1f)
 
         val pixels = IntArray(w * h)
         scene.getPixels(pixels, 0, w, 0, 0, w, h)
@@ -127,9 +149,9 @@ object WidgetSceneRenderer {
         scene.setPixels(pixels, 0, w, 0, 0, w, h)
 
         val left = GLASS_SIDE_DP.toInt()
-        val top = (horizon - GLASS_ABOVE_HORIZON_DP).toInt().coerceIn(0, h - 1)
+        val top = horizon - GLASS_ABOVE_HORIZON_DP.toInt()
         val panelW = (w - 2 * left).coerceAtLeast(1)
-        val panelH = GLASS_HEIGHT_DP.toInt().coerceAtMost(h - top).coerceAtLeast(1)
+        val panelH = GLASS_HEIGHT_DP.toInt()
         val panel = createBitmap(panelW, panelH)
         val canvas = Canvas(panel)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -147,6 +169,42 @@ object WidgetSceneRenderer {
         return panel
     }
 
+    /** How wide [value] is at [sizeDp], in dp. */
+    fun textWidthDp(value: String, typeface: Typeface, sizeDp: Float, letterSpacing: Float = 0f): Float =
+        textPaint(typeface, sizeDp, 1f, letterSpacing).measureText(value)
+
+    /**
+     * [value] as an alpha mask, for an ImageView to tint. Shrinks to fit [maxWidthDp] (down to
+     * [WidgetTextFit.FLOOR]) and ellipsizes past that. Its baseline sits [ASCENT_EM] of the size
+     * down with [DESCENT_DP] under it, so lines of any size align by their bottoms.
+     */
+    fun text(
+        value: String,
+        typeface: Typeface,
+        sizeDp: Float,
+        density: Float,
+        maxWidthDp: Float = Float.MAX_VALUE,
+        letterSpacing: Float = 0f,
+    ): Bitmap {
+        val size = WidgetTextFit.sizeFor(textWidthDp(value, typeface, sizeDp, letterSpacing), sizeDp, maxWidthDp)
+        val paint = textPaint(typeface, size, density, letterSpacing)
+        val maxPx = if (maxWidthDp == Float.MAX_VALUE) Float.MAX_VALUE else maxWidthDp * density
+        val shown = TextUtils.ellipsize(value, paint, maxPx, TextUtils.TruncateAt.END).toString()
+        val baseline = ceil(ASCENT_EM * size * density)
+        val width = ceil(paint.measureText(shown)).toInt().coerceAtLeast(1)
+        val height = (baseline + ceil(DESCENT_DP * density)).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
+        Canvas(bitmap).drawText(shown, 0f, baseline, paint)
+        return bitmap
+    }
+
+    private fun textPaint(typeface: Typeface, sizeDp: Float, scale: Float, letterSpacing: Float) =
+        TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            this.typeface = typeface
+            textSize = sizeDp * scale
+            this.letterSpacing = letterSpacing
+        }
+
     private fun px(dp: Float, scale: Float) = (dp * scale).roundToInt().coerceAtLeast(1)
 
     private fun draw(widthDp: Float, heightDp: Float, scale: Float, block: DrawScope.() -> Unit): Bitmap {
@@ -159,6 +217,38 @@ object WidgetSceneRenderer {
             block,
         )
         return bitmap
+    }
+
+    /**
+     * The sky as widget_sky_day/night draws it: a gradient from the top to the lower band, the
+     * band a fixed height over the horizon, then the ground. Not SceneDraw's proportional stops,
+     * so the blur behind the glass matches the drawable around it.
+     */
+    private fun drawSky(canvas: Canvas, w: Float, horizon: Float, h: Float, night: Boolean) {
+        val top = (if (night) MidnightPalette.skyTop else DayPalette.skyTop).toArgb()
+        val mid = (if (night) MidnightPalette.skyMid else DayPalette.skyMid).toArgb()
+        val low = (if (night) MidnightPalette.skyLow else DayPalette.skyLow).toArgb()
+        val horizonColour = (if (night) MidnightPalette.horizon else DayPalette.horizon).toArgb()
+        val ground = (if (night) MidnightPalette.ground else DayPalette.ground).toArgb()
+        val band = if (night) NIGHT_LOW_BAND_DP else DAY_LOW_BAND_DP
+        val lowAt = if (night) 0.667f else 0.75f
+        val bandTop = (horizon - band).coerceAtLeast(0f)
+        val paint = Paint()
+        paint.shader = LinearGradient(0f, 0f, 0f, bandTop.coerceAtLeast(1f), top, mid, Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, w, bandTop, paint)
+        paint.shader = LinearGradient(
+            0f, bandTop, 0f, horizon,
+            intArrayOf(mid, low, horizonColour), floatArrayOf(0f, lowAt, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(0f, bandTop, w, horizon, paint)
+        paint.shader = null
+        paint.color = ground
+        canvas.drawRect(0f, horizon, w, h, paint)
+        if (!night) {
+            paint.color = (INK and 0x00FFFFFF) or (0x29 shl 24)
+            canvas.drawRect(0f, horizon, w, horizon + 1f, paint)
+        }
     }
 
     /** The slab centred on [centerDp] with its foot on [horizonDp], at [scale] px per dp. */

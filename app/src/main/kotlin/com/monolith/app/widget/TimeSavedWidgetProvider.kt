@@ -8,11 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Typeface
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.res.ResourcesCompat
 import com.monolith.app.R
 import com.monolith.app.domain.model.TimePeriodType
 import com.monolith.app.domain.repository.AppRepository
@@ -159,16 +160,19 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     private fun buildViews(context: Context, layout: WidgetLayout, widthDp: Int, heightDp: Int, state: WidgetState): RemoteViews {
         val density = context.resources.displayMetrics.density
         val colours = if (state.night) NIGHT else DAY
+        val fonts = Fonts.of(context)
         val layoutId = when (layout.shape) {
             WidgetShape.STONE -> R.layout.widget_stone
             WidgetShape.STONE_WIDE -> R.layout.widget_stone_wide
             WidgetShape.WEEK -> R.layout.widget_week
         }
         val views = RemoteViews(context.packageName, layoutId)
+        val ink = Ink(views, colours)
 
         // The host reuses inflated views when the layout id hasn't changed and applies only what
         // this object says, so every view's state is stated on every render, never left implied.
-        views.setInt(R.id.widget_root, "setBackgroundResource", skyFor(layout.shape, state.night))
+        views.setInt(R.id.widget_sky, "setBackgroundResource", if (state.night) R.drawable.widget_sky_night else R.drawable.widget_sky_day)
+        views.setInt(R.id.widget_ground, "setBackgroundResource", if (state.night) R.drawable.widget_ground_night else R.drawable.widget_ground_day)
 
         val stone = when (layout.shape) {
             WidgetShape.STONE -> WidgetSceneRenderer.stone(WidgetSceneRenderer.STONE_SLAB_DP, state.stoneLit, density)
@@ -180,33 +184,32 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         }
         views.setImageViewBitmap(R.id.widget_stone, stone)
 
-        applyFigure(context, views, layout, state, colours)
-
         // The logo, as Home's wordmark: the mark and "monolith" in the text colour of this sky.
         views.setViewVisibility(R.id.widget_logo, if (layout.showLogo) View.VISIBLE else View.GONE)
         views.setInt(R.id.widget_logo_mark, "setColorFilter", colours.text)
-        views.setTextColor(R.id.widget_logo_text, colours.text)
+        ink.text(R.id.widget_logo_text, WidgetSceneRenderer.text(context.getString(R.string.home_wordmark), fonts.serif, LOGO_DP, density))
+
+        val rows = if (layout.appRows == 0) 0 else state.topApps.size.coerceIn(1, layout.appRows)
+        applyFigures(context, views, ink, fonts, layout, widthDp, state, density)
+        if (layout.shape != WidgetShape.STONE_WIDE) applyApps(context, views, ink, fonts, layout, rows, widthDp, state, density)
 
         if (layout.shape == WidgetShape.WEEK) {
             val barsWidth = (widthDp - WidgetSceneRenderer.BARS_LEFT_DP - WidgetSceneRenderer.BARS_RIGHT_DP).coerceAtLeast(1f)
             views.setImageViewBitmap(R.id.widget_bars, WidgetSceneRenderer.bars(state.weekFractions, state.night, barsWidth, density))
             views.setContentDescription(R.id.widget_bars, context.getString(R.string.widget_week_description))
+            // The sky is whatever the ground leaves; the blur behind the glass needs to know where
+            // the horizon falls, and the reported height is the best guess there is.
+            val skyDp = heightDp - WidgetShapes.groundDp(WidgetShape.WEEK, rows)
             views.setImageViewBitmap(
                 R.id.widget_glass,
-                WidgetSceneRenderer.glass(widthDp, heightDp, state.night, state.stoneLit, state.weekFractions),
+                WidgetSceneRenderer.glass(widthDp, skyDp, state.night, state.stoneLit, state.weekFractions),
             )
             views.setInt(
                 R.id.widget_glass_border,
                 "setBackgroundResource",
                 if (state.night) R.drawable.widget_glass_border_night else R.drawable.widget_glass_border_day,
             )
-            views.setTextViewText(R.id.widget_week_total, formatDuration(state.weekMillis))
-            views.setTextColor(R.id.widget_week_total, colours.text)
-            views.setTextViewText(R.id.widget_week_caption, context.getString(R.string.widget_past_week))
-            views.setTextColor(R.id.widget_week_caption, colours.muted)
         }
-
-        if (layout.shape != WidgetShape.STONE_WIDE) applyApps(context, views, layout, state, colours)
 
         val open = if (layout.shape == WidgetShape.WEEK) {
             Intent(context, MainActivity::class.java).apply {
@@ -230,76 +233,147 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * The number and its caption. Off: today's time gained, a still number. Locked in: Home's
-     * "away" clock, which the launcher ticks on its own between updates.
+     * The number and its caption, and the week's figure on the glass. Off: today's time gained.
+     * Locked in: Home's "away", to the minute (the service redraws the widget each minute while
+     * locked in; a ticking Chronometer would have to be in the launcher's font). Every line
+     * shrinks to fit the width the launcher reports, and a caption gives way before a number does.
      */
-    private fun applyFigure(context: Context, views: RemoteViews, layout: WidgetLayout, state: WidgetState, colours: Colours) {
-        if (state.night) {
-            views.setViewVisibility(R.id.widget_number, View.GONE)
-            views.setViewVisibility(R.id.widget_clock, View.VISIBLE)
-            views.setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() - state.awayMillis, null, true)
-            views.setTextColor(R.id.widget_clock, colours.text)
-        } else {
-            views.setViewVisibility(R.id.widget_clock, View.GONE)
-            views.setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime(), null, false)
-            views.setViewVisibility(R.id.widget_number, View.VISIBLE)
-            views.setTextViewText(R.id.widget_number, formatDuration(state.todayMillis))
-            views.setTextColor(R.id.widget_number, colours.text)
-        }
-        // The glass shares its width with the week's figure, so it says "today" where Home says
-        // "gained today".
+    private fun applyFigures(
+        context: Context,
+        views: RemoteViews,
+        ink: Ink,
+        fonts: Fonts,
+        layout: WidgetLayout,
+        widthDp: Int,
+        state: WidgetState,
+        density: Float,
+    ) {
+        val number = formatDuration(if (state.night) state.awayMillis else state.todayMillis)
         val caption = context.getString(
             when {
                 state.night -> R.string.home_stat_away
+                // The glass shares its width with the week's figure, so it says "today" where Home
+                // says "gained today".
                 layout.shape == WidgetShape.WEEK -> R.string.widget_today
                 else -> R.string.home_stat_gained_today
             },
         )
-        views.setTextViewText(R.id.widget_caption, caption)
-        views.setTextColor(R.id.widget_caption, colours.muted)
-        views.setViewVisibility(R.id.widget_caption, if (layout.showLabel) View.VISIBLE else View.GONE)
+        fun width(value: String, size: Float, font: Typeface) = WidgetSceneRenderer.textWidthDp(value, font, size)
+
+        when (layout.shape) {
+            WidgetShape.STONE -> {
+                val room = widthDp - 2 * SIDE_DP
+                ink.text(R.id.widget_number, WidgetSceneRenderer.text(number, fonts.mono, 19f, density, room))
+                ink.text(R.id.widget_caption, WidgetSceneRenderer.text(caption, fonts.sans, CAPTION_DP, density, room), muted = true)
+            }
+            WidgetShape.STONE_WIDE -> {
+                val room = widthDp - WIDE_TEXT_START_DP - SIDE_DP
+                val captionWidth = width(caption, CAPTION_DP, fonts.sans)
+                val numberWidth = width(number, WIDE_NUMBER_DP, fonts.mono)
+                val withCaption = layout.showLabel &&
+                    numberWidth * WidgetTextFit.FLOOR <= room - CAPTION_GAP_DP - captionWidth
+                val numberRoom = if (withCaption) room - CAPTION_GAP_DP - captionWidth else room
+                ink.text(R.id.widget_number, WidgetSceneRenderer.text(number, fonts.mono, WIDE_NUMBER_DP, density, numberRoom))
+                ink.text(R.id.widget_caption, WidgetSceneRenderer.text(caption, fonts.sans, CAPTION_DP, density), muted = true)
+                views.setViewVisibility(R.id.widget_caption, if (withCaption) View.VISIBLE else View.GONE)
+            }
+            WidgetShape.WEEK -> {
+                val week = formatDuration(state.weekMillis)
+                val weekCaption = context.getString(R.string.widget_past_week)
+                val room = widthDp - 2 * WidgetSceneRenderer.GLASS_SIDE_DP - 2 * SIDE_DP
+                val numbers = width(number, GLASS_NUMBER_DP, fonts.mono) + width(week, GLASS_NUMBER_DP, fonts.mono) + 8f
+                val leftCaption = 6f + width(caption, CAPTION_DP, fonts.sans)
+                val rightCaption = 6f + width(weekCaption, CAPTION_DP, fonts.sans)
+                // Everything shrinks together; past the floor the captions give way, "today" first.
+                var showLeft = true
+                var showRight = true
+                fun need() = numbers + (if (showLeft) leftCaption else 0f) + (if (showRight) rightCaption else 0f)
+                if (need() * WidgetTextFit.FLOOR > room) showLeft = false
+                if (need() * WidgetTextFit.FLOOR > room) showRight = false
+                val scale = (room / need()).coerceIn(WidgetTextFit.FLOOR, 1f)
+                ink.text(R.id.widget_number, WidgetSceneRenderer.text(number, fonts.mono, GLASS_NUMBER_DP * scale, density))
+                ink.text(R.id.widget_caption, WidgetSceneRenderer.text(caption, fonts.sans, CAPTION_DP * scale, density), muted = true)
+                ink.text(R.id.widget_week_total, WidgetSceneRenderer.text(week, fonts.mono, GLASS_NUMBER_DP * scale, density))
+                ink.text(R.id.widget_week_caption, WidgetSceneRenderer.text(weekCaption, fonts.sans, CAPTION_DP * scale, density), muted = true)
+                views.setViewVisibility(R.id.widget_caption, if (showLeft) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_week_caption, if (showRight) View.VISIBLE else View.GONE)
+            }
+        }
+        views.setContentDescription(R.id.widget_number, "$number $caption")
     }
 
-    private fun applyApps(context: Context, views: RemoteViews, layout: WidgetLayout, state: WidgetState, colours: Colours) {
-        val rows = layout.appRows
+    private fun applyApps(
+        context: Context,
+        views: RemoteViews,
+        ink: Ink,
+        fonts: Fonts,
+        layout: WidgetLayout,
+        rows: Int,
+        widthDp: Int,
+        state: WidgetState,
+        density: Float,
+    ) {
         val shown = if (rows > 0) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_apps, shown)
-        if (layout.shape == WidgetShape.STONE) {
-            views.setViewVisibility(R.id.widget_apps_rule, shown)
-            views.setInt(R.id.widget_apps_rule, "setBackgroundColor", colours.hairline)
-        } else {
-            views.setViewVisibility(R.id.widget_apps_label, shown)
-            views.setTextViewText(R.id.widget_apps_label, context.getString(R.string.widget_apps_label))
-            views.setTextColor(R.id.widget_apps_label, colours.muted)
-        }
-        views.setContentDescription(R.id.widget_apps, context.getString(R.string.widget_apps_description))
         // The narrow stone has no room for the share bars; the week draws them.
         val bars = layout.shape == WidgetShape.WEEK
+        if (layout.shape == WidgetShape.STONE) {
+            views.setViewVisibility(R.id.widget_apps_rule, shown)
+            views.setInt(R.id.widget_apps_rule, "setBackgroundColor", ink.colours.hairline)
+        } else {
+            views.setViewVisibility(R.id.widget_apps_label, shown)
+            val label = context.getString(R.string.widget_apps_label)
+            ink.text(R.id.widget_apps_label, WidgetSceneRenderer.text(label, fonts.medium, 10f, density, widthDp - 2 * SIDE_DP, letterSpacing = 0.06f), muted = true)
+            views.setContentDescription(R.id.widget_apps_label, label)
+        }
+        views.setContentDescription(R.id.widget_apps, context.getString(R.string.widget_apps_description))
+        // Row: icon 16 + 8, the name, the bar (8 + 72) in the week, the count's 24.
+        val labelRoom = widthDp - 2 * SIDE_DP - 24f - 24f - 8f - (if (bars) 80f else 0f)
 
         APP_ROW_IDS.forEachIndexed { index, row ->
             val app = if (index < rows) state.topApps.getOrNull(index) else null
             // The first row carries the empty state, so a quiet day reads as a finished list.
             val empty = app == null && index == 0 && rows > 0
             views.setViewVisibility(row.rowId, if (app != null || empty) View.VISIBLE else View.GONE)
-            views.setTextViewText(row.labelId, app?.label ?: if (empty) context.getString(R.string.widget_apps_empty) else "")
-            views.setTextColor(row.labelId, if (empty) colours.muted else colours.text)
-            views.setTextViewText(row.countId, app?.count?.toString() ?: "")
-            views.setTextColor(row.countId, colours.muted)
+            if (app == null && !empty) return@forEachIndexed
+            val name = app?.label ?: context.getString(R.string.widget_apps_empty)
+            val room = if (empty) widthDp - 2 * SIDE_DP else labelRoom
+            ink.text(row.labelId, WidgetSceneRenderer.text(name, fonts.sans, ROW_DP, density, room), muted = empty)
+            views.setContentDescription(row.labelId, name)
+            ink.text(row.countId, WidgetSceneRenderer.text(app?.count?.toString() ?: "", fonts.mono, ROW_DP, density), muted = true)
             views.setViewVisibility(row.iconId, if (app?.icon != null) View.VISIBLE else View.GONE)
             app?.icon?.let { views.setImageViewBitmap(row.iconId, it) }
             val showBar = bars && app != null
             views.setViewVisibility(row.barId, if (showBar) View.VISIBLE else View.GONE)
-            if (showBar) {
-                views.setImageViewBitmap(row.barId, WidgetRowBarRenderer.render(app!!.barFraction))
-                views.setInt(row.barId, "setColorFilter", colours.bar)
+            if (app != null && showBar) {
+                views.setImageViewBitmap(row.barId, WidgetRowBarRenderer.render(app.barFraction))
+                views.setInt(row.barId, "setColorFilter", ink.colours.bar)
             }
         }
     }
 
-    private fun skyFor(shape: WidgetShape, night: Boolean): Int = when (shape) {
-        WidgetShape.STONE -> if (night) R.drawable.widget_scene_stone_night else R.drawable.widget_scene_stone_day
-        WidgetShape.STONE_WIDE -> if (night) R.drawable.widget_scene_wide_night else R.drawable.widget_scene_wide_day
-        WidgetShape.WEEK -> if (night) R.drawable.widget_scene_week_night else R.drawable.widget_scene_week_day
+    /** Drawn text into an ImageView, tinted with this sky's ink, muted ones at 60%. */
+    private class Ink(private val views: RemoteViews, val colours: Colours) {
+        fun text(id: Int, bitmap: Bitmap, muted: Boolean = false) {
+            views.setImageViewBitmap(id, bitmap)
+            views.setInt(id, "setColorFilter", colours.text)
+            views.setInt(id, "setImageAlpha", if (muted) MUTED_ALPHA else 255)
+        }
+    }
+
+    /** The app's fonts, loaded here in its own process, where they can be. */
+    private class Fonts(val mono: Typeface, val sans: Typeface, val medium: Typeface, val serif: Typeface) {
+        companion object {
+            fun of(context: Context): Fonts {
+                fun font(id: Int, fallback: Typeface) = runCatching { ResourcesCompat.getFont(context, id) }.getOrNull() ?: fallback
+                return Fonts(
+                    mono = font(R.font.geist_mono_regular, Typeface.MONOSPACE),
+                    sans = font(R.font.geist_regular, Typeface.SANS_SERIF),
+                    medium = font(R.font.geist_medium, Typeface.SANS_SERIF),
+                    serif = font(R.font.fraunces_regular, Typeface.SERIF),
+                )
+            }
+        }
     }
 
     private data class WidgetState(
@@ -316,17 +390,17 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
 
     private data class AppRowIds(val rowId: Int, val iconId: Int, val barId: Int, val labelId: Int, val countId: Int)
 
-    /** Ink on the day sky, cream on Midnight, as the app's text; muted is 60%, as Home's captions. */
-    private data class Colours(val text: Int, val muted: Int, val hairline: Int, val bar: Int)
+    /** Ink on the day sky, cream on Midnight, as the app's text. */
+    private data class Colours(val text: Int, val hairline: Int, val bar: Int)
 
     private companion object {
         private fun alpha(color: Int, a: Float) = (color and 0x00FFFFFF) or ((a * 255).toInt() shl 24)
 
         val DAY = OffPalette.text.toArgb().let { ink ->
-            Colours(ink, alpha(ink, 0.6f), alpha(ink, 0.12f), alpha(OffPalette.data.toArgb(), 0.6f))
+            Colours(ink, alpha(ink, 0.12f), alpha(OffPalette.data.toArgb(), 0.6f))
         }
         val NIGHT = MidnightPalette.text.toArgb().let { cream ->
-            Colours(cream, alpha(cream, 0.6f), alpha(MidnightPalette.light.toArgb(), 0.14f), alpha(MidnightPalette.data.toArgb(), 0.75f))
+            Colours(cream, alpha(MidnightPalette.light.toArgb(), 0.14f), alpha(MidnightPalette.data.toArgb(), 0.75f))
         }
 
         val APP_ROW_IDS = listOf(
@@ -340,6 +414,20 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
 
         /** Matches the 16dp ImageView each app row lays out to its left. */
         const val APP_ICON_DP = 16
+
+        /** Secondary text: the ink at 60%, as Home's captions. */
+        const val MUTED_ALPHA = 153
+
+        const val LOGO_DP = 14f
+        const val CAPTION_DP = 11f
+        const val WIDE_NUMBER_DP = 20f
+        const val GLASS_NUMBER_DP = 16f
+        const val ROW_DP = 12f
+        const val SIDE_DP = 14f
+        const val CAPTION_GAP_DP = 8f
+
+        /** The sideways stone's number starts here, past the stone's 72dp view. */
+        const val WIDE_TEXT_START_DP = 80f
 
         /** The sideways stone's slab is the widget's height less 10dp above and 14dp of ground. */
         const val WIDE_SLAB_INSET_DP = 24

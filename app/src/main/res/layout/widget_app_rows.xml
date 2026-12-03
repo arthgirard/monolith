@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The apps reached for most today, shared by the stone and the week. Rows are 22dp
-    (WidgetShapes.APP_ROW_DP); the provider shows as many as the widget's height holds.
-    Text in dp, not sp: the rows are a fixed height the shape picker counts on.
+    (WidgetShapes.APP_ROW_DP); the provider shows as many as there are apps and the height holds.
+    Names and counts are drawn text (WidgetSceneRenderer.text): a widget can't use the app's fonts.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="SpUsage"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -29,15 +27,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_1_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_1_bar"
@@ -47,16 +45,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_1_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_1_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -75,15 +74,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_2_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_2_bar"
@@ -93,16 +92,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_2_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_2_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -121,15 +121,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_3_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_3_bar"
@@ -139,16 +139,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_3_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_3_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -167,15 +168,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_4_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_4_bar"
@@ -185,16 +186,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_4_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_4_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -213,15 +215,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_5_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_5_bar"
@@ -231,16 +233,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_5_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_5_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -259,15 +262,15 @@
             android:layout_marginEnd="8dp"
             android:importantForAccessibility="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_app_6_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/widget_app_6_bar"
@@ -277,16 +280,17 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/widget_app_6_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:minWidth="16dp"
-            android:gravity="end"
-            android:textSize="12dp"
-            android:fontFamily="@font/geist_mono_regular"
-            android:maxLines="1" />
+        <FrameLayout
+            android:layout_width="24dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/widget_app_6_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end" />
+
+        </FrameLayout>
 
     </LinearLayout>
 

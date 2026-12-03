@@ -117,7 +117,22 @@ class EnforcementForegroundService : Service() {
             .combine(blockRepository.observeBlockHits()) { snapshot, hits -> snapshot.copy(hits = hits) }
             .onEach(::onStateChanged)
             .launchIn(serviceScope)
+
+        // The widget shows "away" to the minute in the app's font, which a launcher-ticked
+        // Chronometer can't do, so it is redrawn each time that minute turns, for as long as
+        // Monolith is on (which is as long as this service runs).
+        serviceScope.launch {
+            while (true) {
+                val now = System.currentTimeMillis()
+                val since = now - (widgetClockStart ?: now)
+                delay(MINUTE_MILLIS - Math.floorMod(since, MINUTE_MILLIS) + WIDGET_TICK_SLACK_MILLIS)
+                TimeSavedWidgetRefresher.refresh(this@EnforcementForegroundService)
+            }
+        }
     }
+
+    /** The session start the widget's minute counts from (see onCreate). */
+    @Volatile private var widgetClockStart: Long? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
@@ -158,6 +173,7 @@ class EnforcementForegroundService : Service() {
 
     private fun onStateChanged(snapshot: Snapshot) {
         renderJob?.cancel()
+        widgetClockStart = snapshot.sessionStart
 
         if (!snapshot.state.isActive) {
             stopSelf()
@@ -444,6 +460,9 @@ class EnforcementForegroundService : Service() {
         /** How long the breach loop waits before re-reading a state that has just run out. */
         private const val SETTLE_MILLIS = 1_000L
         private const val MINUTE_MILLIS = 60_000L
+
+        /** Lands the widget redraw just past the minute, so the new minute is the one it shows. */
+        private const val WIDGET_TICK_SLACK_MILLIS = 500L
 
         private const val ICON_DP = 32f
 

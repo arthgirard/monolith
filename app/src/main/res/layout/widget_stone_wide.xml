@@ -1,26 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The stone on its side (short sizes): the slab on the left, the number beside it. The ground
-    is the bottom 14dp (widget_scene_wide_*); the logo stacks over the number when there's room
-    (WidgetShapes.WIDE_LOGO_MIN_HEIGHT_DP); the stone bitmap keeps 6dp under its foot, so it sits
-    8dp up. Its bitmap is 72dp wide, centred on 40dp. Text in dp, see widget_app_rows.
+    The stone on its side (short sizes): the slab on the left, the number beside it, the logo over
+    the number when there's room (WidgetShapes.WIDE_LOGO_MIN_HEIGHT_DP). The scene behind is a sky
+    over a 14dp ground; the stone's bitmap keeps 6dp under its foot, so it sits 8dp up, in a 72dp
+    view centred on 40dp.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="SpUsage"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_scene_wide_day">
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/widget_sky"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_sky_day" />
+
+        <FrameLayout
+            android:id="@+id/widget_ground"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:background="@drawable/widget_ground_day" />
+
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/widget_stone"
         android:layout_width="72dp"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
-        android:scaleType="center"
         android:layout_marginStart="4dp"
         android:layout_marginBottom="8dp"
+        android:scaleType="center"
         android:importantForAccessibility="no" />
 
     <LinearLayout
@@ -36,42 +53,25 @@
             android:id="@+id/widget_logo"
             layout="@layout/widget_logo"
             android:layout_width="wrap_content"
-            android:layout_height="16dp"
-            android:layout_marginBottom="2dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="bottom">
 
-            <TextView
+            <ImageView
                 android:id="@+id/widget_number"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="20dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1" />
+                android:layout_height="wrap_content" />
 
-            <Chronometer
-                android:id="@+id/widget_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="20dp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="-0.03"
-                android:maxLines="1"
-                android:visibility="gone" />
-
-            <TextView
+            <ImageView
                 android:id="@+id/widget_caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="11dp"
-                android:fontFamily="@font/geist_regular"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                android:layout_marginStart="8dp" />
 
         </LinearLayout>
 
