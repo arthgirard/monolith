@@ -65,9 +65,8 @@ object HorizonRenderer {
     private const val SLAB_HEIGHT = 0.47f
     private const val PAUSED_LIGHT_ALPHA = 0.32f
 
-    /** 16dp on the 104dp-tall view, and 10dp on the 40dp icon, as a fraction of height. */
+    /** 16dp on the 104dp-tall view, as a fraction of its height. */
     private const val SCENE_CORNER = 16f / 104f
-    private const val ICON_CORNER = 10f / 40f
 
     fun renderScene(
         widthPx: Int,
@@ -95,19 +94,6 @@ object HorizonRenderer {
         drawTimeline(canvas, spans, x0, x1, hy, h, w, palette)
         drawTicks(canvas, ticks, x0, x1, hy, h, palette)
         drawStone(canvas, transform, paused, palette)
-        return bitmap
-    }
-
-    fun renderIcon(sizePx: Int, paused: Boolean, palette: HorizonPalette): Bitmap {
-        val s = sizePx.toFloat()
-        val bitmap = createBitmap(sizePx, sizePx)
-        val canvas = Canvas(bitmap)
-        roundCorners(canvas, s, s, s * ICON_CORNER)
-        val hy = s * 0.85f
-        drawSky(canvas, s, s, hy, palette)
-        val scale = s * 0.62f / (StoneGeometry.horizonY - StoneGeometry.slabTop)
-        val center = (StoneGeometry.slabLeft + StoneGeometry.slabRight) / 2f
-        drawStone(canvas, SlabTransform(s / 2f - center * scale, hy - StoneGeometry.horizonY * scale, scale), paused, palette)
         return bitmap
     }
 

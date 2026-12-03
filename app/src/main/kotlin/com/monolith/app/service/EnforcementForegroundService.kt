@@ -65,6 +65,12 @@ class EnforcementForegroundService : Service() {
 
     private val palette by lazy { HorizonPalette.from(this) }
 
+    // Every word and time this notification shows, in the language picked inside the app. On
+    // Android 13+ the platform owns that choice and attachBaseContext's wrap is a no-op, yet a
+    // service's context doesn't reliably carry it (the widget hit the same thing), so the text
+    // comes from wrapAlways, refreshed each post in case the language changed meanwhile.
+    private var localized: Context = this
+
     // Keeps the drawn session honest between state changes. It walks a breach's countdown down a
     // minute at a time and draws the last one at the moment the window closes -- so the
     // chronometer resumes the instant it's over even though nothing writes to the block-state
@@ -226,6 +232,7 @@ class EnforcementForegroundService : Service() {
     }
 
     private fun buildNotification(frame: Frame): Notification {
+        localized = AppLocale.wrapAlways(this)
         ensureChannel()
         val contentIntent = PendingIntent.getActivity(
             this,
@@ -237,16 +244,14 @@ class EnforcementForegroundService : Service() {
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val iconPx = (LARGE_ICON_DP * resources.displayMetrics.density).toInt().coerceAtLeast(1)
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             // Monolith's own mark rather than Android's stock padlock, and Pearl
             // for the tint the system applies to it. Notifications are the app's only presence
             // in the shade; borrowing a system glyph there gives that presence to no one.
             .setSmallIcon(R.drawable.ic_monolith_mark)
             .setColor(ContextCompat.getColor(this, R.color.monolith_pearl))
-            .setContentTitle(getString(if (frame.paused) R.string.enforcement_title_paused else R.string.enforcement_title_locked))
+            .setContentTitle(localized.getString(if (frame.paused) R.string.enforcement_title_paused else R.string.enforcement_title_locked))
             .setContentText(contentText(frame))
-            .setLargeIcon(HorizonRenderer.renderIcon(iconPx, frame.paused, palette))
             .setContentIntent(contentIntent)
             .setOngoing(true)
             // One quiet notification, re-posted often: never a sound, a buzz or a pop-up.
@@ -261,7 +266,7 @@ class EnforcementForegroundService : Service() {
         // Only while something is paused: a fresh builder every render means the action is gone
         // again on the first render after the pause ends, whether it ran out or was ended here.
         if (frame.paused) {
-            builder.addAction(0, getString(R.string.resume_blocking), resumePendingIntent())
+            builder.addAction(0, localized.getString(R.string.resume_blocking), resumePendingIntent())
         }
 
         val expiresAt = frame.status.expiresAtMillis
@@ -285,7 +290,7 @@ class EnforcementForegroundService : Service() {
 
     /** The collapsed row's one line. */
     private fun contentText(frame: Frame): String = when (val status = frame.status) {
-        EnforcementStatus.Enforcing -> resources.getQuantityString(
+        EnforcementStatus.Enforcing -> localized.resources.getQuantityString(
             R.plurals.enforcement_text_locked,
             frame.reaches,
             clockTime(frame.cycleStart),
@@ -293,9 +298,9 @@ class EnforcementForegroundService : Service() {
         )
         is EnforcementStatus.Bypass -> {
             val minutes = minutesLeft(status.expiresAtMillis, frame.now)
-            resources.getQuantityString(R.plurals.enforcement_text_bypass, minutes, minutes)
+            localized.resources.getQuantityString(R.plurals.enforcement_text_bypass, minutes, minutes)
         }
-        is EnforcementStatus.AppUnlocked -> getString(R.string.enforcement_text_unlocked, appLabel(status.packageName))
+        is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_text_unlocked, appLabel(status.packageName))
     }
 
     /**
@@ -318,9 +323,9 @@ class EnforcementForegroundService : Service() {
         views.setTextViewText(
             R.id.notification_label,
             when (val status = frame.status) {
-                EnforcementStatus.Enforcing -> getString(R.string.enforcement_label_locked)
-                is EnforcementStatus.Bypass -> getString(R.string.enforcement_label_bypass)
-                is EnforcementStatus.AppUnlocked -> getString(R.string.enforcement_label_unlocked, appLabel(status.packageName))
+                EnforcementStatus.Enforcing -> localized.getString(R.string.enforcement_label_locked)
+                is EnforcementStatus.Bypass -> localized.getString(R.string.enforcement_label_bypass)
+                is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_label_unlocked, appLabel(status.packageName))
             },
         )
 
@@ -340,28 +345,28 @@ class EnforcementForegroundService : Service() {
         )
 
         val since = clockTime(frame.cycleStart)
-        val pausedText = if (frame.pausedMillis < MINUTE_MILLIS) getString(R.string.enforcement_stat_none) else formatDuration(frame.pausedMillis)
+        val pausedText = if (frame.pausedMillis < MINUTE_MILLIS) localized.getString(R.string.enforcement_stat_none) else formatDuration(frame.pausedMillis)
         views.setContentDescription(
             R.id.notification_horizon,
-            getString(R.string.enforcement_horizon_description, since, pausedText, frame.reaches),
+            localized.getString(R.string.enforcement_horizon_description, since, pausedText, frame.reaches),
         )
         views.setTextViewText(R.id.notification_axis_start, since)
-        views.setTextViewText(R.id.notification_axis_end, getString(R.string.enforcement_axis_now))
+        views.setTextViewText(R.id.notification_axis_end, localized.getString(R.string.enforcement_axis_now))
 
         views.setTextViewText(R.id.notification_reached_value, frame.reaches.toString())
         views.setTextViewText(R.id.notification_paused_value, pausedText)
         views.setTextViewText(R.id.notification_today_value, formatDuration(frame.todayMillis))
         // Labels from this locale-wrapped context: the shade inflates the layout in the system's
         // language, which is not the one the user picked inside the app.
-        views.setTextViewText(R.id.notification_reached_label, getString(R.string.enforcement_stat_reached))
-        views.setTextViewText(R.id.notification_paused_label, getString(R.string.enforcement_stat_paused))
-        views.setTextViewText(R.id.notification_today_label, getString(R.string.enforcement_stat_today))
+        views.setTextViewText(R.id.notification_reached_label, localized.getString(R.string.enforcement_stat_reached))
+        views.setTextViewText(R.id.notification_paused_label, localized.getString(R.string.enforcement_stat_paused))
+        views.setTextViewText(R.id.notification_today_label, localized.getString(R.string.enforcement_stat_today))
 
         return views
     }
 
     /** A wall-clock time on the phone's 12- or 24-hour clock. */
-    private fun clockTime(millis: Long): String = DateFormat.getTimeFormat(this).format(Date(millis))
+    private fun clockTime(millis: Long): String = DateFormat.getTimeFormat(localized).format(Date(millis))
 
     /** Whole minutes left, rounded up: "in 1 min" until the very end, never "in 0 min". */
     private fun minutesLeft(expiresAtMillis: Long, now: Long): Int =
@@ -390,10 +395,10 @@ class EnforcementForegroundService : Service() {
     private fun ensureChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.enforcement_notification_channel),
+            localized.getString(R.string.enforcement_notification_channel),
             NotificationManager.IMPORTANCE_MIN,
         ).apply {
-            description = getString(R.string.enforcement_notification_channel_description)
+            description = localized.getString(R.string.enforcement_notification_channel_description)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -406,7 +411,6 @@ class EnforcementForegroundService : Service() {
         private const val MINUTE_MILLIS = 60_000L
 
         private const val ICON_DP = 32f
-        private const val LARGE_ICON_DP = 40f
 
         /** Reaches closer than this many pixels share one tick. */
         private const val TICK_GAP_PX = 6f
