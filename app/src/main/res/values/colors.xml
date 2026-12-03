@@ -22,4 +22,14 @@
          rule above the detail bands is the ink at 12%, matching the in-app Hairline and
          TimeSavedChartRenderer.TRACK_ALPHA. -->
     <color name="monolith_ink_hairline">#1F1B1D23</color>
+
+    <!-- The notification's horizon scene (HorizonRenderer). It carries its own night sky, so it
+         reads the same on a light or a dark shade; no night variants, as above. -->
+    <color name="monolith_sky_top">#0A0E1A</color>
+    <color name="monolith_sky_mid">#121A2E</color>
+    <color name="monolith_sky_low">#24304A</color>
+    <color name="monolith_sky_horizon">#3E4A66</color>
+    <color name="monolith_slab">#111626</color>
+    <color name="monolith_groove">#05070D</color>
+    <color name="monolith_cobalt_light">#8FA2F0</color>
 </resources>
