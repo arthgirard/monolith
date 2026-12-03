@@ -76,7 +76,7 @@ object SessionPortrait {
      * the running one begins is one unbroken hold, and drawing it as two would put a seam in the
      * bar exactly where nothing happened.
      */
-    private fun merge(ranges: List<Pair<Long, Long>>): List<Pair<Long, Long>> {
+    internal fun merge(ranges: List<Pair<Long, Long>>): List<Pair<Long, Long>> {
         if (ranges.isEmpty()) return emptyList()
         val sorted = ranges.sortedBy { it.first }
         val merged = mutableListOf(sorted.first())
