@@ -33,8 +33,11 @@ object WidgetShapes {
     /** A single row reads as a cut-off list, so the band waits until two fit. */
     const val MIN_APP_ROWS = 2
 
-    /** Below this height there's no room for the upright stone and a number under it. */
-    const val WIDE_BELOW_HEIGHT_DP = 100
+    /**
+     * Below this height the upright shapes would be cut off at the bottom: the stone's caption
+     * ends about 133dp down and the week's glass at 128dp. Their stone goes on its side instead.
+     */
+    const val WIDE_BELOW_HEIGHT_DP = 136
 
     /** Below this width the week's bars have no room; the sideways stone drops its label. */
     const val NARROW_BELOW_WIDTH_DP = 200

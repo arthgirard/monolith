@@ -26,6 +26,16 @@ class WidgetShapesTest {
     }
 
     @Test
+    fun `a squat 4x2 turns the stone sideways rather than cutting the glass off`() {
+        assertEquals(WidgetShape.STONE_WIDE, WidgetShapes.forSize(288, 120).shape)
+    }
+
+    @Test
+    fun `a squat 2x2 turns the stone sideways rather than cutting its caption off`() {
+        assertEquals(WidgetShape.STONE_WIDE, WidgetShapes.forSize(140, 120).shape)
+    }
+
+    @Test
     fun `a 4x2 is the week`() {
         assertEquals(WidgetLayout(WidgetShape.WEEK, appRows = 0, showLabel = true), WidgetShapes.forSize(288, 148))
     }
