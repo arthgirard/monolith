@@ -25,8 +25,8 @@ turn blocking off: getting up to find the tag is the point.
     <td><img src="assets/screenshots/friends.png" alt="Friends board" width="200"></td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/apps.png" alt="App list" width="200"></td>
-    <td><img src="assets/screenshots/strictness.png" alt="Strictness" width="200"></td>
+    <td><img src="assets/screenshots/settings.png" alt="Settings" width="200"></td>
+    <td><img src="assets/screenshots/code-breaker.png" alt="Code breaker" width="200"></td>
     <td><img src="assets/screenshots/schedules.png" alt="Schedules" width="200"></td>
     <td><img src="assets/screenshots/widget.png" alt="Home screen widget" width="200"></td>
   </tr>
