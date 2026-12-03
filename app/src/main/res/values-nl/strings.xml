@@ -67,9 +67,10 @@
     <string name="more_options_cta">Meer opties</string>
     <string name="manage_apps_cta">Geblokkeerde apps</string>
     <string name="manage_important_people_cta">Belangrijke mensen</string>
-    <string name="bypass_confirm_title">15 minuten ontgrendelen?</string>
-    <string name="bypass_confirm_body">Dit zet Monolith 15 minuten uit. U krijgt één ontgrendeling per blok; uw tag zet hem terug. Alleen gebruiken als u de tag kwijt bent.</string>
-    <string name="bypass_confirm_start">Ontgrendelen</string>
+    <string name="bypass_confirm_title">Uw tag ontgrendelt Monolith</string>
+    <string name="bypass_confirm_body">Is hij niet binnen bereik, dan kunt u 15 minuten ontgrendelen, één keer per blok. Uw tag zet dat terug.</string>
+    <string name="bypass_confirm_start">15 min ontgrendelen</string>
+    <string name="bypass_keep_going">Doorgaan</string>
     <string name="cancel">Annuleren</string>
     <string name="save">Opslaan</string>
 
@@ -357,7 +358,7 @@
     <string name="tab_friends">Vrienden</string>
     <string name="home_ready_title">Klaar wanneer jij het bent</string>
     <string name="home_locked_title">Gefocust</string>
-    <string name="home_emergency_prompt">Moet je eruit?</string>
+    <string name="home_emergency_prompt">Tag kwijt?</string>
     <string name="home_emergency_action">Noodontgrendeling</string>
     <string name="home_lock_in_cta">Beginnen</string>
     <plurals name="streak_days">

@@ -9,10 +9,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.glass.PlainIconButton
 import com.monolith.app.ui.components.glass.SceneBox
@@ -204,22 +207,27 @@ fun HomeScreen(
         }
     }
 
+    // The tag is the way out, so the dialog leads with it: staying is the bright choice and the
+    // bypass the quiet one.
     if (showBypassConfirm) {
         GlassAlertDialog(
             onDismissRequest = { showBypassConfirm = false },
             title = { Text(stringResource(R.string.bypass_confirm_title)) },
             text = { Text(stringResource(R.string.bypass_confirm_body)) },
             confirmButton = {
+                TextButton(onClick = { showBypassConfirm = false }) {
+                    Text(stringResource(R.string.bypass_keep_going))
+                }
+            },
+            dismissButton = {
                 TextButton(onClick = {
                     viewModel.startEmergencyBypass()
                     showBypassConfirm = false
                 }) {
-                    Text(stringResource(R.string.bypass_confirm_start))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBypassConfirm = false }) {
-                    Text(stringResource(R.string.cancel))
+                    Text(
+                        stringResource(R.string.bypass_confirm_start),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    )
                 }
             },
         )
@@ -351,35 +359,64 @@ private fun HoldRing(color: Color) {
 }
 
 /**
- * While locked in, the way out stays quiet: a small text link, not a button. The question is
- * muted and only the action carries the error red (as Leave group does), so it can be found
- * without calling out. Once the bypass is spent the rule takes its place, in plain grey, so the
- * escape never just disappears without a word.
+ * While locked in, the way out stays quiet: one muted line that asks about the only real reason
+ * to use it, a lost tag, so nobody with a tag in reach reads it as an offer. The action is told
+ * apart by a faint dotted underline, not a colour. Once the bypass is spent the rule takes its
+ * place, so the escape never just disappears without a word.
  */
 @Composable
 private fun EmergencyLine(showLink: Boolean, showSpentCaption: Boolean, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
     when {
-        showLink -> Text(
-            buildAnnotatedString {
-                append(stringResource(R.string.home_emergency_prompt))
-                append(' ')
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) {
-                    append(stringResource(R.string.home_emergency_action))
-                }
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = muted,
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onClick)
-                .padding(vertical = 12.dp),
-        )
+        showLink -> {
+            val prompt = stringResource(R.string.home_emergency_prompt)
+            val text = "$prompt ${stringResource(R.string.home_emergency_action)}"
+            val actionStart = prompt.length + 1
+            val dots = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f)
+            var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                onTextLayout = { layout = it },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 12.dp)
+                    .drawBehind { layout?.let { dottedUnderline(it, actionStart, text.length, dots) } },
+            )
+        }
         showSpentCaption -> Text(
             stringResource(R.string.bypass_used_caption),
             style = MaterialTheme.typography.bodySmall,
             color = muted,
             modifier = Modifier.padding(vertical = 12.dp),
+        )
+    }
+}
+
+/** Round dots under [start, end) of the text, line by line, so a wrapped action stays marked. */
+private fun DrawScope.dottedUnderline(layout: TextLayoutResult, start: Int, end: Int, color: Color) {
+    if (start >= end) return
+    val effect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 3.dp.toPx()))
+    val drop = 3.dp.toPx()
+    // Lines share one height, so each baseline sits as far below its top as the first one does.
+    val baselineInLine = layout.firstBaseline - layout.getLineTop(0)
+    for (line in layout.getLineForOffset(start)..layout.getLineForOffset(end - 1)) {
+        val lineEnd = layout.getLineEnd(line, visibleEnd = true)
+        val from = maxOf(start, layout.getLineStart(line))
+        val to = minOf(end, lineEnd)
+        if (from >= to) continue
+        val x1 = layout.getHorizontalPosition(from, usePrimaryDirection = true)
+        val x2 = if (to == lineEnd) layout.getLineRight(line) else layout.getHorizontalPosition(to, usePrimaryDirection = true)
+        val y = layout.getLineTop(line) + baselineInLine + drop
+        drawLine(
+            color,
+            Offset(minOf(x1, x2), y),
+            Offset(maxOf(x1, x2), y),
+            strokeWidth = 1.dp.toPx(),
+            cap = StrokeCap.Round,
+            pathEffect = effect,
         )
     }
 }

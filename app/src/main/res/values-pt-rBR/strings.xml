@@ -67,9 +67,10 @@
     <string name="more_options_cta">Mais opções</string>
     <string name="manage_apps_cta">Apps bloqueados</string>
     <string name="manage_important_people_cta">Pessoas importantes</string>
-    <string name="bypass_confirm_title">Desbloquear 15 minutos?</string>
-    <string name="bypass_confirm_body">Isso desliga o Monolith por 15 minutos. Você só tem um desbloqueio por bloqueio; aproxime a tag para zerar. Use só se perdeu a tag.</string>
-    <string name="bypass_confirm_start">Desbloquear</string>
+    <string name="bypass_confirm_title">Sua tag desbloqueia o Monolith</string>
+    <string name="bypass_confirm_body">Se ela não estiver por perto, você pode desbloquear por 15 minutos, uma vez por bloqueio. Aproximar a tag zera isso.</string>
+    <string name="bypass_confirm_start">Desbloquear 15 min</string>
+    <string name="bypass_keep_going">Continuar</string>
     <string name="cancel">Cancelar</string>
     <string name="save">Salvar</string>
 
@@ -360,7 +361,7 @@
     <string name="tab_friends">Amigos</string>
     <string name="home_ready_title">Quando você quiser</string>
     <string name="home_locked_title">Focado</string>
-    <string name="home_emergency_prompt">Precisa sair?</string>
+    <string name="home_emergency_prompt">Perdeu a tag?</string>
     <string name="home_emergency_action">Desbloqueio de emergência</string>
     <string name="home_lock_in_cta">Começar</string>
     <plurals name="streak_days">

@@ -67,9 +67,10 @@
     <string name="more_options_cta">More options</string>
     <string name="manage_apps_cta">Blocked apps</string>
     <string name="manage_important_people_cta">Important people</string>
-    <string name="bypass_confirm_title">Start 15-minute bypass?</string>
-    <string name="bypass_confirm_body">This temporarily disables Monolith for 15 minutes. You only get one bypass per lock, tap your tag to reset it. Use only if you\'ve lost your tag.</string>
-    <string name="bypass_confirm_start">Start bypass</string>
+    <string name="bypass_confirm_title">Your tag unlocks Monolith</string>
+    <string name="bypass_confirm_body">If it\'s out of reach, you can bypass for 15 minutes, once per lock. Tapping your tag resets it.</string>
+    <string name="bypass_confirm_start">Bypass 15 min</string>
+    <string name="bypass_keep_going">Keep going</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="copyright_notice" translatable="false">© Arthur Girard 2026</string>
@@ -361,7 +362,7 @@
     <string name="home_wordmark" translatable="false">monolith</string>
     <string name="home_ready_title">Ready when you are</string>
     <string name="home_locked_title">Locked in</string>
-    <string name="home_emergency_prompt">Need out?</string>
+    <string name="home_emergency_prompt">Lost your tag?</string>
     <string name="home_emergency_action">Emergency bypass</string>
     <string name="home_lock_in_cta">Lock in</string>
     <plurals name="streak_days">

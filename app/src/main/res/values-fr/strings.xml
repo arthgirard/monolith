@@ -67,9 +67,10 @@
     <string name="more_options_cta">Plus d\'options</string>
     <string name="manage_apps_cta">Apps bloquées</string>
     <string name="manage_important_people_cta">Personnes importantes</string>
-    <string name="bypass_confirm_title">Lancer 15 minutes de déblocage ?</string>
-    <string name="bypass_confirm_body">Monolith se désactive pendant 15 minutes. Un seul déblocage par verrouillage, approchez votre tag pour le réarmer. À n\'utiliser que si vous avez perdu votre tag.</string>
-    <string name="bypass_confirm_start">Lancer</string>
+    <string name="bypass_confirm_title">Votre tag déverrouille Monolith</string>
+    <string name="bypass_confirm_body">S\'il est hors de portée, vous pouvez débloquer 15 minutes, une fois par verrouillage. Approcher votre tag le réarme.</string>
+    <string name="bypass_confirm_start">Débloquer 15 min</string>
+    <string name="bypass_keep_going">Continuer</string>
     <string name="cancel">Annuler</string>
     <string name="save">Enregistrer</string>
 
@@ -360,7 +361,7 @@
     <string name="tab_friends">Amis</string>
     <string name="home_ready_title">Quand tu veux</string>
     <string name="home_locked_title">Concentré</string>
-    <string name="home_emergency_prompt">Besoin de sortir ?</string>
+    <string name="home_emergency_prompt">Tag perdu ?</string>
     <string name="home_emergency_action">Déblocage d\'urgence</string>
     <string name="home_lock_in_cta">Commencer</string>
     <plurals name="streak_days">

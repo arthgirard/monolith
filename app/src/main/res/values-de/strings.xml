@@ -67,9 +67,10 @@
     <string name="more_options_cta">Mehr Optionen</string>
     <string name="manage_apps_cta">Gesperrte Apps</string>
     <string name="manage_important_people_cta">Wichtige Personen</string>
-    <string name="bypass_confirm_title">15-Minuten-Freigabe starten?</string>
-    <string name="bypass_confirm_body">Das schaltet Monolith für 15 Minuten ab. Sie bekommen nur eine Freigabe pro Sperre, der Tag setzt sie zurück. Nutzen Sie sie nur, wenn Sie Ihren Tag verloren haben.</string>
-    <string name="bypass_confirm_start">Freigabe starten</string>
+    <string name="bypass_confirm_title">Ihr Tag entsperrt Monolith</string>
+    <string name="bypass_confirm_body">Ist er nicht griffbereit, können Sie 15 Minuten freigeben, einmal pro Sperre. Ihr Tag setzt das zurück.</string>
+    <string name="bypass_confirm_start">15 Min. freigeben</string>
+    <string name="bypass_keep_going">Weitermachen</string>
     <string name="cancel">Abbrechen</string>
     <string name="save">Speichern</string>
 
@@ -357,7 +358,7 @@
     <string name="tab_friends">Freunde</string>
     <string name="home_ready_title">Bereit, wenn du es bist</string>
     <string name="home_locked_title">Fokussiert</string>
-    <string name="home_emergency_prompt">Musst du raus?</string>
+    <string name="home_emergency_prompt">Tag verloren?</string>
     <string name="home_emergency_action">Notfall-Freigabe</string>
     <string name="home_lock_in_cta">Loslegen</string>
     <plurals name="streak_days">

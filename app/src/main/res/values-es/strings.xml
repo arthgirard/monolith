@@ -67,9 +67,10 @@
     <string name="more_options_cta">Más opciones</string>
     <string name="manage_apps_cta">Apps bloqueadas</string>
     <string name="manage_important_people_cta">Personas importantes</string>
-    <string name="bypass_confirm_title">¿Desbloquear 15 minutos?</string>
-    <string name="bypass_confirm_body">Esto apaga Monolith durante 15 minutos. Solo tiene un desbloqueo por bloqueo; toque su etiqueta para reiniciarlo. Úselo solo si ha perdido la etiqueta.</string>
-    <string name="bypass_confirm_start">Desbloquear</string>
+    <string name="bypass_confirm_title">Su etiqueta desbloquea Monolith</string>
+    <string name="bypass_confirm_body">Si no la tiene a mano, puede desbloquear 15 minutos, una vez por bloqueo. Al tocar su etiqueta se reinicia.</string>
+    <string name="bypass_confirm_start">Desbloquear 15 min</string>
+    <string name="bypass_keep_going">Seguir</string>
     <string name="cancel">Cancelar</string>
     <string name="save">Guardar</string>
 
@@ -360,7 +361,7 @@
     <string name="tab_friends">Amigos</string>
     <string name="home_ready_title">Cuando quieras</string>
     <string name="home_locked_title">Concentrado</string>
-    <string name="home_emergency_prompt">¿Necesitas salir?</string>
+    <string name="home_emergency_prompt">¿Perdiste tu etiqueta?</string>
     <string name="home_emergency_action">Desbloqueo de emergencia</string>
     <string name="home_lock_in_cta">Empezar</string>
     <plurals name="streak_days">
