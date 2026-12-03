@@ -1,6 +1,9 @@
 package com.monolith.app.ui.friends
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -70,6 +73,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -131,6 +135,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 private const val MIN_REFRESH_SPIN_MILLIS = 800L
+
+/** A board that lands within this never shows the spinner, so a quick load doesn't flash one. */
+private const val BOARD_SPINNER_DELAY_MILLIS = 250
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -302,7 +309,13 @@ fun FriendsScreen(
                                         label = { stringResource(windowLabelRes(it)) },
                                         onSelect = viewModel::selectWindow,
                                     )
-                                    BoardContent(uiState, group, viewModel, onOpenApps = { row -> viewModel.showApps(row); onOpenApps() })
+                                    BoardContent(
+                                        uiState,
+                                        group,
+                                        viewModel,
+                                        pulling = pull.isRefreshing,
+                                        onOpenApps = { row -> viewModel.showApps(row); onOpenApps() },
+                                    )
                                 }
                             }
                         }
@@ -493,7 +506,24 @@ internal fun ShareToggles(share: ShareSettings, busy: Boolean, failed: Boolean, 
 }
 
 @Composable
-private fun BoardContent(uiState: FriendsUiState, group: GroupInfo, viewModel: FriendsViewModel, onOpenApps: (BoardRow) -> Unit) {
+private fun BoardContent(
+    uiState: FriendsUiState,
+    group: GroupInfo,
+    viewModel: FriendsViewModel,
+    pulling: Boolean,
+    onOpenApps: (BoardRow) -> Unit,
+) {
+    // The first fetch of a board, before any row: hold its place. A pull already shows its own spinner.
+    AnimatedVisibility(
+        visible = uiState.boardStatus == BoardStatus.LOADING && uiState.rows.isEmpty() && !pulling,
+        enter = fadeIn(tween(durationMillis = 300, delayMillis = BOARD_SPINNER_DELAY_MILLIS)),
+        // The rows take this place as they land; a fading spinner would push them down meanwhile.
+        exit = ExitTransition.None,
+    ) {
+        Box(Modifier.fillMaxWidth().height(BoardLoadingHeight), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
+        }
+    }
     if (uiState.boardStatus == BoardStatus.FAILED) {
         Text(stringResource(R.string.friends_board_failed))
         OutlinedButton(onClick = { viewModel.refresh() }) { Text(stringResource(R.string.friends_retry)) }
@@ -567,6 +597,7 @@ private fun AloneCard(inviteCode: String) {
 }
 
 private val RankWidth = 28.dp
+private val BoardLoadingHeight = 120.dp
 
 /**
  * One member: rank, name, the live dot, time. One muted line under the name carries what the old
