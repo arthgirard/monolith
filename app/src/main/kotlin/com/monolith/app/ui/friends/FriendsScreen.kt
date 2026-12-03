@@ -462,16 +462,28 @@ private fun JoinContent(busy: Boolean, knownName: String, viewModel: FriendsView
 }
 
 @Composable
-internal fun ShareToggles(share: ShareSettings, enabled: Boolean, onChange: (ShareSettings) -> Unit) {
+internal fun ShareToggles(share: ShareSettings, busy: Boolean, failed: Boolean, onChange: (ShareSettings) -> Unit) {
+    // The switches stay enabled while a save is in flight: disabled switches recolor so that
+    // on reads as off, and every row would flash inverted for the length of the request.
+    // The tapped row shows its new value at once. It follows [share] again when the saved
+    // value lands (busy clears a moment before that) or when the save fails.
+    var shown by remember { mutableStateOf(share) }
+    LaunchedEffect(share, failed) { shown = share }
+    val set: (ShareSettings) -> Unit = { next ->
+        if (!busy) {
+            shown = next
+            onChange(next)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroup {
-            SettingsToggleRow(stringResource(R.string.friends_share_saved), share.saved, { onChange(share.copy(saved = it)) }, enabled)
+            SettingsToggleRow(stringResource(R.string.friends_share_saved), shown.saved, { set(shown.copy(saved = it)) })
             SettingsDivider(startInset = 0.dp)
-            SettingsToggleRow(stringResource(R.string.friends_share_streak), share.streak, { onChange(share.copy(streak = it)) }, enabled)
+            SettingsToggleRow(stringResource(R.string.friends_share_streak), shown.streak, { set(shown.copy(streak = it)) })
             SettingsDivider(startInset = 0.dp)
-            SettingsToggleRow(stringResource(R.string.friends_share_pauses), share.pauses, { onChange(share.copy(pauses = it)) }, enabled)
+            SettingsToggleRow(stringResource(R.string.friends_share_pauses), shown.pauses, { set(shown.copy(pauses = it)) })
             SettingsDivider(startInset = 0.dp)
-            SettingsToggleRow(stringResource(R.string.friends_share_apps), share.apps, { onChange(share.copy(apps = it)) }, enabled)
+            SettingsToggleRow(stringResource(R.string.friends_share_apps), shown.apps, { set(shown.copy(apps = it)) })
         }
         Text(
             stringResource(R.string.friends_share_caption),

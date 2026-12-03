@@ -73,7 +73,7 @@ fun GroupSheet(
             GroupNameField(group, busy, onRenameGroup)
 
             SectionHeader(stringResource(R.string.friends_share_heading_group))
-            ShareToggles(group.share, enabled = !busy, onChange = onShareChange)
+            ShareToggles(group.share, busy = busy, failed = message != null, onChange = onShareChange)
 
             TextButton(
                 onClick = { confirmLeave = true },
