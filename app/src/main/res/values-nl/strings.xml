@@ -225,18 +225,32 @@
     <string name="tap_overlay_no_tag_linked_body">Koppel er een vanaf het startscherm.</string>
 
     <!-- Enforcement foreground notification -->
-    <string name="enforcement_notification_channel">Monolith actief</string>
-    <string name="enforcement_notification_title">Monolith staat aan</string>
-    <string name="enforcement_notification_body">Houd uw tag ertegen om te stoppen.</string>
-    <string name="enforcement_notification_body_paused">Gepauzeerd · noodontgrendeling</string>
-    <string name="enforcement_notification_body_paused_unlock">Gepauzeerd · een app is open</string>
-    <string name="enforcement_notification_body_paused_unlock_app">Gepauzeerd · %1$s is open</string>
-    <string name="resume_blocking">Blokkeren hervatten</string>
+    <string name="enforcement_notification_channel">Gefocust</string>
+    <string name="resume_blocking">Nu hervatten</string>
     <string name="resume_short">Hervatten</string>
     <string name="home_pause_bypass">Ontgrendeling · %1$s</string>
     <string name="home_pause_unlock">%1$s ontgrendeld · %2$s</string>
-    <string name="enforcement_notification_state_held">Blokkeert</string>
-    <string name="enforcement_notification_channel_description">De vaste, stille melding die Android eist zolang Monolith blokkeert.</string>
+    <string name="enforcement_notification_channel_description">De stille melding die Android vereist zolang je gefocust bent.</string>
+    <string name="enforcement_title_locked">Gefocust</string>
+    <string name="enforcement_title_paused">Gepauzeerd</string>
+    <plurals name="enforcement_text_locked">
+        <item quantity="one">Sinds %1$s · %2$d poging</item>
+        <item quantity="other">Sinds %1$s · %2$d pogingen</item>
+    </plurals>
+    <plurals name="enforcement_text_bypass">
+        <item quantity="one">Weer op slot over %1$d min</item>
+        <item quantity="other">Weer op slot over %1$d min</item>
+    </plurals>
+    <string name="enforcement_text_unlocked">%1$s is ontgrendeld</string>
+    <string name="enforcement_label_locked">gefocust</string>
+    <string name="enforcement_label_bypass">tot het weer op slot gaat</string>
+    <string name="enforcement_label_unlocked">tot %1$s weer op slot gaat</string>
+    <string name="enforcement_stat_reached">pogingen</string>
+    <string name="enforcement_stat_paused">gepauzeerd</string>
+    <string name="enforcement_stat_today">vandaag</string>
+    <string name="enforcement_stat_none">geen</string>
+    <string name="enforcement_axis_now">nu</string>
+    <string name="enforcement_horizon_description">Gefocust sinds %1$s. %2$s gepauzeerd. %3$d pogingen om een geblokkeerde app te openen.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Status van Monolith</string>

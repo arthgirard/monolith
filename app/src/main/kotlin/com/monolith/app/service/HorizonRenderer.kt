@@ -12,6 +12,9 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import com.monolith.app.R
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.StonePoint
@@ -62,6 +65,10 @@ object HorizonRenderer {
     private const val SLAB_HEIGHT = 0.47f
     private const val PAUSED_LIGHT_ALPHA = 0.32f
 
+    /** 16dp on the 104dp-tall view, and 10dp on the 40dp icon, as a fraction of height. */
+    private const val SCENE_CORNER = 16f / 104f
+    private const val ICON_CORNER = 10f / 40f
+
     fun renderScene(
         widthPx: Int,
         heightPx: Int,
@@ -72,8 +79,9 @@ object HorizonRenderer {
     ): Bitmap {
         val w = widthPx.toFloat()
         val h = heightPx.toFloat()
-        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(widthPx, heightPx)
         val canvas = Canvas(bitmap)
+        roundCorners(canvas, w, h, h * SCENE_CORNER)
         val hy = h * HORIZON
         drawSky(canvas, w, h, hy, palette)
 
@@ -92,14 +100,23 @@ object HorizonRenderer {
 
     fun renderIcon(sizePx: Int, paused: Boolean, palette: HorizonPalette): Bitmap {
         val s = sizePx.toFloat()
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(sizePx, sizePx)
         val canvas = Canvas(bitmap)
+        roundCorners(canvas, s, s, s * ICON_CORNER)
         val hy = s * 0.85f
         drawSky(canvas, s, s, hy, palette)
         val scale = s * 0.62f / (StoneGeometry.horizonY - StoneGeometry.slabTop)
         val center = (StoneGeometry.slabLeft + StoneGeometry.slabRight) / 2f
         drawStone(canvas, SlabTransform(s / 2f - center * scale, hy - StoneGeometry.horizonY * scale, scale), paused, palette)
         return bitmap
+    }
+
+    /**
+     * Baked into the bitmap rather than asked of the view: outline clipping on a RemoteViews view
+     * needs API 31, and transparent corners show the notification's own surface on any version.
+     */
+    private fun roundCorners(canvas: Canvas, w: Float, h: Float, radius: Float) {
+        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW) })
     }
 
     private class SlabTransform(val dx: Float, val dy: Float, val scale: Float) {
@@ -131,8 +148,8 @@ object HorizonRenderer {
 
     /**
      * Held stretches lit, pauses dark, the pause running now dashed. A pause narrower than
-     * [minCut] is widened, taking its pixels from the holds either side, for the same reason
-     * [SessionPortraitRenderer] does: a session must never read as unbroken when it wasn't.
+     * [minCut] is widened, taking its pixels from the holds either side, because a session must
+     * never read as unbroken when it wasn't.
      */
     private fun drawTimeline(
         canvas: Canvas,
@@ -219,8 +236,13 @@ object HorizonRenderer {
     private fun drawStone(canvas: Canvas, g: SlabTransform, paused: Boolean, palette: HorizonPalette) {
         drawHorizonLight(canvas, g, if (paused) 0.35f else 1f, palette)
 
-        canvas.save()
-        canvas.clipRect(g.x(StoneGeometry.slabLeft), g.y(StoneGeometry.slabTop), g.x(StoneGeometry.slabRight), g.y(StoneGeometry.horizonY))
+        canvas.withClip(g.x(StoneGeometry.slabLeft), g.y(StoneGeometry.slabTop), g.x(StoneGeometry.slabRight), g.y(StoneGeometry.horizonY)) {
+            drawSlab(this, g, paused, palette)
+        }
+    }
+
+    /** The slab's face, its carved groove and the light in it, inside the slab's clip. */
+    private fun drawSlab(canvas: Canvas, g: SlabTransform, paused: Boolean, palette: HorizonPalette) {
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.slab }
         canvas.drawRect(g.x(StoneGeometry.slabLeft), g.y(StoneGeometry.slabTop), g.x(StoneGeometry.slabRight), g.y(StoneGeometry.horizonY), fill)
 
@@ -246,7 +268,6 @@ object HorizonRenderer {
         canvas.drawPath(spiral, stroke(lightPx, withAlpha(palette.pearl, alpha)))
 
         if (!paused) drawCore(canvas, g)
-        canvas.restore()
     }
 
     private fun drawCore(canvas: Canvas, g: SlabTransform) {
@@ -279,11 +300,10 @@ object HorizonRenderer {
             floatArrayOf(0f, 0.55f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.save()
-        canvas.translate(cx, cy)
-        canvas.scale(1f, 5f / 70f)
-        canvas.drawCircle(0f, 0f, rx, paint)
-        canvas.restore()
+        canvas.withTranslation(cx, cy) {
+            scale(1f, 5f / 70f)
+            drawCircle(0f, 0f, rx, paint)
+        }
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int =

@@ -225,18 +225,32 @@
     <string name="tap_overlay_no_tag_linked_body">Auf dem Startbildschirm verknüpfen.</string>
 
     <!-- Enforcement foreground notification -->
-    <string name="enforcement_notification_channel">Monolith aktiv</string>
-    <string name="enforcement_notification_title">Monolith ist aktiv</string>
-    <string name="enforcement_notification_body">Tag antippen, um zu stoppen.</string>
-    <string name="enforcement_notification_body_paused">Pausiert · Notfall-Freigabe</string>
-    <string name="enforcement_notification_body_paused_unlock">Pausiert · eine App ist offen</string>
-    <string name="enforcement_notification_body_paused_unlock_app">Pausiert · %1$s ist offen</string>
-    <string name="resume_blocking">Blockieren fortsetzen</string>
+    <string name="enforcement_notification_channel">Fokussiert</string>
+    <string name="resume_blocking">Jetzt fortsetzen</string>
     <string name="resume_short">Fortsetzen</string>
     <string name="home_pause_bypass">Freigabe · %1$s</string>
     <string name="home_pause_unlock">%1$s entsperrt · %2$s</string>
-    <string name="enforcement_notification_state_held">Blockiert</string>
-    <string name="enforcement_notification_channel_description">Die dauerhafte, stumme Benachrichtigung, die Android verlangt, solange Monolith blockiert.</string>
+    <string name="enforcement_notification_channel_description">Die stille Benachrichtigung, die Android verlangt, solange du fokussiert bist.</string>
+    <string name="enforcement_title_locked">Fokussiert</string>
+    <string name="enforcement_title_paused">Pausiert</string>
+    <plurals name="enforcement_text_locked">
+        <item quantity="one">Seit %1$s · %2$d-mal gegriffen</item>
+        <item quantity="other">Seit %1$s · %2$d-mal gegriffen</item>
+    </plurals>
+    <plurals name="enforcement_text_bypass">
+        <item quantity="one">Sperrt wieder in %1$d Min.</item>
+        <item quantity="other">Sperrt wieder in %1$d Min.</item>
+    </plurals>
+    <string name="enforcement_text_unlocked">%1$s ist entsperrt</string>
+    <string name="enforcement_label_locked">fokussiert</string>
+    <string name="enforcement_label_bypass">bis es wieder sperrt</string>
+    <string name="enforcement_label_unlocked">bis %1$s wieder sperrt</string>
+    <string name="enforcement_stat_reached">gegriffen</string>
+    <string name="enforcement_stat_paused">pausiert</string>
+    <string name="enforcement_stat_today">heute</string>
+    <string name="enforcement_stat_none">keine</string>
+    <string name="enforcement_axis_now">jetzt</string>
+    <string name="enforcement_horizon_description">Fokussiert seit %1$s. Pausiert für %2$s. %3$d-mal nach einer gesperrten App gegriffen.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Monolith-Status</string>

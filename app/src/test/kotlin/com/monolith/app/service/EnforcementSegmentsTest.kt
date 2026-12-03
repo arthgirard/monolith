@@ -1,6 +1,5 @@
 package com.monolith.app.service
 
-import com.monolith.app.domain.model.AppUnlock
 import com.monolith.app.domain.model.BlockState
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,47 +9,6 @@ class EnforcementSegmentsTest {
     private val now = 1_700_000_000_000L
     private val app = "com.example.blocked"
     private val other = "com.example.other"
-
-    @Test
-    fun `enforcing has no countdown row`() {
-        assertEquals(null, EnforcementSegments.rowFor(EnforcementStatus.Enforcing, now))
-    }
-
-    @Test
-    fun `a whole bypass lights every minute of it`() {
-        val status = EnforcementStatus.Bypass(now + BlockState.BYPASS_DURATION_MILLIS)
-
-        assertEquals(SegmentRow(total = 15, lit = 15), EnforcementSegments.rowFor(status, now))
-    }
-
-    @Test
-    fun `a whole app unlock lights every minute of it`() {
-        val status = EnforcementStatus.AppUnlocked(app, now + AppUnlock.DURATION_MILLIS)
-
-        assertEquals(SegmentRow(total = 5, lit = 5), EnforcementSegments.rowFor(status, now))
-    }
-
-    @Test
-    fun `a part-used minute still burns its segment`() {
-        // 3m01s left is still into the fourth minute, and rounding down would put the row a whole
-        // minute ahead of the countdown beside it.
-        val status = EnforcementStatus.AppUnlocked(app, now + 181_000L)
-
-        assertEquals(4, EnforcementSegments.rowFor(status, now)?.lit)
-    }
-
-    @Test
-    fun `the row is empty at expiry and never negative past it`() {
-        assertEquals(0, EnforcementSegments.rowFor(EnforcementStatus.Bypass(now), now)?.lit)
-        assertEquals(0, EnforcementSegments.rowFor(EnforcementStatus.Bypass(now - 60_000L), now)?.lit)
-    }
-
-    @Test
-    fun `an expiry further out than its window clamps to the row's length`() {
-        val status = EnforcementStatus.AppUnlocked(app, now + AppUnlock.DURATION_MILLIS * 3)
-
-        assertEquals(SegmentRow(total = 5, lit = 5), EnforcementSegments.rowFor(status, now))
-    }
 
     @Test
     fun `a running bypass outranks an app unlock`() {

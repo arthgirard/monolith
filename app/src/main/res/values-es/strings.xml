@@ -225,18 +225,32 @@
     <string name="tap_overlay_no_tag_linked_body">Vincule una desde el inicio.</string>
 
     <!-- Enforcement foreground notification -->
-    <string name="enforcement_notification_channel">Monolith activo</string>
-    <string name="enforcement_notification_title">Monolith está activo</string>
-    <string name="enforcement_notification_body">Toque su etiqueta para parar.</string>
-    <string name="enforcement_notification_body_paused">En pausa · desbloqueo de urgencia</string>
-    <string name="enforcement_notification_body_paused_unlock">En pausa · una app está abierta</string>
-    <string name="enforcement_notification_body_paused_unlock_app">En pausa · %1$s está abierta</string>
-    <string name="resume_blocking">Reanudar bloqueo</string>
+    <string name="enforcement_notification_channel">Concentrado</string>
+    <string name="resume_blocking">Reanudar ahora</string>
     <string name="resume_short">Reanudar</string>
     <string name="home_pause_bypass">Desbloqueo · %1$s</string>
     <string name="home_pause_unlock">%1$s desbloqueada · %2$s</string>
-    <string name="enforcement_notification_state_held">Bloqueando</string>
-    <string name="enforcement_notification_channel_description">La notificación permanente y silenciosa que Android exige mientras Monolith bloquea.</string>
+    <string name="enforcement_notification_channel_description">La notificación silenciosa que Android exige mientras estás concentrado.</string>
+    <string name="enforcement_title_locked">Concentrado</string>
+    <string name="enforcement_title_paused">En pausa</string>
+    <plurals name="enforcement_text_locked">
+        <item quantity="one">Desde las %1$s · %2$d intento</item>
+        <item quantity="other">Desde las %1$s · %2$d intentos</item>
+    </plurals>
+    <plurals name="enforcement_text_bypass">
+        <item quantity="one">Se bloquea de nuevo en %1$d min</item>
+        <item quantity="other">Se bloquea de nuevo en %1$d min</item>
+    </plurals>
+    <string name="enforcement_text_unlocked">%1$s está desbloqueada</string>
+    <string name="enforcement_label_locked">concentrado</string>
+    <string name="enforcement_label_bypass">hasta que se bloquee de nuevo</string>
+    <string name="enforcement_label_unlocked">hasta que %1$s se bloquee de nuevo</string>
+    <string name="enforcement_stat_reached">intentos</string>
+    <string name="enforcement_stat_paused">en pausa</string>
+    <string name="enforcement_stat_today">hoy</string>
+    <string name="enforcement_stat_none">nada</string>
+    <string name="enforcement_axis_now">ahora</string>
+    <string name="enforcement_horizon_description">Concentrado desde las %1$s. En pausa durante %2$s. %3$d intentos de abrir una app bloqueada.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Estado de Monolith</string>

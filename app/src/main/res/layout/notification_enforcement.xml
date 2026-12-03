@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The expanded body of the ongoing enforcement notification. DecoratedCustomViewStyle supplies
-    the header around this, which is where the chronometer keeps ticking, so nothing here draws a
-    time. Only ImageView, TextView and LinearLayout: RemoteViews inflates nothing else.
+    The expanded body of the ongoing notification: the session horizon. DecoratedCustomViewStyle
+    supplies the header around this (icon, app name, its own small chronometer, the expand
+    chevron). Only views RemoteViews inflates: LinearLayout, ImageView, TextView, Chronometer.
 
-    No background and no horizontal padding: the notification template owns both. Text colours come
-    from androidx's notification text appearances, which exist for exactly this case and follow the
-    shade on every version; the segment strip carries its own baked colours for the same reason.
+    No background and no horizontal padding: the template owns both. Text takes androidx's
+    notification text appearances, which follow the shade on every version. The horizon is one
+    bitmap with its own night sky, so it reads the same on a light or a dark shade.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingTop="2dp"
-    android:paddingBottom="12dp">
+    android:paddingBottom="8dp">
 
+    <!--
+        The big timer and what it is counting. Nothing sits at the far right: the expand chevron
+        owns the template's top-right corner.
+    -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:baselineAligned="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <!-- The unlocked app's own icon, so the exception names itself. Gone in every other state. -->
         <ImageView
@@ -30,45 +36,149 @@
             android:importantForAccessibility="no"
             android:visibility="gone" />
 
-        <!--
-            Nothing sits to the right of this: the expand chevron owns the top-right corner of the
-            template, and anything placed there is either covered or pushed out of view.
-        -->
+        <Chronometer
+            android:id="@+id/notification_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+            android:textSize="28sp" />
+
         <TextView
-            android:id="@+id/notification_state"
+            android:id="@+id/notification_label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+            android:ellipsize="end"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+            android:textSize="13sp" />
 
     </LinearLayout>
 
-    <!--
-        The wall: one unbroken bar while Monolith holds, a segment per remaining minute while a
-        breach runs. Marked non-important for accessibility because the line above already states
-        the same thing in words, and a screen reader should hear it once.
-    -->
+    <!-- The cycle on the horizon. Rendered at this view's aspect, so fitXY never distorts it. -->
     <ImageView
-        android:id="@+id/notification_segments"
+        android:id="@+id/notification_horizon"
+        tools:ignore="ContentDescription"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
+        android:layout_height="104dp"
         android:layout_marginTop="10dp"
-        android:scaleType="fitXY"
-        android:importantForAccessibility="no" />
+        android:scaleType="fitXY" />
 
-    <!--
-        The minutes left in the pause running now, beneath the session it interrupted. Gone while
-        Monolith is holding, when there is nothing counting down.
-    -->
-    <ImageView
-        android:id="@+id/notification_minutes"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="6dp"
-        android:scaleType="fitXY"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/notification_axis_start"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/notification_axis_end"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+    <!-- Three facts, each in its own column: value over label. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_reached_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:drawableEnd="@drawable/ic_reach_tick"
+                android:drawablePadding="6dp"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/notification_reached_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_paused_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/notification_paused_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_today_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/notification_today_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

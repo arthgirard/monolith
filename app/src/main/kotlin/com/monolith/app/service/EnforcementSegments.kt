@@ -1,8 +1,6 @@
 package com.monolith.app.service
 
-import com.monolith.app.domain.model.AppUnlock
 import com.monolith.app.domain.model.BlockState
-import kotlin.math.ceil
 
 /** What the enforcement notification is reporting right now. */
 sealed interface EnforcementStatus {
@@ -26,12 +24,6 @@ sealed interface EnforcementStatus {
 }
 
 /**
- * How many minutes a breach still has, drawn as a row of [total] segments with [lit] of them
- * still burning.
- */
-data class SegmentRow(val total: Int, val lit: Int)
-
-/**
  * The enforcement notification's state, and the cadence its redraws follow. Kept free of Android
  * so both can be tested without a notification shade to read them out of.
  */
@@ -39,7 +31,7 @@ object EnforcementSegments {
 
     private const val MINUTE_MILLIS = 60_000L
 
-    /** Matches SessionPortraitRenderer's bitmap, whose pixels are what actually go stale. */
+    /** Roughly the horizon's drawn width: its pixels are what actually go stale. */
     private const val WIDTH_PX = 960
     private const val STEP_PX = 4
 
@@ -60,22 +52,6 @@ object EnforcementSegments {
         val latestUnlock = unlocks.filterValues { it > now }.maxByOrNull { it.value }
             ?: return EnforcementStatus.Enforcing
         return EnforcementStatus.AppUnlocked(latestUnlock.key, latestUnlock.value)
-    }
-
-    /**
-     * The countdown as a row of minutes, or null when nothing is running out. Remaining minutes
-     * are rounded up, so a part-used minute still burns its segment and the row empties at the
-     * moment the window closes rather than a minute before it.
-     */
-    fun rowFor(status: EnforcementStatus, now: Long): SegmentRow? {
-        val windowMillis = when (status) {
-            EnforcementStatus.Enforcing -> return null
-            is EnforcementStatus.Bypass -> BlockState.BYPASS_DURATION_MILLIS
-            is EnforcementStatus.AppUnlocked -> AppUnlock.DURATION_MILLIS
-        }
-        val total = (windowMillis / MINUTE_MILLIS).toInt().coerceAtLeast(1)
-        val remaining = ((status.expiresAtMillis ?: return null) - now).coerceAtLeast(0L)
-        return SegmentRow(total = total, lit = ceil(remaining.toDouble() / MINUTE_MILLIS).toInt().coerceIn(0, total))
     }
 
     /**

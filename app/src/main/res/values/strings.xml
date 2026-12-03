@@ -228,18 +228,32 @@
     <string name="tap_overlay_no_tag_linked_body">Link one from the home screen.</string>
 
     <!-- Enforcement foreground notification -->
-    <string name="enforcement_notification_channel">Monolith active</string>
-    <string name="enforcement_notification_title">Monolith is active</string>
-    <string name="enforcement_notification_body">Tap your tag to stop the blocker.</string>
-    <string name="enforcement_notification_body_paused">Paused · emergency bypass</string>
-    <string name="enforcement_notification_body_paused_unlock">Paused · an app is unlocked</string>
-    <string name="enforcement_notification_body_paused_unlock_app">Paused · %1$s is unlocked</string>
-    <string name="resume_blocking">Resume blocking</string>
+    <string name="enforcement_notification_channel">Locked in</string>
+    <string name="resume_blocking">Resume now</string>
     <string name="resume_short">Resume</string>
     <string name="home_pause_bypass">Bypass · %1$s</string>
     <string name="home_pause_unlock">%1$s unlocked · %2$s</string>
-    <string name="enforcement_notification_state_held">Blocking</string>
-    <string name="enforcement_notification_channel_description">The ongoing, silent notification Android requires while Monolith is blocking.</string>
+    <string name="enforcement_notification_channel_description">The silent notification Android requires while you are locked in.</string>
+    <string name="enforcement_title_locked">Locked in</string>
+    <string name="enforcement_title_paused">Paused</string>
+    <plurals name="enforcement_text_locked">
+        <item quantity="one">Since %1$s · reached for %2$d time</item>
+        <item quantity="other">Since %1$s · reached for %2$d times</item>
+    </plurals>
+    <plurals name="enforcement_text_bypass">
+        <item quantity="one">Locks again in %1$d min</item>
+        <item quantity="other">Locks again in %1$d min</item>
+    </plurals>
+    <string name="enforcement_text_unlocked">%1$s is unlocked</string>
+    <string name="enforcement_label_locked">locked in</string>
+    <string name="enforcement_label_bypass">until it locks again</string>
+    <string name="enforcement_label_unlocked">until %1$s locks again</string>
+    <string name="enforcement_stat_reached">reached for</string>
+    <string name="enforcement_stat_paused">paused</string>
+    <string name="enforcement_stat_today">today</string>
+    <string name="enforcement_stat_none">none</string>
+    <string name="enforcement_axis_now">now</string>
+    <string name="enforcement_horizon_description">Locked in since %1$s. Paused for %2$s. Reached for a blocked app %3$d times.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Monolith status</string>
