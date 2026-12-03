@@ -236,21 +236,22 @@
     <plurals name="enforcement_text_locked">
         <item quantity="one">Desde %1$s · %2$d tentativa</item>
         <item quantity="other">Desde %1$s · %2$d tentativas</item>
+        <item quantity="many">Desde %1$s · %2$d tentativas</item>
     </plurals>
     <plurals name="enforcement_text_bypass">
         <item quantity="one">Bloqueia de novo em %1$d min</item>
         <item quantity="other">Bloqueia de novo em %1$d min</item>
+        <item quantity="many">Bloqueia de novo em %1$d min</item>
     </plurals>
     <string name="enforcement_text_unlocked">%1$s está desbloqueado</string>
     <string name="enforcement_label_locked">focado</string>
-    <string name="enforcement_label_bypass">até bloquear de novo</string>
-    <string name="enforcement_label_unlocked">até %1$s bloquear de novo</string>
+    <string name="enforcement_label_bypass">Até bloquear de novo</string>
+    <string name="enforcement_label_unlocked">Até %1$s bloquear de novo</string>
     <string name="enforcement_stat_reached">tentativas</string>
     <string name="enforcement_stat_paused">em pausa</string>
     <string name="enforcement_stat_today">hoje</string>
-    <string name="enforcement_stat_none">nenhuma</string>
     <string name="enforcement_axis_now">agora</string>
-    <string name="enforcement_horizon_description">Focado desde %1$s. Em pausa por %2$s. %3$d tentativas de abrir um app bloqueado.</string>
+    <string name="enforcement_horizon_description">Focado desde %1$s. Em pausa por %2$s. Tentativas de abrir apps bloqueados: %3$d.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Status do Monolith</string>

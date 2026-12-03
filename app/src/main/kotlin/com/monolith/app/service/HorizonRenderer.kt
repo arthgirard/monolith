@@ -50,23 +50,36 @@ data class HorizonPalette(
 }
 
 /**
- * Draws the notification's picture of the cycle: the app's night horizon, time running from the
- * moment Monolith came on (left) to now (right), held time lit along the horizon, pauses left
- * dark, a cobalt stem for every reach for a blocked app, and the slab standing at now.
+ * Draws the notification's two pictures of the cycle on the app's night horizon.
  *
- * Plain [Canvas], not Compose: this runs in the foreground service and ends up as a RemoteViews
- * bitmap. The slab follows [StoneGeometry] and the same strokes as the app's SceneDraw, so the
- * stone in the shade is the stone on Home. Everything is placed as a fraction of the bitmap's own
- * size, which the caller renders at the view's aspect so the shade never stretches it.
+ * The scene tops the expanded panel: time running from the moment Monolith came on (left) to now
+ * (right), held time lit along the horizon, pauses left dark, a cobalt stem for every reach for a
+ * blocked app, and the slab standing at now. The panel's text is laid over its sky, and the
+ * panel's ground continues below it, so only its top corners are rounded.
+ *
+ * The strip is the collapsed row: the same sky with the slab on a short stretch of horizon at its
+ * right end, the timer laid over its left.
+ *
+ * Plain [Canvas], not Compose: this runs in the foreground service and ends up as RemoteViews
+ * bitmaps. The slab follows [StoneGeometry] and the same strokes as the app's SceneDraw, so the
+ * stone in the shade is the stone on Home. Sizes are in dp, turned into pixels through the
+ * bitmap's own height, which the caller renders at the view's shape and real density.
  */
 object HorizonRenderer {
 
-    private const val HORIZON = 0.70f
-    private const val SLAB_HEIGHT = 0.47f
-    private const val PAUSED_LIGHT_ALPHA = 0.32f
+    /** The scene view is this tall in the layout; every scene measure below is in its dp. */
+    private const val SCENE_DP = 128f
+    private const val SCENE_HORIZON_DP = 110f
+    private const val SCENE_SLAB_DP = 74f
+    private const val SCENE_MARGIN_DP = 18f
+    private const val PANEL_CORNER_DP = 20f
 
-    /** 16dp on the 104dp-tall view, as a fraction of its height. */
-    private const val SCENE_CORNER = 16f / 104f
+    private const val STRIP_DP = 48f
+    private const val STRIP_HORIZON_DP = 39f
+    private const val STRIP_SLAB_DP = 28f
+    private const val STRIP_CORNER_DP = 14f
+
+    private const val PAUSED_LIGHT_ALPHA = 0.32f
 
     fun renderScene(
         widthPx: Int,
@@ -78,31 +91,55 @@ object HorizonRenderer {
     ): Bitmap {
         val w = widthPx.toFloat()
         val h = heightPx.toFloat()
+        val dp = h / SCENE_DP
         val bitmap = createBitmap(widthPx, heightPx)
         val canvas = Canvas(bitmap)
-        roundCorners(canvas, w, h, h * SCENE_CORNER)
-        val hy = h * HORIZON
-        drawSky(canvas, w, h, hy, palette)
+        // Top corners only: the panel's ground carries on below the horizon.
+        val r = PANEL_CORNER_DP * dp
+        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f), Path.Direction.CW) })
 
-        val scale = h * SLAB_HEIGHT / (StoneGeometry.horizonY - StoneGeometry.slabTop)
-        val slabWidth = (StoneGeometry.slabRight - StoneGeometry.slabLeft) * scale
-        val slabLeft = w - w * 0.04f - slabWidth
-        val transform = SlabTransform(slabLeft - StoneGeometry.slabLeft * scale, hy - StoneGeometry.horizonY * scale, scale)
+        val hy = SCENE_HORIZON_DP * dp
+        drawSky(canvas, w, h, hy, dp, palette)
 
-        val x0 = w * 0.05f
-        val x1 = slabLeft - slabWidth * 0.6f
-        drawTimeline(canvas, spans, x0, x1, hy, h, w, palette)
-        drawTicks(canvas, ticks, x0, x1, hy, h, palette)
+        val transform = slabAt(right = w - SCENE_MARGIN_DP * dp, horizon = hy, heightPx = SCENE_SLAB_DP * dp)
+        val x0 = SCENE_MARGIN_DP * dp
+        val x1 = transform.x(StoneGeometry.slabLeft) - 14f * dp
+        drawTimeline(canvas, spans, x0, x1, hy, dp, palette)
+        drawTicks(canvas, ticks, x0, x1, hy, dp, palette)
         drawStone(canvas, transform, paused, palette)
         return bitmap
     }
 
-    /**
-     * Baked into the bitmap rather than asked of the view: outline clipping on a RemoteViews view
-     * needs API 31, and transparent corners show the notification's own surface on any version.
-     */
-    private fun roundCorners(canvas: Canvas, w: Float, h: Float, radius: Float) {
-        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW) })
+    fun renderStrip(widthPx: Int, heightPx: Int, paused: Boolean, palette: HorizonPalette): Bitmap {
+        val w = widthPx.toFloat()
+        val h = heightPx.toFloat()
+        val dp = h / STRIP_DP
+        val bitmap = createBitmap(widthPx, heightPx)
+        val canvas = Canvas(bitmap)
+        val r = STRIP_CORNER_DP * dp
+        canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, r, r, Path.Direction.CW) })
+
+        val hy = STRIP_HORIZON_DP * dp
+        drawSky(canvas, w, h, hy, dp, palette)
+        val transform = slabAt(right = w - 16f * dp, horizon = hy, heightPx = STRIP_SLAB_DP * dp)
+
+        // A short stretch of lit horizon leading in to the slab, dashed while the wall is open.
+        val lead = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f * dp
+            color = withAlpha(palette.pearl, if (paused) 0.35f else 0.85f)
+            if (paused) pathEffect = DashPathEffect(floatArrayOf(2f * dp, 3f * dp), 0f)
+        }
+        val end = transform.x(StoneGeometry.slabLeft) - 2f * dp
+        canvas.drawPath(Path().apply { moveTo(end - 86f * dp, hy); lineTo(end, hy) }, lead)
+        drawStone(canvas, transform, paused, palette)
+        return bitmap
+    }
+
+    /** Places the slab standing on [horizon] with its right edge at [right], [heightPx] tall. */
+    private fun slabAt(right: Float, horizon: Float, heightPx: Float): SlabTransform {
+        val scale = heightPx / (StoneGeometry.horizonY - StoneGeometry.slabTop)
+        return SlabTransform(right - StoneGeometry.slabRight * scale, horizon - StoneGeometry.horizonY * scale, scale)
     }
 
     private class SlabTransform(val dx: Float, val dy: Float, val scale: Float) {
@@ -115,8 +152,9 @@ object HorizonRenderer {
         }
     }
 
-    private fun drawSky(canvas: Canvas, w: Float, h: Float, hy: Float, palette: HorizonPalette) {
+    private fun drawSky(canvas: Canvas, w: Float, h: Float, hy: Float, dp: Float, palette: HorizonPalette) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.isDither = true
         paint.shader = LinearGradient(
             0f, 0f, 0f, hy,
             intArrayOf(palette.skyTop, palette.skyMid, palette.skyLow, palette.skyHorizon),
@@ -128,14 +166,14 @@ object HorizonRenderer {
         paint.color = palette.ground
         canvas.drawRect(0f, hy, w, h, paint)
         paint.color = palette.skyHorizon
-        paint.strokeWidth = maxOf(1f, h * 0.008f)
+        paint.strokeWidth = maxOf(1f, dp)
         canvas.drawLine(0f, hy, w, hy, paint)
     }
 
     /**
-     * Held stretches lit, pauses dark, the pause running now dashed. A pause narrower than
-     * [minCut] is widened, taking its pixels from the holds either side, because a session must
-     * never read as unbroken when it wasn't.
+     * Held stretches lit, pauses dark, the pause running now dashed. A pause narrower than 4dp
+     * is widened, taking its pixels from the holds either side, because a session must never read
+     * as unbroken when it wasn't.
      */
     private fun drawTimeline(
         canvas: Canvas,
@@ -143,12 +181,11 @@ object HorizonRenderer {
         x0: Float,
         x1: Float,
         hy: Float,
-        h: Float,
-        w: Float,
+        dp: Float,
         palette: HorizonPalette,
     ) {
-        val lineWidth = maxOf(2f, h * 0.024f)
-        val minCut = maxOf(4f, w * 0.012f)
+        val lineWidth = 2.5f * dp
+        val minCut = 4f * dp
         val span = x1 - x0
         val px = { f: Float -> x0 + f * span }
         val all = spans.ifEmpty { listOf(PortraitSpan(0f, 1f, SpanKind.HELD)) }
@@ -166,9 +203,9 @@ object HorizonRenderer {
 
         val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = lineWidth * 3.6f
+            strokeWidth = 9f * dp
             strokeCap = Paint.Cap.BUTT
-            color = ColorUtils.setAlphaComponent(palette.pearl, (0.18f * 255).toInt())
+            color = withAlpha(palette.pearl, 0.18f)
         }
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -193,35 +230,31 @@ object HorizonRenderer {
 
         val live = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = lineWidth * 0.8f
-            color = ColorUtils.setAlphaComponent(palette.pearl, (0.55f * 255).toInt())
-            pathEffect = DashPathEffect(floatArrayOf(lineWidth * 1.2f, lineWidth * 1.8f), 0f)
+            strokeWidth = 2f * dp
+            color = withAlpha(palette.pearl, 0.55f)
+            pathEffect = DashPathEffect(floatArrayOf(2f * dp, 3f * dp), 0f)
         }
         cuts.filter { it.third == SpanKind.PAUSED_NOW }.forEach { (left, right) ->
             canvas.drawPath(Path().apply { moveTo(left, hy); lineTo(right, hy) }, live)
         }
     }
 
-    private fun drawTicks(canvas: Canvas, ticks: List<Float>, x0: Float, x1: Float, hy: Float, h: Float, palette: HorizonPalette) {
+    private fun drawTicks(canvas: Canvas, ticks: List<Float>, x0: Float, x1: Float, hy: Float, dp: Float, palette: HorizonPalette) {
         val stem = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = maxOf(1.5f, h * 0.014f)
+            strokeWidth = 1.5f * dp
             color = palette.cobalt
         }
         val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.cobalt }
-        val bottom = hy - maxOf(2f, h * 0.03f)
-        val top = hy - h * 0.15f
-        val radius = h * 0.024f
         ticks.forEach { f ->
             val x = x0 + f * (x1 - x0)
-            canvas.drawLine(x, bottom, x, top, stem)
-            canvas.drawCircle(x, top - radius * 0.6f, radius, dot)
+            canvas.drawLine(x, hy - 3f * dp, x, hy - 18f * dp, stem)
+            canvas.drawCircle(x, hy - 20f * dp, 2.6f * dp, dot)
         }
     }
 
     private fun drawStone(canvas: Canvas, g: SlabTransform, paused: Boolean, palette: HorizonPalette) {
         drawHorizonLight(canvas, g, if (paused) 0.35f else 1f, palette)
-
         canvas.withClip(g.x(StoneGeometry.slabLeft), g.y(StoneGeometry.slabTop), g.x(StoneGeometry.slabRight), g.y(StoneGeometry.horizonY)) {
             drawSlab(this, g, paused, palette)
         }

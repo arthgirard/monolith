@@ -72,20 +72,29 @@ class NotificationHorizonTest {
     }
 
     @Test
-    fun `the horizon bitmap keeps the view's aspect on a phone`() {
-        // 411dp screen, 64dp of shade margins and card padding: a 347dp x 104dp view.
-        val (w, h) = NotificationHorizon.horizonSizePx(screenWidthDp = 411, density = 1f)
+    fun `a bitmap keeps its view's shape on a phone`() {
+        // 411dp screen, 64dp of shade margins and card padding: a 347dp x 128dp scene view.
+        val (w, h) = NotificationHorizon.bitmapSizePx(screenWidthDp = 411, density = 1f, heightDp = 128f)
 
         assertEquals(347, w)
-        assertEquals(104, h)
+        assertEquals(128, h)
     }
 
     @Test
-    fun `a wide shade keeps the aspect while the width is capped`() {
-        // Landscape: a 836dp x 104dp view at 2.75x is far past the cap, so both sides shrink together.
-        val (w, h) = NotificationHorizon.horizonSizePx(screenWidthDp = 900, density = 2.75f)
+    fun `a bitmap is drawn at the screen's real density`() {
+        // The 48dp collapsed strip on a 2.75x phone: full resolution, no upscaling in the shade.
+        val (w, h) = NotificationHorizon.bitmapSizePx(screenWidthDp = 411, density = 2.75f, heightDp = 48f)
 
-        assertEquals(600, w)
-        assertEquals(75, h)
+        assertEquals(954, w)
+        assertEquals(132, h)
+    }
+
+    @Test
+    fun `a wide shade keeps the shape while the width is capped`() {
+        // Landscape: a 836dp-wide view at 2.75x is past the cap, so both sides shrink together.
+        val (w, h) = NotificationHorizon.bitmapSizePx(screenWidthDp = 900, density = 2.75f, heightDp = 128f)
+
+        assertEquals(1080, w)
+        assertEquals(165, h)
     }
 }

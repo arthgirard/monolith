@@ -243,14 +243,13 @@
     </plurals>
     <string name="enforcement_text_unlocked">%1$s ist entsperrt</string>
     <string name="enforcement_label_locked">fokussiert</string>
-    <string name="enforcement_label_bypass">bis es wieder sperrt</string>
-    <string name="enforcement_label_unlocked">bis %1$s wieder sperrt</string>
+    <string name="enforcement_label_bypass">Bis es wieder sperrt</string>
+    <string name="enforcement_label_unlocked">Bis %1$s wieder sperrt</string>
     <string name="enforcement_stat_reached">gegriffen</string>
     <string name="enforcement_stat_paused">pausiert</string>
     <string name="enforcement_stat_today">heute</string>
-    <string name="enforcement_stat_none">keine</string>
     <string name="enforcement_axis_now">jetzt</string>
-    <string name="enforcement_horizon_description">Fokussiert seit %1$s. Pausiert für %2$s. %3$d-mal nach einer gesperrten App gegriffen.</string>
+    <string name="enforcement_horizon_description">Fokussiert seit %1$s. Pausiert für %2$s. Griffe nach gesperrten Apps: %3$d.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Monolith-Status</string>

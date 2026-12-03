@@ -1,181 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The expanded body of the ongoing notification: the session horizon. DecoratedCustomViewStyle
-    supplies the header around this (icon, app name, its own small chronometer, the expand
-    chevron). Only views RemoteViews inflates: LinearLayout, ImageView, TextView, Chronometer.
+    The expanded body of the ongoing notification: one Midnight panel. The scene bitmap is its sky
+    and horizon, with the label and the live timer laid over the sky; below the horizon, on the
+    panel's own ground, the time axis and three stats. DecoratedCustomViewStyle supplies only the
+    header around this (icon, "Monolith", the expand chevron).
 
-    No background and no horizontal padding: the template owns both. Text takes androidx's
-    notification text appearances, which follow the shade on every version. The horizon is one
-    bitmap with its own night sky, so it reads the same on a light or a dark shade.
+    Only views RemoteViews inflates: LinearLayout, FrameLayout, ImageView, TextView, Chronometer.
+    The panel carries its own colours, so it reads the same on a light or a dark shade, and its
+    text uses the app's fonts from res/font, as the widget does.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="2dp"
-    android:paddingBottom="8dp">
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/notification_panel"
+    android:orientation="vertical">
 
-    <!--
-        The big timer and what it is counting. Nothing sits at the far right: the expand chevron
-        owns the template's top-right corner.
-    -->
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="128dp">
 
-        <!-- The unlocked app's own icon, so the exception names itself. Gone in every other state. -->
+        <!-- Sky, the cycle on the horizon, the slab at now. Rendered at this view's shape. -->
         <ImageView
-            android:id="@+id/notification_app_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginEnd="8dp"
-            android:importantForAccessibility="no"
-            android:visibility="gone" />
+            android:id="@+id/notification_horizon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            tools:ignore="ContentDescription" />
 
-        <Chronometer
-            android:id="@+id/notification_timer"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-            android:textSize="28sp" />
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="18dp">
 
-        <TextView
-            android:id="@+id/notification_label"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-            android:textSize="13sp" />
+            <!-- Not a compound drawable: the icon is a runtime bitmap, which RemoteViews can only
+                 hand to an ImageView. -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                tools:ignore="UseCompoundDrawables">
 
-    </LinearLayout>
+                <!-- The unlocked app's own icon, so the exception names itself. Gone otherwise. -->
+                <ImageView
+                    android:id="@+id/notification_app_icon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
 
-    <!-- The cycle on the horizon. Rendered at this view's aspect, so fitXY never distorts it. -->
-    <ImageView
-        android:id="@+id/notification_horizon"
-        tools:ignore="ContentDescription"
-        android:layout_width="match_parent"
-        android:layout_height="104dp"
-        android:layout_marginTop="10dp"
-        android:scaleType="fitXY" />
+                <TextView
+                    android:id="@+id/notification_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/geist_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_label"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <Chronometer
+                android:id="@+id/notification_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/geist_mono_regular"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:textColor="@color/monolith_panel_timer"
+                android:textSize="38sp" />
+
+        </LinearLayout>
+
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:importantForAccessibility="noHideDescendants"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
-
-        <TextView
-            android:id="@+id/notification_axis_start"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="monospace"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/notification_axis_end"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-            android:textSize="11sp" />
-
-    </LinearLayout>
-
-    <!-- Three facts, each in its own column: value over label. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="16dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/notification_reached_value"
-                android:layout_width="wrap_content"
+                android:id="@+id/notification_axis_start"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:drawableEnd="@drawable/ic_reach_tick"
-                android:drawablePadding="6dp"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-                android:textSize="18sp" />
+                android:layout_weight="1"
+                android:fontFamily="@font/geist_mono_regular"
+                android:textColor="@color/monolith_panel_axis"
+                android:textSize="11sp" />
 
             <TextView
-                android:id="@+id/notification_reached_label"
+                android:id="@+id/notification_axis_end"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="12sp" />
+                android:fontFamily="@font/geist_mono_regular"
+                android:textColor="@color/monolith_panel_axis"
+                android:textSize="11sp" />
 
         </LinearLayout>
 
+        <!-- Three facts, each in its own column: value over label. -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_marginTop="14dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/notification_paused_value"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-                android:textSize="18sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/notification_paused_label"
-                android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/notification_reached_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_reach_tick"
+                    android:drawablePadding="6dp"
+                    android:fontFamily="@font/geist_mono_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_value"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/notification_reached_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/geist_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_caption"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="12sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/notification_paused_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/geist_mono_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_value"
+                    android:textSize="20sp" />
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+                <TextView
+                    android:id="@+id/notification_paused_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/geist_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_caption"
+                    android:textSize="12sp" />
 
-            <TextView
-                android:id="@+id/notification_today_value"
-                android:layout_width="wrap_content"
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-                android:textSize="18sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/notification_today_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/notification_today_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/geist_mono_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_value"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/notification_today_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/geist_regular"
+                    android:maxLines="1"
+                    android:textColor="@color/monolith_panel_caption"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

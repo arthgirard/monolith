@@ -243,14 +243,13 @@
     </plurals>
     <string name="enforcement_text_unlocked">%1$s is ontgrendeld</string>
     <string name="enforcement_label_locked">gefocust</string>
-    <string name="enforcement_label_bypass">tot het weer op slot gaat</string>
-    <string name="enforcement_label_unlocked">tot %1$s weer op slot gaat</string>
+    <string name="enforcement_label_bypass">Tot het weer op slot gaat</string>
+    <string name="enforcement_label_unlocked">Tot %1$s weer op slot gaat</string>
     <string name="enforcement_stat_reached">pogingen</string>
     <string name="enforcement_stat_paused">gepauzeerd</string>
     <string name="enforcement_stat_today">vandaag</string>
-    <string name="enforcement_stat_none">geen</string>
     <string name="enforcement_axis_now">nu</string>
-    <string name="enforcement_horizon_description">Gefocust sinds %1$s. %2$s gepauzeerd. %3$d pogingen om een geblokkeerde app te openen.</string>
+    <string name="enforcement_horizon_description">Gefocust sinds %1$s. %2$s gepauzeerd. Pogingen om geblokkeerde apps te openen: %3$d.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Status van Monolith</string>

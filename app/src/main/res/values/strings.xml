@@ -246,14 +246,13 @@
     </plurals>
     <string name="enforcement_text_unlocked">%1$s is unlocked</string>
     <string name="enforcement_label_locked">locked in</string>
-    <string name="enforcement_label_bypass">until it locks again</string>
-    <string name="enforcement_label_unlocked">until %1$s locks again</string>
+    <string name="enforcement_label_bypass">Until it locks again</string>
+    <string name="enforcement_label_unlocked">Until %1$s locks again</string>
     <string name="enforcement_stat_reached">reached for</string>
     <string name="enforcement_stat_paused">paused</string>
     <string name="enforcement_stat_today">today</string>
-    <string name="enforcement_stat_none">none</string>
     <string name="enforcement_axis_now">now</string>
-    <string name="enforcement_horizon_description">Locked in since %1$s. Paused for %2$s. Reached for a blocked app %3$d times.</string>
+    <string name="enforcement_horizon_description">Locked in since %1$s. Paused for %2$s. Blocked apps reached for: %3$d.</string>
 
     <!-- Status notifications: something needs the user's attention before blocking can work -->
     <string name="status_notification_channel">Monolith status</string>

@@ -28,4 +28,11 @@
     <color name="monolith_slab">#111626</color>
     <color name="monolith_groove">#05070D</color>
     <color name="monolith_cobalt_light">#8FA2F0</color>
+    <!-- Text laid on the notification's Midnight panel: timer, label, stat values and labels,
+         and the time axis, brightest to faintest. -->
+    <color name="monolith_panel_timer">#F5F4FA</color>
+    <color name="monolith_panel_label">#B8B7CC</color>
+    <color name="monolith_panel_value">#EDEBF6</color>
+    <color name="monolith_panel_caption">#8E91A8</color>
+    <color name="monolith_panel_axis">#6F7590</color>
 </resources>

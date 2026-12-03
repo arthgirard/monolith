@@ -259,23 +259,15 @@ class EnforcementForegroundService : Service() {
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(buildStripView(frame))
             .setCustomBigContentView(buildHorizonView(frame))
-            .setShowWhen(true)
-            .setUsesChronometer(true)
+            // The panel and the strip carry the live time, so the header shows it nowhere else.
+            .setShowWhen(false)
 
         // Only while something is paused: a fresh builder every render means the action is gone
         // again on the first render after the pause ends, whether it ran out or was ended here.
         if (frame.paused) {
             builder.addAction(0, localized.getString(R.string.resume_blocking), resumePendingIntent())
-        }
-
-        val expiresAt = frame.status.expiresAtMillis
-        if (expiresAt != null) {
-            // Counting down to the moment the wall closes again. The chronometer counts toward
-            // `when`, so the remaining time ticks itself between the once-a-minute redraws.
-            builder.setChronometerCountDown(true).setWhen(expiresAt)
-        } else {
-            builder.setChronometerCountDown(false).setWhen(frame.now - frame.elapsedMillis)
         }
 
         return builder.build()
@@ -288,7 +280,10 @@ class EnforcementForegroundService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** The collapsed row's one line. */
+    /**
+     * The template's own line. The strip replaces it in the shade, but Android still reads it out
+     * and shows it where custom views don't go (the lock screen's redacted form, some watches).
+     */
     private fun contentText(frame: Frame): String = when (val status = frame.status) {
         EnforcementStatus.Enforcing -> localized.resources.getQuantityString(
             R.plurals.enforcement_text_locked,
@@ -310,20 +305,11 @@ class EnforcementForegroundService : Service() {
     private fun buildHorizonView(frame: Frame): RemoteViews {
         val views = RemoteViews(packageName, R.layout.notification_enforcement)
 
-        // The big timer: the session counting up, or the pause counting down to the wall closing.
-        val expiresAt = frame.status.expiresAtMillis
-        val elapsedNow = SystemClock.elapsedRealtime()
-        if (expiresAt != null) {
-            views.setChronometer(R.id.notification_timer, elapsedNow + (expiresAt - frame.now), null, true)
-            views.setChronometerCountDown(R.id.notification_timer, true)
-        } else {
-            views.setChronometer(R.id.notification_timer, elapsedNow - frame.elapsedMillis, null, true)
-            views.setChronometerCountDown(R.id.notification_timer, false)
-        }
+        setTimer(views, R.id.notification_timer, frame)
         views.setTextViewText(
             R.id.notification_label,
             when (val status = frame.status) {
-                EnforcementStatus.Enforcing -> localized.getString(R.string.enforcement_label_locked)
+                EnforcementStatus.Enforcing -> localized.getString(R.string.enforcement_title_locked)
                 is EnforcementStatus.Bypass -> localized.getString(R.string.enforcement_label_bypass)
                 is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_label_unlocked, appLabel(status.packageName))
             },
@@ -334,18 +320,15 @@ class EnforcementForegroundService : Service() {
         if (icon != null) views.setImageViewBitmap(R.id.notification_app_icon, icon)
 
         // The horizon, rendered at the view's own shape so fitXY never stretches the slab.
-        val (widthPx, heightPx) = NotificationHorizon.horizonSizePx(
-            resources.configuration.screenWidthDp,
-            resources.displayMetrics.density,
-        )
-        val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_PX / widthPx)
+        val (widthPx, heightPx) = bitmapSize(SCENE_HEIGHT_DP)
+        val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_DP * resources.displayMetrics.density / widthPx)
         views.setImageViewBitmap(
             R.id.notification_horizon,
             HorizonRenderer.renderScene(widthPx, heightPx, frame.spans, ticks, frame.paused, palette),
         )
 
         val since = clockTime(frame.cycleStart)
-        val pausedText = if (frame.pausedMillis < MINUTE_MILLIS) localized.getString(R.string.enforcement_stat_none) else formatDuration(frame.pausedMillis)
+        val pausedText = formatDuration(frame.pausedMillis)
         views.setContentDescription(
             R.id.notification_horizon,
             localized.getString(R.string.enforcement_horizon_description, since, pausedText, frame.reaches),
@@ -364,6 +347,48 @@ class EnforcementForegroundService : Service() {
 
         return views
     }
+
+    /**
+     * The collapsed row: a slim Midnight strip with the live timer, what it is counting, the
+     * reaches, and the slab on its horizon. Written in full each render, like the panel.
+     */
+    private fun buildStripView(frame: Frame): RemoteViews {
+        val views = RemoteViews(packageName, R.layout.notification_enforcement_collapsed)
+        val (widthPx, heightPx) = bitmapSize(STRIP_HEIGHT_DP)
+        views.setImageViewBitmap(R.id.notification_strip, HorizonRenderer.renderStrip(widthPx, heightPx, frame.paused, palette))
+        setTimer(views, R.id.notification_strip_timer, frame)
+        views.setTextViewText(
+            R.id.notification_strip_label,
+            when (val status = frame.status) {
+                EnforcementStatus.Enforcing -> localized.getString(R.string.enforcement_label_locked)
+                is EnforcementStatus.Bypass -> localized.getString(R.string.enforcement_stat_paused)
+                is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_text_unlocked, appLabel(status.packageName))
+            },
+        )
+        views.setTextViewText(R.id.notification_strip_reaches, frame.reaches.toString())
+        views.setContentDescription(R.id.notification_strip_reaches, localized.getString(R.string.enforcement_stat_reached))
+        return views
+    }
+
+    /** The session counting up, or the pause counting down to the moment the wall closes again. */
+    private fun setTimer(views: RemoteViews, id: Int, frame: Frame) {
+        val expiresAt = frame.status.expiresAtMillis
+        val elapsedNow = SystemClock.elapsedRealtime()
+        if (expiresAt != null) {
+            views.setChronometer(id, elapsedNow + (expiresAt - frame.now), null, true)
+            views.setChronometerCountDown(id, true)
+        } else {
+            views.setChronometer(id, elapsedNow - frame.elapsedMillis, null, true)
+            views.setChronometerCountDown(id, false)
+        }
+    }
+
+    /** A bitmap's pixel size for a view [heightDp] tall spanning the notification's width. */
+    private fun bitmapSize(heightDp: Float): Pair<Int, Int> = NotificationHorizon.bitmapSizePx(
+        resources.configuration.screenWidthDp,
+        resources.displayMetrics.density,
+        heightDp,
+    )
 
     /** A wall-clock time on the phone's 12- or 24-hour clock. */
     private fun clockTime(millis: Long): String = DateFormat.getTimeFormat(localized).format(Date(millis))
@@ -412,8 +437,12 @@ class EnforcementForegroundService : Service() {
 
         private const val ICON_DP = 32f
 
-        /** Reaches closer than this many pixels share one tick. */
-        private const val TICK_GAP_PX = 6f
+        /** The scene and strip views' heights in their layouts. */
+        private const val SCENE_HEIGHT_DP = 128f
+        private const val STRIP_HEIGHT_DP = 48f
+
+        /** Reaches closer than this share one tick. */
+        private const val TICK_GAP_DP = 5f
 
         private const val NOTIFICATION_ID = 1001
     }
