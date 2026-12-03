@@ -1,0 +1,63 @@
+package com.monolith.app.widget
+
+/** The widget's two looks: the stone alone (upright or on its side) and the week under glass. */
+enum class WidgetShape { STONE, STONE_WIDE, WEEK }
+
+/**
+ * What one placed widget draws: its [shape], how many app rows fit under it, and whether the
+ * sideways stone has room for the label beside its number.
+ */
+data class WidgetLayout(val shape: WidgetShape, val appRows: Int, val showLabel: Boolean)
+
+/**
+ * Picks the widget's look from the size the launcher reports. Kept free of Android so the
+ * thresholds can be tested without a launcher. The dp values are the layouts' own geometry
+ * (widget_stone.xml, widget_week.xml): change one, change both.
+ */
+object WidgetShapes {
+
+    /** The stone's horizon, from the widget's top. */
+    const val STONE_HORIZON_DP = 84
+
+    /** The week's horizon, from the widget's top. */
+    const val WEEK_HORIZON_DP = 96
+
+    /** Where the first app row starts under each shape. */
+    const val STONE_APPS_TOP_DP = 148
+    const val WEEK_APPS_TOP_DP = 156
+
+    const val APP_ROW_DP = 22
+    const val BOTTOM_PAD_DP = 12
+    const val MAX_APP_ROWS = 6
+
+    /** A single row reads as a cut-off list, so the band waits until two fit. */
+    const val MIN_APP_ROWS = 2
+
+    /** Below this height there's no room for the upright stone and a number under it. */
+    const val WIDE_BELOW_HEIGHT_DP = 100
+
+    /** Below this width the week's bars have no room; the sideways stone drops its label. */
+    const val NARROW_BELOW_WIDTH_DP = 200
+
+    /** For the moment between placing a widget and the launcher reporting its size: a 4x2. */
+    const val DEFAULT_WIDTH_DP = 250
+    const val DEFAULT_HEIGHT_DP = 148
+
+    fun forSize(widthDp: Int, heightDp: Int): WidgetLayout {
+        val width = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
+        val height = heightDp.takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
+        return when {
+            height < WIDE_BELOW_HEIGHT_DP ->
+                WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = width >= NARROW_BELOW_WIDTH_DP)
+            width < NARROW_BELOW_WIDTH_DP ->
+                WidgetLayout(WidgetShape.STONE, appRowsFor(height, STONE_APPS_TOP_DP), showLabel = true)
+            else ->
+                WidgetLayout(WidgetShape.WEEK, appRowsFor(height, WEEK_APPS_TOP_DP), showLabel = true)
+        }
+    }
+
+    private fun appRowsFor(height: Int, top: Int): Int {
+        val fits = (height - top - BOTTOM_PAD_DP).coerceAtLeast(0) / APP_ROW_DP
+        return if (fits < MIN_APP_ROWS) 0 else fits.coerceAtMost(MAX_APP_ROWS)
+    }
+}
