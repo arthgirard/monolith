@@ -70,7 +70,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -550,15 +549,12 @@ private fun AloneCard(inviteCode: String) {
             Text(inviteCode, style = MaterialTheme.typography.headlineMedium.mono())
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { copier.copy(inviteCode) }, modifier = Modifier.weight(1f)) {
-                    Icon(
-                        if (copier.copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize),
-                    )
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(if (copier.copied) R.string.friends_copied else R.string.friends_copy))
-                }
+                GlassButton(
+                    text = stringResource(if (copier.copied) R.string.friends_copied else R.string.friends_copy),
+                    onClick = { copier.copy(inviteCode) },
+                    leadingIcon = if (copier.copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                    modifier = Modifier.weight(1f),
+                )
                 GlassButton(
                     text = stringResource(R.string.friends_share),
                     onClick = { shareInvite(context, inviteCode) },
