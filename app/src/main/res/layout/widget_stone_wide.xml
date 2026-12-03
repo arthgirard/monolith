@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The stone on its side (short sizes): the slab on the left, the number beside it. The ground
-    is the bottom 14dp (widget_scene_wide_*); the stone bitmap keeps 6dp under its foot, so it sits
+    is the bottom 14dp (widget_scene_wide_*); the logo stacks over the number when there's room
+    (WidgetShapes.WIDE_LOGO_MIN_HEIGHT_DP); the stone bitmap keeps 6dp under its foot, so it sits
     8dp up. Its bitmap is 72dp wide, centred on 40dp. Text in dp, see widget_app_rows.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -28,8 +29,20 @@
         android:layout_marginStart="80dp"
         android:layout_marginEnd="14dp"
         android:layout_marginBottom="14dp"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:gravity="center_vertical">
+
+        <include
+            android:id="@+id/widget_logo"
+            layout="@layout/widget_logo"
+            android:layout_width="wrap_content"
+            android:layout_height="16dp"
+            android:layout_marginBottom="2dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_number"
@@ -50,15 +63,17 @@
                 android:maxLines="1"
                 android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/widget_caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textSize="11dp"
-            android:fontFamily="@font/geist_regular"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            <TextView
+                android:id="@+id/widget_caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textSize="11dp"
+                android:fontFamily="@font/geist_regular"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

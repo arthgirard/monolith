@@ -4,10 +4,10 @@ package com.monolith.app.widget
 enum class WidgetShape { STONE, STONE_WIDE, WEEK }
 
 /**
- * What one placed widget draws: its [shape], how many app rows fit under it, and whether the
- * sideways stone has room for the label beside its number.
+ * What one placed widget draws: its [shape], how many app rows fit under it, whether the
+ * sideways stone has room for the label beside its number, and for the logo above it.
  */
-data class WidgetLayout(val shape: WidgetShape, val appRows: Int, val showLabel: Boolean)
+data class WidgetLayout(val shape: WidgetShape, val appRows: Int, val showLabel: Boolean, val showLogo: Boolean = true)
 
 /**
  * Picks the widget's look from the size the launcher reports. Kept free of Android so the
@@ -42,6 +42,9 @@ object WidgetShapes {
     /** Below this width the week's bars have no room; the sideways stone drops its label. */
     const val NARROW_BELOW_WIDTH_DP = 200
 
+    /** The sideways stone stacks the logo over its number from this height up (16 + 2 + 26dp, with air). */
+    const val WIDE_LOGO_MIN_HEIGHT_DP = 70
+
     /** For the moment between placing a widget and the launcher reporting its size: a 4x2. */
     const val DEFAULT_WIDTH_DP = 250
     const val DEFAULT_HEIGHT_DP = 148
@@ -50,8 +53,15 @@ object WidgetShapes {
         val width = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
         val height = heightDp.takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
         return when {
-            height < WIDE_BELOW_HEIGHT_DP ->
-                WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = width >= NARROW_BELOW_WIDTH_DP)
+            height < WIDE_BELOW_HEIGHT_DP -> {
+                val roomy = width >= NARROW_BELOW_WIDTH_DP
+                WidgetLayout(
+                    WidgetShape.STONE_WIDE,
+                    appRows = 0,
+                    showLabel = roomy,
+                    showLogo = roomy && height >= WIDE_LOGO_MIN_HEIGHT_DP,
+                )
+            }
             width < NARROW_BELOW_WIDTH_DP ->
                 WidgetLayout(WidgetShape.STONE, appRowsFor(height, STONE_APPS_TOP_DP), showLabel = true)
             else ->

@@ -171,7 +171,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         views.setInt(R.id.widget_root, "setBackgroundResource", skyFor(layout.shape, state.night))
 
         val stone = when (layout.shape) {
-            WidgetShape.STONE -> WidgetSceneRenderer.stone(WidgetSceneRenderer.SLAB_DP, state.stoneLit, density)
+            WidgetShape.STONE -> WidgetSceneRenderer.stone(WidgetSceneRenderer.STONE_SLAB_DP, state.stoneLit, density)
             WidgetShape.STONE_WIDE -> {
                 val slab = min((heightDp - WIDE_SLAB_INSET_DP).toFloat(), WidgetSceneRenderer.WIDE_SLAB_MAX_DP).coerceAtLeast(16f)
                 WidgetSceneRenderer.stone(slab, state.stoneLit, density)
@@ -181,6 +181,11 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         views.setImageViewBitmap(R.id.widget_stone, stone)
 
         applyFigure(context, views, layout, state, colours)
+
+        // The logo, as Home's wordmark: the mark and "monolith" in the text colour of this sky.
+        views.setViewVisibility(R.id.widget_logo, if (layout.showLogo) View.VISIBLE else View.GONE)
+        views.setInt(R.id.widget_logo_mark, "setColorFilter", colours.text)
+        views.setTextColor(R.id.widget_logo_text, colours.text)
 
         if (layout.shape == WidgetShape.WEEK) {
             val barsWidth = (widthDp - WidgetSceneRenderer.BARS_LEFT_DP - WidgetSceneRenderer.BARS_RIGHT_DP).coerceAtLeast(1f)

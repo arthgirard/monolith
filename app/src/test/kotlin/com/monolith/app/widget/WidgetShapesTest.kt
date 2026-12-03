@@ -17,12 +17,12 @@ class WidgetShapesTest {
 
     @Test
     fun `a short widget turns the stone sideways`() {
-        assertEquals(WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = true), WidgetShapes.forSize(288, 70))
+        assertEquals(WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = true, showLogo = true), WidgetShapes.forSize(288, 70))
     }
 
     @Test
     fun `a short narrow widget drops the label`() {
-        assertEquals(WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = false), WidgetShapes.forSize(150, 70))
+        assertEquals(WidgetLayout(WidgetShape.STONE_WIDE, appRows = 0, showLabel = false, showLogo = false), WidgetShapes.forSize(150, 70))
     }
 
     @Test
@@ -33,6 +33,17 @@ class WidgetShapesTest {
     @Test
     fun `a squat 2x2 turns the stone sideways rather than cutting its caption off`() {
         assertEquals(WidgetShape.STONE_WIDE, WidgetShapes.forSize(140, 120).shape)
+    }
+
+    @Test
+    fun `the stone and the week always carry the logo`() {
+        assertEquals(true, WidgetShapes.forSize(140, 148).showLogo)
+        assertEquals(true, WidgetShapes.forSize(288, 148).showLogo)
+    }
+
+    @Test
+    fun `a sideways stone too short for the logo drops it`() {
+        assertEquals(false, WidgetShapes.forSize(288, 60).showLogo)
     }
 
     @Test

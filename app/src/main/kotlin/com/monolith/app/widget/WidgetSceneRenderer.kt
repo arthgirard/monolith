@@ -38,8 +38,11 @@ import kotlin.math.roundToInt
  */
 object WidgetSceneRenderer {
 
-    /** The upright stone's slab, in the stone and the week. */
+    /** The week's slab. */
     const val SLAB_DP = 64f
+
+    /** The stone shape's slab, a little shorter than the week's so the logo fits above it. */
+    const val STONE_SLAB_DP = 56f
 
     /** Room the stone bitmap keeps under the horizon for the light lying at its foot. */
     const val STONE_BELOW_DP = 6f

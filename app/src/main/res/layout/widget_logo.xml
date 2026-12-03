@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The logo: the nested-squares mark and the "monolith" wordmark in Fraunces, as on Home.
+    The mark's vector keeps about 2.5dp of air on each side at 16dp, so 3dp of margin reads as
+    a word's space. Text in dp, see widget_app_rows.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="SpUsage"
+    android:layout_width="wrap_content"
+    android:layout_height="16dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <ImageView
+        android:id="@+id/widget_logo_mark"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:src="@drawable/ic_monolith_mark"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/widget_logo_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:text="@string/home_wordmark"
+        android:textSize="14dp"
+        android:fontFamily="@font/fraunces_regular"
+        android:includeFontPadding="false"
+        android:maxLines="1" />
+
+</LinearLayout>
