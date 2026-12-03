@@ -358,7 +358,8 @@
     <string name="tab_friends">Freunde</string>
     <string name="home_ready_title">Bereit, wenn du es bist</string>
     <string name="home_locked_title">Fokussiert</string>
-    <string name="home_emergency_link">Musst du raus? Notfalloptionen</string>
+    <string name="home_emergency_prompt">Musst du raus?</string>
+    <string name="home_emergency_action">Notfall-Freigabe</string>
     <string name="home_lock_in_cta">Loslegen</string>
     <plurals name="streak_days">
         <item quantity="one">%d Tag</item>

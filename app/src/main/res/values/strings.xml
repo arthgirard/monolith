@@ -362,7 +362,8 @@
     <string name="home_wordmark" translatable="false">monolith</string>
     <string name="home_ready_title">Ready when you are</string>
     <string name="home_locked_title">Locked in</string>
-    <string name="home_emergency_link">Need out? Emergency options</string>
+    <string name="home_emergency_prompt">Need out?</string>
+    <string name="home_emergency_action">Emergency bypass</string>
     <string name="home_lock_in_cta">Lock in</string>
     <plurals name="streak_days">
         <item quantity="one">%d day</item>

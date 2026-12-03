@@ -358,7 +358,8 @@
     <string name="tab_friends">Vrienden</string>
     <string name="home_ready_title">Klaar wanneer jij het bent</string>
     <string name="home_locked_title">Gefocust</string>
-    <string name="home_emergency_link">Moet je eruit? Noodopties</string>
+    <string name="home_emergency_prompt">Moet je eruit?</string>
+    <string name="home_emergency_action">Noodontgrendeling</string>
     <string name="home_lock_in_cta">Beginnen</string>
     <plurals name="streak_days">
         <item quantity="one">%d dag</item>

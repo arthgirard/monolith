@@ -9,7 +9,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.glass.PlainIconButton
 import com.monolith.app.ui.components.glass.SceneBox
@@ -348,15 +351,23 @@ private fun HoldRing(color: Color) {
 }
 
 /**
- * While locked in, the way out stays quiet: a text link, not a red button. Once the bypass is
- * spent the rule takes its place, so the escape never just disappears without a word.
+ * While locked in, the way out stays quiet: a small text link, not a button. The question is
+ * muted and only the action carries the error red (as Leave group does), so it can be found
+ * without calling out. Once the bypass is spent the rule takes its place, in plain grey, so the
+ * escape never just disappears without a word.
  */
 @Composable
 private fun EmergencyLine(showLink: Boolean, showSpentCaption: Boolean, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
     when {
         showLink -> Text(
-            stringResource(R.string.home_emergency_link),
+            buildAnnotatedString {
+                append(stringResource(R.string.home_emergency_prompt))
+                append(' ')
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) {
+                    append(stringResource(R.string.home_emergency_action))
+                }
+            },
             style = MaterialTheme.typography.bodySmall,
             color = muted,
             modifier = Modifier

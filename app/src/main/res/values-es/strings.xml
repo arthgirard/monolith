@@ -361,7 +361,8 @@
     <string name="tab_friends">Amigos</string>
     <string name="home_ready_title">Cuando quieras</string>
     <string name="home_locked_title">Concentrado</string>
-    <string name="home_emergency_link">¿Necesitas salir? Opciones de emergencia</string>
+    <string name="home_emergency_prompt">¿Necesitas salir?</string>
+    <string name="home_emergency_action">Desbloqueo de emergencia</string>
     <string name="home_lock_in_cta">Empezar</string>
     <plurals name="streak_days">
         <item quantity="one">%d día</item>
