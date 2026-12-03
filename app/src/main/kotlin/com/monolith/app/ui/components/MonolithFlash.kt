@@ -119,11 +119,12 @@ fun MonolithFlash(
                         .padding(horizontal = Spacing.xxl)
                         .semantics(mergeDescendants = true) { contentDescription = description },
                 ) {
-                    Text(
-                        stringResource(R.string.home_wordmark),
+                    MonolithLockup(
+                        text = stringResource(R.string.home_wordmark),
                         style = MonolithBrandStyle.copy(fontSize = 18.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.reveal(flashDelay(1, play)),
+                        centreOnXHeight = false,
                     )
                     Spacer(Modifier.height(Spacing.md))
 

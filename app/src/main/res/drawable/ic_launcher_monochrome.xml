@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nested squares: two carved rings and the core, the monolith's mark. -->
+<!-- Nested squares: two rings and the core, the monolith's mark, in one tint for themed icons. Scaled so the outer corners
+     sit 24 from the centre: well inside the 33 safe zone, so round and squircle masks never
+     crowd them.
+     The rings are filled squares, not strokes, so their corners stay square in every renderer. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="1.0870"
-        android:scaleY="1.0870"
-        android:translateX="21.391"
-        android:translateY="21.391">
+    <group android:scaleX="0.7391"
+        android:scaleY="0.7391"
+        android:translateX="31.826"
+        android:translateY="31.826">
         <path
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="6"
-            android:strokeLineJoin="miter"
-            android:pathData="M10,10 H50 V50 H10 Z M20,20 H40 V40 H20 Z" />
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M7,7 H53 V53 H7 Z M13,13 H47 V47 H13 Z M17,17 H43 V43 H17 Z M23,23 H37 V37 H23 Z" />
         <path
             android:fillColor="#FFFFFFFF"
             android:pathData="M27,27 H33 V33 H27 Z" />

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithLockup
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.stone.rememberStoneLight
@@ -151,7 +152,7 @@ fun HomeScreen(
                         .height(64.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    MonolithLockup(
                         text = stringResource(R.string.home_wordmark),
                         style = MonolithBrandStyle,
                         color = MaterialTheme.colorScheme.onBackground,

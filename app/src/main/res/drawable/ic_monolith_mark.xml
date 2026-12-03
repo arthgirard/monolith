@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nested squares: two carved rings and the core, the monolith's mark. -->
+<!-- Nested squares: two rings and the core, the monolith's mark.
+     The rings are filled squares, not strokes, so their corners stay square in every renderer. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,10 +9,9 @@
     <group android:translateX="4"
         android:translateY="4">
         <path
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="6"
-            android:strokeLineJoin="miter"
-            android:pathData="M10,10 H50 V50 H10 Z M20,20 H40 V40 H20 Z" />
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M7,7 H53 V53 H7 Z M13,13 H47 V47 H13 Z M17,17 H43 V43 H17 Z M23,23 H37 V37 H23 Z" />
         <path
             android:fillColor="#FFFFFFFF"
             android:pathData="M27,27 H33 V33 H27 Z" />
