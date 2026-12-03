@@ -70,4 +70,22 @@ class NotificationHorizonTest {
 
         assertEquals(40 * minute, NotificationHorizon.pausedMillis(start, at(60), held))
     }
+
+    @Test
+    fun `the horizon bitmap keeps the view's aspect on a phone`() {
+        // 411dp screen, 64dp of shade margins and card padding: a 347dp x 104dp view.
+        val (w, h) = NotificationHorizon.horizonSizePx(screenWidthDp = 411, density = 1f)
+
+        assertEquals(347, w)
+        assertEquals(104, h)
+    }
+
+    @Test
+    fun `a wide shade keeps the aspect while the width is capped`() {
+        // Landscape: a 836dp x 104dp view at 2.75x is far past the cap, so both sides shrink together.
+        val (w, h) = NotificationHorizon.horizonSizePx(screenWidthDp = 900, density = 2.75f)
+
+        assertEquals(600, w)
+        assertEquals(75, h)
+    }
 }

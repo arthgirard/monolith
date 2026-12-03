@@ -2,6 +2,7 @@ package com.monolith.app.service
 
 import com.monolith.app.domain.model.BlockHit
 import com.monolith.app.domain.model.BlockSession
+import kotlin.math.roundToInt
 
 /**
  * The numbers behind the notification's horizon, kept free of Android like [SessionPortrait] so
@@ -49,5 +50,29 @@ object NotificationHorizon {
             },
         ).sumOf { (start, end) -> end - start }
         return total - heldMillis
+    }
+
+    /** The horizon view's height in the layout (notification_enforcement.xml). */
+    private const val HORIZON_HEIGHT_DP = 104f
+
+    /** The shade's side margins and the card's padding, which the view never gets. */
+    private const val SHADE_INSET_DP = 64
+
+    /**
+     * The bitmap rides the binder on every re-post, so it is capped: 600 x 190 ARGB_8888 is about
+     * 450 KB. Wider views scale it up slightly, which the soft scene tolerates.
+     */
+    private const val MAX_WIDTH_PX = 600
+
+    /**
+     * The scene's size in pixels, at the shape the view will actually have: as wide as the shade
+     * leaves it and 104dp tall. The view scales with fitXY, so a bitmap of any other shape would
+     * stretch the slab; a capped width shrinks the height with it.
+     */
+    fun horizonSizePx(screenWidthDp: Int, density: Float): Pair<Int, Int> {
+        val viewWidthDp = (screenWidthDp - SHADE_INSET_DP).coerceAtLeast(1).toFloat()
+        val widthPx = (viewWidthDp * density).roundToInt().coerceIn(1, MAX_WIDTH_PX)
+        val heightPx = (widthPx * HORIZON_HEIGHT_DP / viewWidthDp).roundToInt().coerceAtLeast(1)
+        return widthPx to heightPx
     }
 }

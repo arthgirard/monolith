@@ -328,11 +328,11 @@ class EnforcementForegroundService : Service() {
         views.setViewVisibility(R.id.notification_app_icon, if (icon != null) View.VISIBLE else View.GONE)
         if (icon != null) views.setImageViewBitmap(R.id.notification_app_icon, icon)
 
-        // The horizon, rendered at the view's own aspect so fitXY never stretches the slab.
-        val density = resources.displayMetrics.density
-        val widthPx = (resources.displayMetrics.widthPixels - (SHADE_INSET_DP * density).toInt())
-            .coerceIn(1, MAX_HORIZON_WIDTH_PX)
-        val heightPx = (widthPx * HORIZON_HEIGHT_DP / HORIZON_WIDTH_DP).toInt().coerceAtLeast(1)
+        // The horizon, rendered at the view's own shape so fitXY never stretches the slab.
+        val (widthPx, heightPx) = NotificationHorizon.horizonSizePx(
+            resources.configuration.screenWidthDp,
+            resources.displayMetrics.density,
+        )
         val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_PX / widthPx)
         views.setImageViewBitmap(
             R.id.notification_horizon,
@@ -407,19 +407,6 @@ class EnforcementForegroundService : Service() {
 
         private const val ICON_DP = 32f
         private const val LARGE_ICON_DP = 40f
-
-        /** The horizon view's shape in the layout (match_parent x 104dp), as the mockup drew it. */
-        private const val HORIZON_WIDTH_DP = 328f
-        private const val HORIZON_HEIGHT_DP = 104f
-
-        /** The shade's side margins and the card's padding, which the view never gets. */
-        private const val SHADE_INSET_DP = 64f
-
-        /**
-         * The bitmap rides the binder on every re-post, so it is capped: 600 x 190 ARGB_8888 is
-         * about 450 KB. Wider screens scale it up slightly, which the soft scene tolerates.
-         */
-        private const val MAX_HORIZON_WIDTH_PX = 600
 
         /** Reaches closer than this many pixels share one tick. */
         private const val TICK_GAP_PX = 6f
