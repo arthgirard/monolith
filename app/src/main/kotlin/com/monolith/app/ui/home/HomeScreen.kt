@@ -116,7 +116,9 @@ fun HomeScreen(
     // lock state catches up (and then no second climb); otherwise the lock state's light.
     var holdLight by remember { mutableStateOf<StoneLightFrame?>(null) }
     var heldLit by remember { mutableStateOf(false) }
-    val lockLight by rememberStoneLight(lit = isActive, snapNext = heldLit)
+    // The light follows the stone, not the lock: a bypass drains it and its end climbs it back,
+    // while the sky and the theme keep following the lock.
+    val lockLight by rememberStoneLight(lit = uiState.stoneLit, snapNext = heldLit)
     // A hold already climbed the light, so the lock coming on snaps to lit instead of replaying.
     // Cleared a frame after the lock lands, once the stone light has read it.
     LaunchedEffect(isActive) {

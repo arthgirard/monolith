@@ -149,6 +149,9 @@ class EnforcementForegroundService : Service() {
         val todayMillis: Long,
     ) {
         val paused: Boolean get() = status !is EnforcementStatus.Enforcing
+
+        /** The slab goes dark for an emergency bypass only, as on Home; an app unlock keeps it lit. */
+        val stoneOff: Boolean get() = status is EnforcementStatus.Bypass
         val reaches: Int get() = NotificationHorizon.reachesInCycle(hits, cycleStart, now)
     }
 
@@ -324,7 +327,7 @@ class EnforcementForegroundService : Service() {
         val ticks = NotificationHorizon.tickFractions(frame.hits, frame.cycleStart, frame.now, minGap = TICK_GAP_DP * resources.displayMetrics.density / widthPx)
         views.setImageViewBitmap(
             R.id.notification_horizon,
-            HorizonRenderer.renderScene(widthPx, heightPx, frame.spans, ticks, frame.paused, palette),
+            HorizonRenderer.renderScene(widthPx, heightPx, frame.spans, ticks, frame.stoneOff, palette),
         )
 
         val since = clockTime(frame.cycleStart)
@@ -355,7 +358,7 @@ class EnforcementForegroundService : Service() {
     private fun buildStripView(frame: Frame): RemoteViews {
         val views = RemoteViews(packageName, R.layout.notification_enforcement_collapsed)
         val (widthPx, heightPx) = bitmapSize(STRIP_HEIGHT_DP)
-        views.setImageViewBitmap(R.id.notification_strip, HorizonRenderer.renderStrip(widthPx, heightPx, frame.paused, palette))
+        views.setImageViewBitmap(R.id.notification_strip, HorizonRenderer.renderStrip(widthPx, heightPx, frame.stoneOff, palette))
         setTimer(views, R.id.notification_strip_timer, frame)
         views.setTextViewText(
             R.id.notification_strip_label,

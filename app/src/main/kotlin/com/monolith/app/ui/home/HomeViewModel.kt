@@ -73,6 +73,15 @@ data class HomeUiState(
             return EnforcementSegments.statusFor(blockState, unlockedPackages, nowMillis)
                 .takeIf { it !is EnforcementStatus.Enforcing }
         }
+
+    /**
+     * Whether the stone's light is on. An emergency bypass puts it out for as long as it runs,
+     * while the rest of Home stays in the locked-in night: the wall is open, the session isn't
+     * over. A per-app unlock earned through the code breaker leaves it lit, since every other app
+     * is still held.
+     */
+    val stoneLit: Boolean
+        get() = blockState.isActive && !blockState.isBypassActive(nowMillis)
 }
 
 sealed interface HomeEvent {
