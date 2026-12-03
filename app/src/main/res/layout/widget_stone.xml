@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The stone (narrow sizes): the monolith on its horizon, one number under it. The sky is the
+    root's background (widget_scene_stone_*), its horizon 84dp down (WidgetShapes.STONE_HORIZON_DP).
+    The stone bitmap's top is the slab's top, so 84 - 64 = 20dp down. Text in dp, see widget_app_rows.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="SpUsage"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_scene_stone_day">
+
+    <ImageView
+        android:id="@+id/widget_stone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="20dp"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="94dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="19dp"
+                android:fontFamily="@font/geist_mono_regular"
+                android:letterSpacing="-0.03"
+                android:maxLines="1" />
+
+            <Chronometer
+                android:id="@+id/widget_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="19dp"
+                android:fontFamily="@font/geist_mono_regular"
+                android:letterSpacing="-0.03"
+                android:maxLines="1"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:textSize="11dp"
+            android:fontFamily="@font/geist_regular"
+            android:maxLines="1" />
+
+    </LinearLayout>
+
+    <!-- An ImageView, not a View: RemoteViews inflates only @RemoteView classes. -->
+    <ImageView
+        android:id="@+id/widget_apps_rule"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="140dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/widget_apps"
+        layout="@layout/widget_app_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="148dp" />
+
+</FrameLayout>

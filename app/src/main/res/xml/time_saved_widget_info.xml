@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    One widget, two looks: the stone when narrow or short, the week under glass when wide, the
+    apps reached for when tall (WidgetShapes). Resizable down to 2x1 for the sideways stone.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialLayout="@layout/widget_time_saved"
-    android:previewLayout="@layout/widget_time_saved"
+    android:initialLayout="@layout/widget_week"
+    android:previewLayout="@layout/widget_preview"
+    android:previewImage="@drawable/widget_preview"
     android:description="@string/widget_time_saved_description"
     android:minWidth="250dp"
-    android:minHeight="130dp"
+    android:minHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:minResizeWidth="180dp"
-    android:minResizeHeight="120dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="50dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="1800000" />

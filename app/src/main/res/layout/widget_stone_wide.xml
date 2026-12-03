@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The stone on its side (short sizes): the slab on the left, the number beside it. The ground
+    is the bottom 14dp (widget_scene_wide_*); the stone bitmap keeps 6dp under its foot, so it sits
+    8dp up. Its bitmap is 72dp wide, centred on 40dp. Text in dp, see widget_app_rows.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="SpUsage"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_scene_wide_day">
+
+    <ImageView
+        android:id="@+id/widget_stone"
+        android:layout_width="72dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:scaleType="center"
+        android:layout_marginStart="4dp"
+        android:layout_marginBottom="8dp"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="80dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/widget_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="20dp"
+                android:fontFamily="@font/geist_mono_regular"
+                android:letterSpacing="-0.03"
+                android:maxLines="1" />
+
+            <Chronometer
+                android:id="@+id/widget_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="20dp"
+                android:fontFamily="@font/geist_mono_regular"
+                android:letterSpacing="-0.03"
+                android:maxLines="1"
+                android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="11dp"
+            android:fontFamily="@font/geist_regular"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+    </LinearLayout>
+
+</FrameLayout>

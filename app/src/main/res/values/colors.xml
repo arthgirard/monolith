@@ -6,18 +6,10 @@
     <color name="monolith_midnight">#0F1422</color>
     <color name="monolith_pearl">#D8D7EE</color>
 
-    <!-- Mid grey that reads on light and dark surfaces alike (the widget's secondary text). -->
-    <color name="monolith_muted">#8A8A8F</color>
-
     <!-- The one colour every pre-Compose surface of an overlay paints: the WindowManager
          cover BlockOverlayGuard puts up, and the overlay window background behind it. The
          wall is always Midnight, so this is the Midnight ground: the slab falls onto it. -->
     <color name="monolith_background">#0F1422</color>
-
-    <!-- Widget layout defaults, before the provider applies WidgetPalette: the off palette. The
-         rule above the detail bands is the ink at 12%, matching the in-app Hairline and
-         TimeSavedChartRenderer.TRACK_ALPHA. -->
-    <color name="monolith_ink_hairline">#1F1B1D23</color>
 
     <!-- The notification's horizon scene (HorizonRenderer). It carries its own night sky, so it
          reads the same on a light or a dark shade; no night variants, as above. -->

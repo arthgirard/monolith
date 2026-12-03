@@ -272,13 +272,12 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Vandaag gewonnen tijd</string>
-    <string name="widget_time_saved_label">Vandaag gewonnen tijd</string>
-    <string name="widget_time_saved_description">Vandaag gewonnen tijd, uur per uur.</string>
-    <string name="widget_time_saved_chart_description">Grafiek per uur van de vandaag gewonnen tijd</string>
-    <string name="widget_refresh_description">Vernieuwen</string>
-    <string name="widget_stat_blocks">BLOKKEN</string>
-    <string name="widget_stat_held">TEGENGEHOUDEN</string>
+    <string name="widget_time_saved_name">Monolith</string>
+    <string name="widget_time_saved_description">Uw steen en uw week.</string>
+    <string name="widget_week_description">Gewonnen tijd op elk van de afgelopen 7 dagen</string>
+    <string name="widget_today">vandaag</string>
+    <string name="widget_past_week">afgelopen 7 dagen</string>
+    <string name="widget_apps_label">VANDAAG GEGREPEN</string>
     <string name="widget_apps_description">De apps waar u vandaag het vaakst naar greep</string>
     <string name="widget_apps_empty">Vandaag geen pogingen</string>
     <string name="friends_title">Vrienden</string>

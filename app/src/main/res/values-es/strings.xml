@@ -275,13 +275,12 @@
     </plurals>
 
     <!-- Home-screen widget -->
-    <string name="widget_time_saved_name">Tiempo ganado hoy</string>
-    <string name="widget_time_saved_label">Tiempo ganado hoy</string>
-    <string name="widget_time_saved_description">Tiempo ganado hoy, hora a hora.</string>
-    <string name="widget_time_saved_chart_description">Gráfico por horas del tiempo ganado hoy</string>
-    <string name="widget_refresh_description">Actualizar</string>
-    <string name="widget_stat_blocks">BLOQUEOS</string>
-    <string name="widget_stat_held">RETENIDO</string>
+    <string name="widget_time_saved_name">Monolith</string>
+    <string name="widget_time_saved_description">Su piedra y su semana.</string>
+    <string name="widget_week_description">Tiempo ganado en cada uno de los últimos 7 días</string>
+    <string name="widget_today">hoy</string>
+    <string name="widget_past_week">últimos 7 días</string>
+    <string name="widget_apps_label">RECURRIDAS HOY</string>
     <string name="widget_apps_description">Las apps a las que más ha recurrido hoy</string>
     <string name="widget_apps_empty">Hoy no ha recurrido a ninguna app</string>
     <string name="friends_title">Amigos</string>
