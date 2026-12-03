@@ -1,25 +1,56 @@
+# Android / Gradle
 *.iml
 .gradle/
-/local.properties
-.idea/
-.DS_Store
+.kotlin/
 /build
+/app/build
+/app/release
 /captures
 .externalNativeBuild
 .cxx
 local.properties
-/app/build
-/app/release
 *.apk
+*.aab
+*.hprof
+
+# Signing
 *.keystore
 *.jks
 keystore.properties
-.agent/
-.serena/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs and env
+*.log
+.env
+.env.*
+.dev.vars
+
+# Node (root only; server keeps its own)
 package.json
 package-lock.json
 node_modules/
-.claude/worktrees/
 !server/package.json
 !server/package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Agent tooling and local skill installs
+.agent/
+.agents/
+.serena/
+.superpowers/
+.claude/worktrees/
+.claude/skills/
+.claude/settings.local.json
+skills-lock.json
+graphify-out/
+
+# Local notes
 docs/
