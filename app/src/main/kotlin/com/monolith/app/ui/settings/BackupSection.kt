@@ -24,9 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
 import com.monolith.app.domain.model.TagCodeState
@@ -35,7 +32,6 @@ import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.SettingsRow
 import com.monolith.app.ui.components.SettingsToggleRow
 import com.monolith.app.ui.components.copySensitive
-import com.monolith.app.ui.theme.MonolithMonoFamily
 import com.monolith.app.ui.theme.mono
 import com.monolith.app.util.appLocale
 import com.monolith.app.util.formatRelativeTime
@@ -121,17 +117,15 @@ fun BackupSection(
     }
 }
 
-/** "Last backed up 5 min. ago", the time set in mono as the data it is. */
+/**
+ * "Last backed up 2 hours ago", all in the body face. The relative time is mostly words, and mono
+ * spread them apart; Friends sets its synced-at time plain too.
+ */
 @Composable
-private fun backupCaption(lastBackupAt: Long?): AnnotatedString {
-    if (lastBackupAt == null) return AnnotatedString(stringResource(R.string.backup_never))
+private fun backupCaption(lastBackupAt: Long?): String {
+    if (lastBackupAt == null) return stringResource(R.string.backup_never)
     val age = formatRelativeTime(lastBackupAt, System.currentTimeMillis(), appLocale())
-    val text = stringResource(R.string.backup_last, age)
-    val start = text.indexOf(age)
-    return buildAnnotatedString {
-        append(text)
-        if (start >= 0) addStyle(SpanStyle(fontFamily = MonolithMonoFamily), start, start + age.length)
-    }
+    return stringResource(R.string.backup_last, age)
 }
 
 @Composable
