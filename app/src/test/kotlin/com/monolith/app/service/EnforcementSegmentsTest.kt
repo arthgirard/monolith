@@ -2,6 +2,7 @@ package com.monolith.app.service
 
 import com.monolith.app.domain.model.BlockState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class EnforcementSegmentsTest {
@@ -86,5 +87,27 @@ class EnforcementSegmentsTest {
     @Test
     fun `past expiry the redraw loop has nothing left to wait for`() {
         assertEquals(0L, EnforcementSegments.millisToNextMinute(now - 1L, now))
+    }
+
+    @Test
+    fun `the next pause to end is the earliest, bypass or unlock`() {
+        val state = BlockState(isActive = true, bypassExpiresAtMillis = now + 120_000L)
+        val unlocks = mapOf(app to now + 60_000L, other to now + 180_000L)
+
+        assertEquals(now + 60_000L, EnforcementSegments.nextPauseExpiry(state, unlocks, now))
+    }
+
+    @Test
+    fun `a spent bypass and stale unlocks leave no pause to wait for`() {
+        val state = BlockState(isActive = true, bypassExpiresAtMillis = now - 1L)
+
+        assertNull(EnforcementSegments.nextPauseExpiry(state, mapOf(app to now), now))
+    }
+
+    @Test
+    fun `with Monolith off no pause is waited for`() {
+        val state = BlockState(isActive = false, bypassExpiresAtMillis = now + 60_000L)
+
+        assertNull(EnforcementSegments.nextPauseExpiry(state, mapOf(app to now + 60_000L), now))
     }
 }

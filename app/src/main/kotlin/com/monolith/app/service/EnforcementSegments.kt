@@ -82,4 +82,15 @@ object EnforcementSegments {
         return if (intoMinute == 0L) MINUTE_MILLIS else intoMinute
     }
 
+    /**
+     * When the next pause still running ends, bypass or any app unlock alike, or null when none
+     * is. Unlike [statusFor] this is the earliest, not the one shown: each one ending puts an app
+     * back behind the wall.
+     */
+    fun nextPauseExpiry(state: BlockState, unlocks: Map<String, Long>, now: Long): Long? {
+        if (!state.isActive) return null
+        val bypass = state.bypassExpiresAtMillis?.takeIf { state.isBypassActive(now) }
+        return (unlocks.values.filter { it > now } + listOfNotNull(bypass)).minOrNull()
+    }
+
 }

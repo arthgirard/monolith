@@ -1,7 +1,10 @@
 package com.monolith.app.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -9,6 +12,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.core.content.ContextCompat
 import com.monolith.app.R
 import com.monolith.app.domain.model.BlockState
 import com.monolith.app.domain.model.SystemPackages
@@ -70,6 +74,20 @@ class AppBlockAccessibilityService : AccessibilityService() {
     private var guardShownAt = 0L
     private val guardCheck = Runnable { guardedScreenShown()?.let(::showGuard) }
     private val guardFollowUp = Runnable { guardedScreenShown()?.let(::showGuard) }
+    private val pauseExpiryCheck = Runnable {
+        blockAppInFront()
+        schedulePauseExpiryCheck()
+    }
+
+    /**
+     * The pause timer runs on uptime, which stands still while the phone sleeps, so a pause that
+     * ran out with the screen off is caught here instead, the moment the phone is unlocked.
+     */
+    private val userPresentReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_USER_PRESENT && blockState.isActive) blockAppInFront()
+        }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -85,9 +103,18 @@ class AppBlockAccessibilityService : AccessibilityService() {
                     blockState = state
                     blockedPackages = packages
                     unlockedPackages = unlocks
-                    if (pauseCutShort) withContext(Dispatchers.Main) { blockAppInFront() }
+                    withContext(Dispatchers.Main) {
+                        if (pauseCutShort) blockAppInFront()
+                        schedulePauseExpiryCheck()
+                    }
                 }
         }
+        ContextCompat.registerReceiver(
+            this,
+            userPresentReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         serviceScope.launch {
             strictnessRepository.observeUninstallGuard().collect { uninstallGuardOn = it }
         }
@@ -108,6 +135,18 @@ class AppBlockAccessibilityService : AccessibilityService() {
         if (!before.isActive || !after.isActive) return false
         if (before.isBypassActive(now) && !after.isBypassActive(now)) return true
         return unlocksBefore.any { (pkg, expiresAt) -> expiresAt > now && (unlocksAfter[pkg] ?: 0L) <= now }
+    }
+
+    /**
+     * A pause running out on its own writes nothing, so nothing above hears it, and scrolling a
+     * feed changes no window either: without this the app let through would stay usable until the
+     * user left it. So the app in front is looked at again the moment the next pause runs out.
+     */
+    private fun schedulePauseExpiryCheck() {
+        mainHandler.removeCallbacks(pauseExpiryCheck)
+        val now = System.currentTimeMillis()
+        val nextExpiry = EnforcementSegments.nextPauseExpiry(blockState, unlockedPackages, now) ?: return
+        mainHandler.postDelayed(pauseExpiryCheck, nextExpiry - now + PAUSE_EXPIRY_SLACK_MILLIS)
     }
 
     /**
@@ -383,6 +422,8 @@ class AppBlockAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         cancelGuardChecks()
+        mainHandler.removeCallbacks(pauseExpiryCheck)
+        runCatching { unregisterReceiver(userPresentReceiver) }
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -394,6 +435,9 @@ class AppBlockAccessibilityService : AccessibilityService() {
         private const val GUARD_FOLLOW_UP_DELAY_MILLIS = 600L
         private const val GUARD_REPEAT_WINDOW_MILLIS = 1_000L
         private const val GUARD_NODE_LIMIT = 400
+
+        /** Past the expiry, so the check never lands a hair early and finds the pause still live. */
+        private const val PAUSE_EXPIRY_SLACK_MILLIS = 250L
 
         /**
          * Transient helper windows that report under the Settings package without being a real
