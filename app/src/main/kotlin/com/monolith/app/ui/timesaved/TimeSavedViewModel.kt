@@ -9,6 +9,7 @@ import com.monolith.app.domain.usecase.ObserveActiveSessionStartUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSessionsUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
 import com.monolith.app.domain.usecase.TimeSavedCalculator
+import com.monolith.app.ui.components.MIN_REPORTABLE_STREAK_MILLIS
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,7 +79,10 @@ class TimeSavedViewModel @Inject constructor(
             personalRecordMillis = personalRecord,
             allTimeMillis = TimeSavedCalculator.allTimeMillis(sessions, ongoing),
             streakMillis = streak,
-            lastStreakMillis = sessions.maxByOrNull { it.endMillis }?.durationMillis ?: 0L,
+            // Slivers under a minute (a pause can leave one behind) would read as "0m".
+            lastStreakMillis = sessions
+                .filter { it.durationMillis >= MIN_REPORTABLE_STREAK_MILLIS }
+                .maxByOrNull { it.endMillis }?.durationMillis ?: 0L,
             // Only once there is an earlier record to beat, so a first-ever session isn't a "new" one.
             longestIsLive = streak > 0L && finishedRecord > 0L && streak > finishedRecord,
             previousTotalMillis = TimeSavedCalculator
