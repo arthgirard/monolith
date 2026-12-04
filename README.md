@@ -44,7 +44,8 @@ works.
 ## Features
 
 **The tag is the switch.** Link a tag once and every tap turns Monolith on or off. While it is
-on, the app list, important people and restore are locked, so nothing in the app can undo it.
+on, strictness, the tag and restore are locked, and the app list only lets you block more, so
+nothing in the app can undo it.
 
 **Blocking that holds.** A blocked app is covered by a full-screen wall the moment it opens, and
 its notifications never reach the shade. Android Settings is covered too, so the services can't
@@ -66,10 +67,11 @@ while that app is blocked.
 **Dumb phone mode.** One button blocks every app except your messages, phone and clock.
 
 **Time gained.** Every minute Monolith spends blocking is counted and broken down by day, week,
-month and year, with your running total and personal record.
+month and year, with your running total, your longest streak and your last one. Beating your
+longest says so.
 
-**Home screen widget.** Today's time gained, hour by hour. Make it taller to add today's blocks,
-your streak, and the apps you reached for most.
+**Home screen widget.** The monolith on its horizon when small, your past seven days when wide,
+and the apps you reached for today when tall. It turns midnight blue while you're locked in.
 
 **Friends.** Create or join a group with an invite code and compare time gained, streaks,
 bypasses and blocked apps. You choose what each group sees, and a stat you hide stays hidden from
