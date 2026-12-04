@@ -635,7 +635,8 @@ private fun BoardRowItem(
             )
             Column(modifier = Modifier.weight(1f)) {
                 // Your own row carries the same "you" your stone does, after the name friends see.
-                Row(verticalAlignment = Alignment.Bottom) {
+                // On the baseline: bottom-aligned, the smaller line box sat the suffix below the name.
+                Row {
                     Text(
                         row.name,
                         style = MaterialTheme.typography.titleMedium.copy(
@@ -643,7 +644,7 @@ private fun BoardRowItem(
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                     )
                     if (row.isMe) {
                         Text(
@@ -651,6 +652,7 @@ private fun BoardRowItem(
                             style = MaterialTheme.typography.bodySmall,
                             color = muted,
                             maxLines = 1,
+                            modifier = Modifier.alignByBaseline(),
                         )
                     }
                 }

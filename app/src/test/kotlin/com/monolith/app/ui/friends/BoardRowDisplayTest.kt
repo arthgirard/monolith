@@ -125,8 +125,8 @@ class BoardRowDisplayTest {
 
     @Test
     fun `circle label says you for me`() {
-        assertEquals("you", circleLabel(hidden.copy(isMe = true), you = "you"))
-        assertEquals("Alex", circleLabel(hidden, you = "you"))
+        assertEquals("You", circleLabel(hidden.copy(isMe = true), you = "You"))
+        assertEquals("Alex", circleLabel(hidden, you = "You"))
     }
 
     @Test
