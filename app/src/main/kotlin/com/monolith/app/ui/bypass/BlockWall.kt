@@ -14,7 +14,6 @@ import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.components.stone.MonolithStone
 import com.monolith.app.ui.components.stone.fullScreenStoneInset
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -158,7 +157,7 @@ fun BlockWall(
                     modifier = Modifier.reveal(revealProgress(revealDelay(2), play)),
                 )
                 Text(
-                    pluralStringResource(R.plurals.wall_can_wait, wallState.opensToday.coerceAtLeast(1), wallState.opensToday.coerceAtLeast(1)),
+                    stringResource(R.string.wall_can_wait),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.reveal(revealProgress(revealDelay(3), play)),

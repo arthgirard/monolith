@@ -371,10 +371,7 @@
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>
     </plurals>
-    <plurals name="wall_can_wait">
-        <item quantity="one">kann warten. Heute schon einmal widerstanden.</item>
-        <item quantity="other">kann warten. Heute schon %1$d-mal widerstanden.</item>
-    </plurals>
+    <string name="wall_can_wait">kann warten.</string>
     <string name="time_saved_more_than">%1$s mehr als %2$s</string>
     <string name="time_saved_less_than">%1$s weniger als %2$s</string>
     <string name="time_saved_same_as">Genauso viel wie %1$s</string>
