@@ -26,6 +26,13 @@ class GetCurrentStreakUseCase @Inject constructor(
     }
 
     /**
+     * The longest streak already finished, not counting the one running now. Read it before a
+     * tap turns Monolith off: that tap commits the running streak, which would then be its own record.
+     */
+    suspend fun finishedRecord(): Long =
+        TimeSavedCalculator.personalRecordMillis(blockRepository.observeBlockSessions().first())
+
+    /**
      * A live read, for the overlay's ticking readout. Recomputed on every [ticker] emission
      * rather than on a timer of its own, so the caller owns the cadence.
      */
@@ -50,5 +57,12 @@ class GetCurrentStreakUseCase @Inject constructor(
          * today's bars -- and would otherwise re-read the same two values to get this number.
          */
         fun streakOf(ongoing: List<BlockSession>): Long = ongoing.sumOf { it.durationMillis }
+
+        /**
+         * Whether a streak that just ended beat every one before it. Only once there was a record
+         * to beat: a first-ever session is not a "new" longest, it is the only one.
+         */
+        fun isNewLongest(endedMillis: Long, finishedRecordMillis: Long): Boolean =
+            finishedRecordMillis > 0L && endedMillis > finishedRecordMillis
     }
 }

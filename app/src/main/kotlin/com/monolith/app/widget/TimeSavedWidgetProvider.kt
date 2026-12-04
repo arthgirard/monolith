@@ -323,7 +323,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         } else {
             views.setViewVisibility(R.id.widget_apps_label, shown)
             val label = context.getString(R.string.widget_apps_label)
-            ink.text(R.id.widget_apps_label, WidgetSceneRenderer.text(label, fonts.medium, 10f, density, widthDp - 2 * SIDE_DP, letterSpacing = 0.06f), muted = true)
+            ink.text(R.id.widget_apps_label, WidgetSceneRenderer.text(label, fonts.medium, 12f, density, widthDp - 2 * SIDE_DP), muted = true)
             views.setContentDescription(R.id.widget_apps_label, label)
         }
         views.setContentDescription(R.id.widget_apps, context.getString(R.string.widget_apps_description))

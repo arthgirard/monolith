@@ -70,7 +70,7 @@ fun SettingsRow(
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
             modifier = Modifier.size(20.dp),
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(IconGap))
         // The label takes the room and wraps; the value stays on one line. Long labels
         // ("Rechercher des mises à jour") otherwise squeezed the value into a vertical stack.
         Text(
@@ -101,6 +101,7 @@ fun SettingsRow(
 /**
  * A [SettingsRow] whose whole surface toggles a switch; the switch itself only displays.
  * [supporting] is a line under the label for a toggle whose name can't say everything it does.
+ * [icon] puts it in the icon column, for a toggle that sits among [SettingsRow]s.
  */
 @Composable
 fun SettingsToggleRow(
@@ -109,6 +110,7 @@ fun SettingsToggleRow(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
     supporting: String? = null,
+    icon: ImageVector? = null,
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     Row(
@@ -118,6 +120,15 @@ fun SettingsToggleRow(
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(IconGap))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 label,
@@ -138,12 +149,16 @@ fun SettingsToggleRow(
     }
 }
 
+/** The icon column: a 20dp icon and the gap after it, on the 4dp grid. */
+private val IconGap = 16.dp
+private val IconColumn = 20.dp + IconGap
+
 /**
- * A hairline between rows, inset past the icon column ([startInset], 34dp by default) so the
+ * A hairline between rows, inset past the icon column ([startInset], 36dp by default) so the
  * rows read as one list. Rows without an icon pass 0.
  */
 @Composable
-fun SettingsDivider(startInset: Dp = 34.dp) {
+fun SettingsDivider(startInset: Dp = IconColumn) {
     HorizontalDivider(
         thickness = 1.dp,
         color = MaterialTheme.colorScheme.onBackground.copy(alpha = HairlineAlpha),

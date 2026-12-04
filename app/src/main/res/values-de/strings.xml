@@ -111,9 +111,9 @@
     <string name="update_open_settings">Einstellungen öffnen</string>
 
     <!-- App selector -->
-    <string name="app_selector_title">Blockierte Apps</string>
+    <string name="app_selector_title">Gesperrte Apps</string>
     <string name="app_selector_search_hint">Apps suchen</string>
-    <string name="app_selector_locked_banner">Monolith entsperren, um die Liste zu ändern</string>
+    <string name="app_selector_locked_banner">Solange Monolith aktiv ist, können Sie weitere Apps sperren, aber keine entsperren.</string>
     <string name="dumb_phone_mode_cta">Dumbphone</string>
     <string name="dumb_phone_mode_confirm_title">Dumbphone-Modus aktivieren?</string>
     <string name="dumb_phone_mode_confirm_body">Blockiert alle Apps außer dem Nötigsten. Ersetzt Ihre bisherige Auswahl.</string>
@@ -124,7 +124,7 @@
     <!-- Important people -->
     <string name="important_people_title">Wichtige Personen</string>
     <string name="important_people_subtitle">Benachrichtigungen dieser Personen kommen durch Monolith, pro App.</string>
-    <string name="important_people_empty">Noch niemand da. Auf + tippen, um jemanden anzulegen.</string>
+    <string name="important_people_empty">Noch niemand da. Fügen Sie jemanden hinzu, dessen Nachrichten Sie weiter erreichen sollen.</string>
     <string name="important_people_add_title">Wichtige Person hinzufügen</string>
     <string name="important_people_app_label">App</string>
     <string name="important_people_name_label">Name (optional)</string>
@@ -149,7 +149,7 @@
     <string name="time_saved_empty">Noch keine Zeit in diesem Zeitraum.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Tag verknüpfen</string>
+    <string name="nfc_link_title">Ihr NFC-Tag</string>
     <string name="nfc_link_instructions">Halten Sie Ihren NFC-Tag an die Rückseite des Telefons</string>
     <string name="nfc_link_writing">Tag wird beschrieben…</string>
     <string name="nfc_link_success_smart">Tag verknüpft</string>
@@ -176,11 +176,11 @@
     <string name="overlay_break_code_title">Code knacken zum Entsperren</string>
     <string name="overlay_break_code_subtitle">· 5 Min.</string>
     <string name="overlay_stat_held">Gehalten</string>
-    <string name="overlay_stat_opened">Heute geöffnet</string>
+    <string name="overlay_stat_opened">Heute gegriffen</string>
     <string name="overlay_bypass_ended">Freigabe vorbei</string>
     <string name="overlay_unlocked_granted">Entsperrt</string>
     <string name="overlay_unlocked_granted_body">%1$s, für fünf Minuten.</string>
-    <string name="overlay_a11y_wall">%1$s blockiert. %2$s gehalten. Heute %3$d Mal geöffnet.</string>
+    <string name="overlay_a11y_wall">%1$s blockiert. %2$s gehalten. Heute %3$d-mal danach gegriffen.</string>
     <string name="overlay_a11y_wall_first">%1$s blockiert. %2$s gehalten.</string>
 
     <!-- Code-breaker challenge -->
@@ -231,7 +231,7 @@
     <string name="resume_short">Fortsetzen</string>
     <string name="home_pause_bypass">Freigabe · %1$s</string>
     <string name="home_pause_unlock">%1$s entsperrt · %2$s</string>
-    <string name="enforcement_notification_channel_description">Die stille Benachrichtigung, die Android verlangt, solange du fokussiert bist.</string>
+    <string name="enforcement_notification_channel_description">Die stille Benachrichtigung, die Android verlangt, solange Sie fokussiert sind.</string>
     <string name="enforcement_title_locked">Fokussiert</string>
     <string name="enforcement_title_paused">Pausiert</string>
     <plurals name="enforcement_text_locked">
@@ -278,7 +278,7 @@
     <string name="widget_week_description">Gewonnene Zeit an jedem der letzten 7 Tage</string>
     <string name="widget_today">heute</string>
     <string name="widget_past_week">letzte 7 Tage</string>
-    <string name="widget_apps_label">HEUTE GEGRIFFEN</string>
+    <string name="widget_apps_label">Heute gegriffen</string>
     <string name="widget_apps_description">Apps, nach denen Sie heute am häufigsten gegriffen haben</string>
     <string name="widget_apps_empty">Heute nichts gegriffen</string>
     <string name="friends_title">Freunde</string>
@@ -335,7 +335,6 @@
     <string name="friends_error_too_many">Sie sind bereits in 10 Gruppen.</string>
     <string name="friends_error_already_member">Sie sind bereits in dieser Gruppe.</string>
     <string name="friends_error_name_needs_three">Nur Gruppen ab drei Personen können einen Namen haben.</string>
-    <string name="backup_section">Sicherung</string>
     <string name="backup_auto">Automatisch sichern</string>
     <string name="backup_last">Zuletzt gesichert %1$s</string>
     <string name="backup_never">Noch nicht gesichert</string>
@@ -356,19 +355,15 @@
     <string name="tab_home">Start</string>
     <string name="tab_progress">Fortschritt</string>
     <string name="tab_friends">Freunde</string>
-    <string name="home_ready_title">Bereit, wenn du es bist</string>
+    <string name="home_ready_title">Bereit, wenn Sie es sind</string>
     <string name="home_locked_title">Fokussiert</string>
     <string name="home_emergency_prompt">Tag verloren?</string>
     <string name="home_emergency_action">Notfall-Freigabe</string>
     <string name="home_lock_in_cta">Loslegen</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d Tag</item>
-        <item quantity="other">%d Tage</item>
-    </plurals>
-    <string name="settings_group_lock">Deine Sperre</string>
-    <string name="settings_group_tag">Tag und Backup</string>
+    <string name="settings_group_lock">Ihre Sperre</string>
+    <string name="settings_group_tag">NFC-Tag und Sicherung</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Dein Tag</string>
+    <string name="settings_tag">Ihr NFC-Tag</string>
     <string name="settings_tag_linked">Verbunden</string>
     <string name="settings_tag_not_linked">Nicht verbunden</string>
     <string name="settings_schedules_none">Keine</string>
@@ -414,4 +409,14 @@
     <string name="friends_fact_apps">Gesperrte Apps</string>
     <string name="friends_fact_synced">Zuletzt synchronisiert</string>
     <string name="navigate_back">Zurück</string>
+    <string name="app_selector_section_blocked">Gesperrt · %1$d</string>
+    <string name="app_selector_section_others">Alle anderen</string>
+    <string name="nfc_link_linked_body">Ihr NFC-Tag ist verknüpft. Halten Sie einen anderen an die Rückseite des Telefons, um ihn zu ersetzen.</string>
+    <string name="time_saved_stat_last">Letzte Serie</string>
+    <string name="time_saved_new_longest">Neuer Rekord</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">%d-mal gegriffen</item>
+        <item quantity="other">%d-mal gegriffen</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · nicht gesperrt</string>
 </resources>

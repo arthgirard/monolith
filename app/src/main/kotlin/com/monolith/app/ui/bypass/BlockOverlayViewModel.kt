@@ -54,6 +54,8 @@ data class UnlockChallengeUiState(
     val tagDisabled: Boolean = false,
     // How long the streak the tag tap just ended had run. Only set alongside tagDisabled.
     val bankedStreakMillis: Long = 0L,
+    // That streak beat every one before it.
+    val newLongest: Boolean = false,
 ) {
     val waiverMatches: Boolean get() = waiverTarget != null && waiverInput == waiverTarget
 }
@@ -171,12 +173,14 @@ class BlockOverlayViewModel @Inject constructor(
         // SESSION_STARTED_AT, so afterwards the streak this tap just ended reads as zero --
         // which is the one number the feedback is there to report.
         val streakBeforeTap = getCurrentStreak.current()
+        val recordBeforeTap = getCurrentStreak.finishedRecord()
         val result = toggleFromTag(tag)
         if (result is NfcTapResult.Toggled && !result.nowActive) {
             _challengeState.value = _challengeState.value.copy(
                 tagDisabled = true,
                 unlockedPackage = blockedPackage,
                 bankedStreakMillis = streakBeforeTap,
+                newLongest = GetCurrentStreakUseCase.isNewLongest(streakBeforeTap, recordBeforeTap),
             )
         }
     }

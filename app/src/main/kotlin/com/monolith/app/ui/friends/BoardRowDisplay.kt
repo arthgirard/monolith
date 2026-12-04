@@ -23,6 +23,10 @@ sealed interface RowDetail {
     data class SyncedAt(val atMillis: Long) : RowDetail
 }
 
+/** Whether a fact's value is a figure (set in mono) rather than words. */
+val RowDetail.isFigure: Boolean
+    get() = this is RowDetail.Streak || this is RowDetail.Bypasses || this is RowDetail.Unlocks || this is RowDetail.Apps
+
 /**
  * What the line under a member's name says, in order. A member who shares nothing gets that, once.
  * Otherwise the shared facts (a streak only while it runs: a dash says nothing in a sentence),
@@ -47,13 +51,16 @@ fun boardRowDetails(row: BoardRow, nowMillis: Long): List<RowDetail> {
  */
 fun boardRowPrimaryFact(row: BoardRow, nowMillis: Long): RowDetail? = boardRowDetails(row, nowMillis).firstOrNull()
 
-/** Everything an expanded row lists, one fact per line. Nothing for a member who shares nothing. */
+/**
+ * What an expanded row adds, one fact per line: everything but the [boardRowPrimaryFact] already
+ * under the name, which would otherwise be said twice. Nothing for a member who shares nothing.
+ */
 fun boardRowExpandedFacts(row: BoardRow, nowMillis: Long): List<RowDetail> =
-    if (sharesNoStats(row)) emptyList() else boardRowDetails(row, nowMillis)
+    if (sharesNoStats(row)) emptyList() else boardRowDetails(row, nowMillis).drop(1)
 
-/** Whether tapping the row opens it: more than its one fact to show, or apps to go to. */
+/** Whether tapping the row opens it: a fact beyond the one under the name, or apps to go to. */
 fun boardRowExpands(row: BoardRow, nowMillis: Long): Boolean =
-    !sharesNoStats(row) && (boardRowExpandedFacts(row, nowMillis).size > 1 || boardRowOpensApps(row))
+    !sharesNoStats(row) && (boardRowExpandedFacts(row, nowMillis).isNotEmpty() || boardRowOpensApps(row))
 
 /** The name under a member's stone: "you" for this member. */
 fun circleLabel(row: BoardRow, you: String): String = if (row.isMe) you else row.name

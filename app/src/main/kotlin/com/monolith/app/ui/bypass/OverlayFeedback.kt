@@ -20,13 +20,14 @@ import com.monolith.app.util.formatDuration
 
 /** A registered tag tapped mid-challenge turns Monolith off outright. */
 @Composable
-fun TagDisabledFeedback(bankedStreakMillis: Long, modifier: Modifier = Modifier) {
+fun TagDisabledFeedback(bankedStreakMillis: Long, newLongest: Boolean, modifier: Modifier = Modifier) {
     MonolithFlash(
         icon = Icons.Filled.LockOpen,
         headline = stringResource(R.string.tap_overlay_unlocked),
         supporting = stringResource(R.string.tap_overlay_unlocked_body),
-        statCaption = stringResource(R.string.overlay_stat_held)
+        statCaption = stringResource(if (newLongest) R.string.time_saved_new_longest else R.string.overlay_stat_held)
             .takeIf { bankedStreakMillis >= MIN_REPORTABLE_STREAK_MILLIS },
+        statAccent = newLongest,
         statValue = bankedStreakMillis.takeIf { it >= MIN_REPORTABLE_STREAK_MILLIS }?.let { formatDuration(it) },
         stone = FlashStone.DRAINING,
         modifier = modifier,

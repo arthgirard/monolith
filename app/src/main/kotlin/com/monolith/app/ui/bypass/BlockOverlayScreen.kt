@@ -96,6 +96,7 @@ fun BlockOverlayScreen(
                 // run to the screen edges the way the wall's does.
                 TagDisabledFeedback(
                     bankedStreakMillis = challengeState.bankedStreakMillis,
+                    newLongest = challengeState.newLongest,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

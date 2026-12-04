@@ -22,9 +22,9 @@ enum class SettingsEntry {
     BLOCKED_APPS, IMPORTANT_PEOPLE, SCHEDULES, STRICTNESS, TAG, BACKUP, NAME, LANGUAGE, UPDATES;
 
     /**
-     * The rows that are read-only while Monolith is on, matching the screens they open: the
-     * blocked-app list refuses edits, and the level and the tag are disabled until the tag
-     * turns Monolith off. Backup keeps its own rules inside (restore is refused while on).
+     * The rows that can't be opened while Monolith is on: the level and the tag wait for the tag
+     * to turn Monolith off. The blocked-app list stays open, since it still takes additions.
+     * Backup keeps its own rules inside (restore is refused while on, and shows the same lock).
      */
-    fun isLockedWhileOn(): Boolean = this == BLOCKED_APPS || this == STRICTNESS || this == TAG
+    fun isLockedWhileOn(): Boolean = this == STRICTNESS || this == TAG
 }

@@ -3,6 +3,7 @@ package com.monolith.app.ui.schedule
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.monolith.app.ui.components.glass.GlassFab
+import com.monolith.app.ui.components.EmptyState
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
@@ -74,21 +75,23 @@ fun ScheduleScreen(
         onBack = onBack,
         subtitle = stringResource(R.string.schedules_subtitle),
         scrollable = false,
+        // Empty, the way in is the button under the explanation; the corner + joins once there
+        // is a list for it to add to.
         floatingActionButton = {
-            GlassFab(
-                icon = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.schedules_add_cta),
-                onClick = { editing = EditorTarget(null) },
-            )
+            if (uiState.schedules.isNotEmpty()) {
+                GlassFab(
+                    icon = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.schedules_add_cta),
+                    onClick = { editing = EditorTarget(null) },
+                )
+            }
         },
     ) {
         if (uiState.schedules.isEmpty()) {
-            Text(
-                stringResource(R.string.schedules_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+            EmptyState(
+                text = stringResource(R.string.schedules_empty),
+                action = stringResource(R.string.schedules_add_cta),
+                onAction = { editing = EditorTarget(null) },
             )
         }
 

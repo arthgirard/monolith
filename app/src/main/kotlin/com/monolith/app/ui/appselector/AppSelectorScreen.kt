@@ -35,6 +35,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -74,18 +76,17 @@ fun AppSelectorScreen(
         },
     ) {
         if (uiState.isLocked) {
-            Row(
+            // A state, not an error: said in the page's own quiet voice, not the error container.
+            Text(
+                stringResource(R.string.app_selector_locked_banner),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    .background(MaterialTheme.colorScheme.errorContainer, MonolithButtonShape)
-                    .padding(12.dp),
-            ) {
-                Text(
-                    stringResource(R.string.app_selector_locked_banner),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
+                    .background(MaterialTheme.colorScheme.surfaceVariant, MonolithButtonShape)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
         }
 
         OutlinedTextField(
@@ -94,12 +95,14 @@ fun AppSelectorScreen(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             placeholder = { Text(stringResource(R.string.app_selector_search_hint)) },
             singleLine = true,
-            enabled = !uiState.isLocked,
         )
 
         // Both bulk actions read the app list: run against the empty one still loading, select all
-        // and dumb phone mode would each save an empty selection and wipe the block list.
-        val bulkEnabled = !uiState.isLocked && !uiState.isLoading
+        // and dumb phone mode would each save an empty selection and wipe the block list. While
+        // locked, "select all" can still add everything; dumb phone mode would unblock the
+        // essentials, and "deselect all" unblocks everything, so both wait for the tag.
+        val selectAllEnabled = !uiState.isLoading && !(uiState.isLocked && uiState.allSelected)
+        val dumbPhoneEnabled = !uiState.isLocked && !uiState.isLoading
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -107,7 +110,7 @@ fun AppSelectorScreen(
             OutlinedButton(
                 shape = MonolithButtonShape,
                 onClick = viewModel::toggleSelectAll,
-                enabled = bulkEnabled,
+                enabled = selectAllEnabled,
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
@@ -119,7 +122,7 @@ fun AppSelectorScreen(
             OutlinedButton(
                 shape = MonolithButtonShape,
                 onClick = { showDumbPhoneConfirm = true },
-                enabled = bulkEnabled,
+                enabled = dumbPhoneEnabled,
                 modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.dumb_phone_mode_cta))
@@ -128,6 +131,12 @@ fun AppSelectorScreen(
 
         Spacer(Modifier.height(8.dp))
 
+        // What was blocked when the list loaded leads it, so the apps you chose are the first thing
+        // you see instead of five names scattered through a hundred. Taken once, not live: a row
+        // that jumped between sections the moment it was ticked would slide out from under the finger.
+        val pinned = remember(uiState.isLoading) { uiState.blockedPackages }
+        val (blockedApps, otherApps) = uiState.filteredApps.partition { it.packageName in pinned }
+
         Crossfade(targetState = uiState.isLoading, modifier = Modifier.weight(1f), label = "apps") { loading ->
             if (loading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -135,11 +144,25 @@ fun AppSelectorScreen(
                 }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                    items(uiState.filteredApps, key = { it.packageName }) { app ->
+                    if (blockedApps.isNotEmpty()) {
+                        item(key = "blocked-label") { SectionLabel(stringResource(R.string.app_selector_section_blocked, blockedApps.size)) }
+                        items(blockedApps, key = { it.packageName }) { app ->
+                            AppRow(
+                                app = app,
+                                isChecked = app.packageName in uiState.blockedPackages,
+                                enabled = uiState.canToggle(app.packageName),
+                                onToggle = { viewModel.toggleApp(app.packageName) },
+                            )
+                        }
+                        if (otherApps.isNotEmpty()) {
+                            item(key = "others-label") { SectionLabel(stringResource(R.string.app_selector_section_others)) }
+                        }
+                    }
+                    items(otherApps, key = { it.packageName }) { app ->
                         AppRow(
                             app = app,
                             isChecked = app.packageName in uiState.blockedPackages,
-                            enabled = !uiState.isLocked,
+                            enabled = uiState.canToggle(app.packageName),
                             onToggle = { viewModel.toggleApp(app.packageName) },
                         )
                     }
@@ -170,6 +193,17 @@ fun AppSelectorScreen(
     }
 }
 
+/** A list section's name, in the type and spacing Settings uses for its group labels. */
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+    )
+}
+
 @Composable
 private fun AppRow(
     app: AppInfo,
@@ -179,10 +213,12 @@ private fun AppRow(
 ) {
     val bitmap = remember(app.packageName) { app.icon.toBitmap().asImageBitmap() }
 
+    // The whole row is the target, not just the 48dp box at its end.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .toggleable(value = isChecked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -191,7 +227,7 @@ private fun AppRow(
             contentDescription = null,
             modifier = Modifier
                 .size(40.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
         )
         Text(
             text = app.label,
@@ -200,7 +236,7 @@ private fun AppRow(
         )
         Checkbox(
             checked = isChecked,
-            onCheckedChange = { onToggle() },
+            onCheckedChange = null,
             enabled = enabled,
             colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.secondary),
         )

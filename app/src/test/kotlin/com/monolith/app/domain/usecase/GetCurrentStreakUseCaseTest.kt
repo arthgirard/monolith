@@ -3,6 +3,8 @@ package com.monolith.app.domain.usecase
 import com.monolith.app.domain.model.BlockState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -34,5 +36,14 @@ class GetCurrentStreakUseCaseTest {
         blockRepository.setActiveSessionStart(startedAt)
 
         assertEquals(expected, getCurrentStreak.current(now))
+    }
+
+    @Test
+    fun `a streak is a new longest only when it beats an earlier record`() {
+        assertTrue(GetCurrentStreakUseCase.isNewLongest(endedMillis = 5_000L, finishedRecordMillis = 4_000L))
+        assertFalse(GetCurrentStreakUseCase.isNewLongest(endedMillis = 4_000L, finishedRecordMillis = 4_000L))
+        assertFalse(GetCurrentStreakUseCase.isNewLongest(endedMillis = 3_000L, finishedRecordMillis = 4_000L))
+        // The first session ever has nothing to beat.
+        assertFalse(GetCurrentStreakUseCase.isNewLongest(endedMillis = 5_000L, finishedRecordMillis = 0L))
     }
 }

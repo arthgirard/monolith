@@ -113,7 +113,7 @@
     <!-- App selector -->
     <string name="app_selector_title">Apps bloqueados</string>
     <string name="app_selector_search_hint">Buscar apps</string>
-    <string name="app_selector_locked_banner">Desbloqueie o Monolith para editar a lista</string>
+    <string name="app_selector_locked_banner">Enquanto o Monolith estiver ativo, você pode bloquear mais apps, mas não desbloquear nenhum.</string>
     <string name="dumb_phone_mode_cta">Celular burro</string>
     <string name="dumb_phone_mode_confirm_title">Ligar o celular burro?</string>
     <string name="dumb_phone_mode_confirm_body">Bloqueia todo app fora o essencial. Substitui sua seleção atual.</string>
@@ -124,7 +124,7 @@
     <!-- Important people -->
     <string name="important_people_title">Pessoas importantes</string>
     <string name="important_people_subtitle">As notificações dessas pessoas atravessam o Monolith, app por app.</string>
-    <string name="important_people_empty">Ninguém ainda. Toque em + para adicionar.</string>
+    <string name="important_people_empty">Ninguém ainda. Adicione alguém cujas mensagens ainda devem chegar até você.</string>
     <string name="important_people_add_title">Adicionar pessoa importante</string>
     <string name="important_people_app_label">App</string>
     <string name="important_people_name_label">Nome (opcional)</string>
@@ -149,7 +149,7 @@
     <string name="time_saved_empty">Nenhum tempo economizado neste período.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Vincular tag</string>
+    <string name="nfc_link_title">Sua tag</string>
     <string name="nfc_link_instructions">Encoste sua tag NFC na traseira do celular</string>
     <string name="nfc_link_writing">Gravando…</string>
     <string name="nfc_link_success_smart">Tag vinculada</string>
@@ -176,11 +176,11 @@
     <string name="overlay_break_code_title">Quebre o código para abrir</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
     <string name="overlay_stat_held">Retido</string>
-    <string name="overlay_stat_opened">Aberto hoje</string>
+    <string name="overlay_stat_opened">Tentativas</string>
     <string name="overlay_bypass_ended">Desbloqueio acabou</string>
     <string name="overlay_unlocked_granted">Aberto</string>
     <string name="overlay_unlocked_granted_body">%1$s, por cinco minutos.</string>
-    <string name="overlay_a11y_wall">%1$s bloqueado. %2$s retidos. Aberto %3$d vezes hoje.</string>
+    <string name="overlay_a11y_wall">%1$s bloqueado. %2$s retidos. %3$d tentativas hoje.</string>
     <string name="overlay_a11y_wall_first">%1$s bloqueado. %2$s retidos.</string>
 
     <!-- Code-breaker challenge -->
@@ -281,7 +281,7 @@
     <string name="widget_week_description">Tempo ganho em cada um dos últimos 7 dias</string>
     <string name="widget_today">hoje</string>
     <string name="widget_past_week">últimos 7 dias</string>
-    <string name="widget_apps_label">PROCURADOS HOJE</string>
+    <string name="widget_apps_label">Procurados hoje</string>
     <string name="widget_apps_description">Os apps que você mais procurou hoje</string>
     <string name="widget_apps_empty">Nada procurado hoje</string>
     <string name="friends_title">Amigos</string>
@@ -338,7 +338,6 @@
     <string name="friends_error_too_many">Você já está em 10 grupos.</string>
     <string name="friends_error_already_member">Você já está nesse grupo.</string>
     <string name="friends_error_name_needs_three">Só grupos de três ou mais podem ter nome.</string>
-    <string name="backup_section">Backup</string>
     <string name="backup_auto">Fazer backup automaticamente</string>
     <string name="backup_last">Último backup %1$s</string>
     <string name="backup_never">Ainda sem backup</string>
@@ -364,10 +363,6 @@
     <string name="home_emergency_prompt">Perdeu a tag?</string>
     <string name="home_emergency_action">Desbloqueio de emergência</string>
     <string name="home_lock_in_cta">Começar</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d dia</item>
-        <item quantity="other">%d dias</item>
-    </plurals>
     <string name="settings_group_lock">Seu bloqueio</string>
     <string name="settings_group_tag">Tag e backup</string>
     <string name="settings_group_app">App</string>
@@ -417,4 +412,15 @@
     <string name="friends_fact_apps">Apps bloqueados</string>
     <string name="friends_fact_synced">Última sincronização</string>
     <string name="navigate_back">Voltar</string>
+    <string name="app_selector_section_blocked">Bloqueados · %1$d</string>
+    <string name="app_selector_section_others">Todos os outros</string>
+    <string name="nfc_link_linked_body">Sua tag está vinculada. Encoste outra na traseira do celular para substituí-la.</string>
+    <string name="time_saved_stat_last">Última sequência</string>
+    <string name="time_saved_new_longest">Novo recorde</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">%d tentativa</item>
+        <item quantity="many">%d tentativas</item>
+        <item quantity="other">%d tentativas</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · não bloqueado</string>
 </resources>

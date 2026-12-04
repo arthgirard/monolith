@@ -190,9 +190,10 @@ private fun NfcTapOverlayScreen(
                 icon = copy.icon,
                 headline = stringResource(copy.headline),
                 supporting = stringResource(copy.body),
-                // Only a tap that ends a streak has a figure to report.
-                statCaption = stringResource(R.string.overlay_stat_held)
+                // Only a tap that ends a streak has a figure to report; a record says so.
+                statCaption = stringResource(if (done?.newLongest == true) R.string.time_saved_new_longest else R.string.overlay_stat_held)
                     .takeIf { (done?.bankedStreakMillis ?: 0L) >= MIN_REPORTABLE_STREAK_MILLIS },
+                statAccent = done?.newLongest == true,
                 statValue = done?.bankedStreakMillis
                     ?.takeIf { it >= MIN_REPORTABLE_STREAK_MILLIS }
                     ?.let { formatDuration(it) },

@@ -111,9 +111,9 @@
     <string name="update_open_settings">Ouvrir Paramètres</string>
 
     <!-- App selector -->
-    <string name="app_selector_title">Applis bloquées</string>
+    <string name="app_selector_title">Apps bloquées</string>
     <string name="app_selector_search_hint">Chercher une appli</string>
-    <string name="app_selector_locked_banner">Déverrouillez Monolith pour modifier</string>
+    <string name="app_selector_locked_banner">Tant que Monolith est actif, vous pouvez bloquer d\'autres apps, mais pas en débloquer.</string>
     <string name="dumb_phone_mode_cta">Mode basique</string>
     <string name="dumb_phone_mode_confirm_title">Activer le mode basique ?</string>
     <string name="dumb_phone_mode_confirm_body">Bloque toutes les applis sauf l\'essentiel. Cela remplace votre sélection actuelle.</string>
@@ -122,10 +122,10 @@
     <string name="deselect_all_cta">Tout décocher</string>
 
     <!-- Important people -->
-    <string name="important_people_title">Personnes clés</string>
+    <string name="important_people_title">Personnes importantes</string>
     <string name="important_people_subtitle">Les notifications de ces personnes passent Monolith, appli par appli.</string>
-    <string name="important_people_empty">Personne pour l\'instant. Appuyez sur + pour ajouter.</string>
-    <string name="important_people_add_title">Ajouter une personne clé</string>
+    <string name="important_people_empty">Personne pour l\'instant. Ajoutez quelqu\'un dont les messages doivent encore vous parvenir.</string>
+    <string name="important_people_add_title">Ajouter une personne importante</string>
     <string name="important_people_app_label">Appli</string>
     <string name="important_people_name_label">Nom (facultatif)</string>
     <string name="important_people_handle_label">Pseudo (facultatif)</string>
@@ -149,7 +149,7 @@
     <string name="time_saved_empty">Aucun temps gagné sur cette période.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Associer un tag</string>
+    <string name="nfc_link_title">Votre tag</string>
     <string name="nfc_link_instructions">Approchez votre tag NFC du dos du téléphone</string>
     <string name="nfc_link_writing">Écriture du tag…</string>
     <string name="nfc_link_success_smart">Tag associé</string>
@@ -176,11 +176,11 @@
     <string name="overlay_break_code_title">Trouver le code pour débloquer</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
     <string name="overlay_stat_held">Tenu</string>
-    <string name="overlay_stat_opened">Ouverte aujourd\'hui</string>
+    <string name="overlay_stat_opened">Tentatives</string>
     <string name="overlay_bypass_ended">Déblocage terminé</string>
     <string name="overlay_unlocked_granted">Déverrouillée</string>
     <string name="overlay_unlocked_granted_body">%1$s, pour cinq minutes.</string>
-    <string name="overlay_a11y_wall">%1$s bloquée. Tenue %2$s. Ouverte %3$d fois aujourd\'hui.</string>
+    <string name="overlay_a11y_wall">%1$s bloquée. Tenue %2$s. %3$d tentatives aujourd\'hui.</string>
     <string name="overlay_a11y_wall_first">%1$s bloquée. Tenue %2$s.</string>
 
     <!-- Code-breaker challenge -->
@@ -231,7 +231,7 @@
     <string name="resume_short">Reprendre</string>
     <string name="home_pause_bypass">Déblocage · %1$s</string>
     <string name="home_pause_unlock">%1$s déverrouillée · %2$s</string>
-    <string name="enforcement_notification_channel_description">La notification silencieuse qu\'Android exige pendant que tu es concentré.</string>
+    <string name="enforcement_notification_channel_description">La notification silencieuse qu\'Android exige pendant que vous êtes concentré.</string>
     <string name="enforcement_title_locked">Concentré</string>
     <string name="enforcement_title_paused">En pause</string>
     <plurals name="enforcement_text_locked">
@@ -281,7 +281,7 @@
     <string name="widget_week_description">Temps gagné chacun des 7 derniers jours</string>
     <string name="widget_today">aujourd\'hui</string>
     <string name="widget_past_week">7 derniers jours</string>
-    <string name="widget_apps_label">SOLLICITÉES AUJOURD\'HUI</string>
+    <string name="widget_apps_label">Sollicitées aujourd\'hui</string>
     <string name="widget_apps_description">Les applis les plus sollicitées aujourd\'hui</string>
     <string name="widget_apps_empty">Aucune appli sollicitée aujourd\'hui</string>
     <string name="friends_title">Amis</string>
@@ -338,7 +338,6 @@
     <string name="friends_error_too_many">Vous êtes déjà dans 10 groupes.</string>
     <string name="friends_error_already_member">Vous êtes déjà dans ce groupe.</string>
     <string name="friends_error_name_needs_three">Seuls les groupes de trois ou plus peuvent avoir un nom.</string>
-    <string name="backup_section">Sauvegarde</string>
     <string name="backup_auto">Sauvegarder automatiquement</string>
     <string name="backup_last">Dernière sauvegarde %1$s</string>
     <string name="backup_never">Pas encore sauvegardé</string>
@@ -359,19 +358,15 @@
     <string name="tab_home">Accueil</string>
     <string name="tab_progress">Progrès</string>
     <string name="tab_friends">Amis</string>
-    <string name="home_ready_title">Quand tu veux</string>
+    <string name="home_ready_title">Quand vous voulez</string>
     <string name="home_locked_title">Concentré</string>
     <string name="home_emergency_prompt">Tag perdu ?</string>
     <string name="home_emergency_action">Déblocage d\'urgence</string>
     <string name="home_lock_in_cta">Commencer</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d jour</item>
-        <item quantity="other">%d jours</item>
-    </plurals>
-    <string name="settings_group_lock">Ton verrou</string>
+    <string name="settings_group_lock">Votre verrou</string>
     <string name="settings_group_tag">Tag et sauvegarde</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Ton tag</string>
+    <string name="settings_tag">Votre tag</string>
     <string name="settings_tag_linked">Associé</string>
     <string name="settings_tag_not_linked">Non associé</string>
     <string name="settings_schedules_none">Aucun</string>
@@ -380,8 +375,8 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <plurals name="wall_can_wait">
-        <item quantity="one">peut attendre. Tu l\'as déjà repoussé %1$d fois aujourd\'hui.</item>
-        <item quantity="other">peut attendre. Tu l\'as déjà repoussé %1$d fois aujourd\'hui.</item>
+        <item quantity="one">peut attendre. Vous l\'avez déjà repoussé %1$d fois aujourd\'hui.</item>
+        <item quantity="other">peut attendre. Vous l\'avez déjà repoussé %1$d fois aujourd\'hui.</item>
     </plurals>
     <string name="time_saved_more_than">%1$s de plus que %2$s</string>
     <string name="time_saved_less_than">%1$s de moins que %2$s</string>
@@ -417,4 +412,15 @@
     <string name="friends_fact_apps">Apps bloquées</string>
     <string name="friends_fact_synced">Dernière synchro</string>
     <string name="navigate_back">Retour</string>
+    <string name="app_selector_section_blocked">Bloquées · %1$d</string>
+    <string name="app_selector_section_others">Toutes les autres</string>
+    <string name="nfc_link_linked_body">Votre tag est associé. Approchez-en un autre du dos du téléphone pour le remplacer.</string>
+    <string name="time_saved_stat_last">Dernière série</string>
+    <string name="time_saved_new_longest">Nouveau record</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">%d tentative</item>
+        <item quantity="many">%d tentatives</item>
+        <item quantity="other">%d tentatives</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · non bloquée</string>
 </resources>

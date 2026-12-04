@@ -112,9 +112,9 @@
     <string name="update_open_settings">Open Settings</string>
 
     <!-- App selector -->
-    <string name="app_selector_title">Blocked Apps</string>
+    <string name="app_selector_title">Blocked apps</string>
     <string name="app_selector_search_hint">Search apps</string>
-    <string name="app_selector_locked_banner">Unlock Monolith to edit this list</string>
+    <string name="app_selector_locked_banner">While Monolith is on, you can block more apps but not unblock any.</string>
     <string name="dumb_phone_mode_cta">Dumb Phone</string>
     <string name="dumb_phone_mode_confirm_title">Enable Dumb Phone Mode?</string>
     <string name="dumb_phone_mode_confirm_body">Blocks every app except the essentials. This replaces your current selection.</string>
@@ -123,9 +123,9 @@
     <string name="deselect_all_cta">Deselect all</string>
 
     <!-- Important people -->
-    <string name="important_people_title">Important People</string>
+    <string name="important_people_title">Important people</string>
     <string name="important_people_subtitle">Notifications from these people get through Monolith, per app.</string>
-    <string name="important_people_empty">No one added yet. Tap + to add someone.</string>
+    <string name="important_people_empty">No one yet. Add someone whose messages should still reach you.</string>
     <string name="important_people_add_title">Add important person</string>
     <string name="important_people_app_label">App</string>
     <string name="important_people_name_label">Name (optional)</string>
@@ -150,7 +150,7 @@
     <string name="time_saved_empty">No time gained yet for this period.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Link Tag</string>
+    <string name="nfc_link_title">Your tag</string>
     <string name="nfc_link_instructions">Hold your NFC tag against the back of your phone</string>
     <string name="nfc_link_writing">Writing tag…</string>
     <string name="nfc_link_success_smart">Tag successfully linked</string>
@@ -178,11 +178,11 @@
     <string name="overlay_break_code_title">Break the code to unlock</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
     <string name="overlay_stat_held">Held</string>
-    <string name="overlay_stat_opened">Opened today</string>
+    <string name="overlay_stat_opened">Reached for</string>
     <string name="overlay_bypass_ended">Bypass ended</string>
     <string name="overlay_unlocked_granted">Unlocked</string>
     <string name="overlay_unlocked_granted_body">%1$s, for five minutes.</string>
-    <string name="overlay_a11y_wall">%1$s blocked. Held %2$s. Opened %3$d times today.</string>
+    <string name="overlay_a11y_wall">%1$s blocked. Held %2$s. Reached for %3$d times today.</string>
     <string name="overlay_a11y_wall_first">%1$s blocked. Held %2$s.</string>
 
     <!-- Code-breaker challenge -->
@@ -281,7 +281,7 @@
     <string name="widget_week_description">Time gained on each of the past 7 days</string>
     <string name="widget_today">today</string>
     <string name="widget_past_week">past 7 days</string>
-    <string name="widget_apps_label">REACHED FOR TODAY</string>
+    <string name="widget_apps_label">Reached for today</string>
     <string name="widget_apps_description">Apps you reached for most today</string>
     <string name="widget_apps_empty">Nothing reached for today</string>
     <string name="friends_title">Friends</string>
@@ -338,7 +338,6 @@
     <string name="friends_error_too_many">You\'re already in 10 groups.</string>
     <string name="friends_error_already_member">You\'re already in that group.</string>
     <string name="friends_error_name_needs_three">Only groups of three or more can have a name.</string>
-    <string name="backup_section">Backup</string>
     <string name="backup_auto">Back up automatically</string>
     <string name="backup_last">Last backed up %1$s</string>
     <string name="backup_never">Not backed up yet</string>
@@ -365,10 +364,6 @@
     <string name="home_emergency_prompt">Lost your tag?</string>
     <string name="home_emergency_action">Emergency bypass</string>
     <string name="home_lock_in_cta">Lock in</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
     <string name="settings_group_app">App</string>
@@ -418,4 +413,14 @@
     <string name="friends_fact_apps">Apps blocked</string>
     <string name="friends_fact_synced">Last synced</string>
     <string name="navigate_back">Back</string>
+    <string name="app_selector_section_blocked">Blocked · %1$d</string>
+    <string name="app_selector_section_others">Everything else</string>
+    <string name="nfc_link_linked_body">Your tag is linked. Hold a different one to the back of your phone to replace it.</string>
+    <string name="time_saved_stat_last">Last streak</string>
+    <string name="time_saved_new_longest">New longest</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">reached for %d</item>
+        <item quantity="other">reached for %d</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · not blocked</string>
 </resources>

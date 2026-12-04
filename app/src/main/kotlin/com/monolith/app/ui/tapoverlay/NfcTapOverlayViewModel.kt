@@ -22,6 +22,8 @@ sealed interface TapOverlayUiState {
     data class Done(
         val result: NfcTapResult,
         val bankedStreakMillis: Long = 0L,
+        /** The streak this tap ended is the longest yet. */
+        val newLongest: Boolean = false,
     ) : TapOverlayUiState
 }
 
@@ -41,13 +43,14 @@ class NfcTapOverlayViewModel @Inject constructor(
             // streak this tap just ended reads as zero -- which is exactly the number the flash
             // is trying to report.
             val streakBeforeTap = getCurrentStreak.current()
+            val recordBeforeTap = getCurrentStreak.finishedRecord()
             val result = toggleFromTag(tag)
             val banked = if (result is NfcTapResult.Toggled && !result.nowActive) {
                 streakBeforeTap
             } else {
                 0L
             }
-            _uiState.value = TapOverlayUiState.Done(result, banked)
+            _uiState.value = TapOverlayUiState.Done(result, banked, GetCurrentStreakUseCase.isNewLongest(banked, recordBeforeTap))
         }
     }
 }

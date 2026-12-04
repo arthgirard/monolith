@@ -31,6 +31,10 @@ data class TimeSavedUiState(
     val personalRecordMillis: Long = 0L,
     val allTimeMillis: Long = 0L,
     val streakMillis: Long = 0L,
+    /** The most recent finished streak, shown in the streak's place while Monolith is off. */
+    val lastStreakMillis: Long = 0L,
+    /** The streak running now is longer than any before it: the record is being set live. */
+    val longestIsLive: Boolean = false,
     /** The total of the period just before the one shown, for the comparison line. */
     val previousTotalMillis: Long = 0L,
     /** The bucket "now" falls in, or null when the period shown is in the past. */
@@ -64,6 +68,7 @@ class TimeSavedViewModel @Inject constructor(
         val buckets = TimeSavedCalculator.bucketsFor(type, anchorDate, sessions, ongoing)
         val (_, periodEnd) = TimeSavedCalculator.periodRange(type, anchorDate)
         val personalRecord = TimeSavedCalculator.personalRecordMillis(sessions, ongoing)
+        val finishedRecord = TimeSavedCalculator.personalRecordMillis(sessions)
         TimeSavedUiState(
             periodType = type,
             buckets = buckets,
@@ -73,6 +78,9 @@ class TimeSavedViewModel @Inject constructor(
             personalRecordMillis = personalRecord,
             allTimeMillis = TimeSavedCalculator.allTimeMillis(sessions, ongoing),
             streakMillis = streak,
+            lastStreakMillis = sessions.maxByOrNull { it.endMillis }?.durationMillis ?: 0L,
+            // Only once there is an earlier record to beat, so a first-ever session isn't a "new" one.
+            longestIsLive = streak > 0L && finishedRecord > 0L && streak > finishedRecord,
             previousTotalMillis = TimeSavedCalculator
                 .bucketsFor(type, TimeSavedCalculator.previousAnchor(type, anchorDate), sessions, ongoing)
                 .sumOf { it.durationMillis },

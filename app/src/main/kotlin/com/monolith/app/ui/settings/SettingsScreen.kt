@@ -174,19 +174,9 @@ fun SettingsScreen(
             )
         }
 
+        // One section for the tag and the backup it carries: a header holding a single row, then
+        // a second header for the rest, read as two things that are really one.
         GroupLabel(stringResource(R.string.settings_group_tag))
-        SettingsGroup {
-            SettingsRow(
-                icon = Icons.Filled.Nfc,
-                label = stringResource(R.string.settings_tag),
-                value = stringResource(
-                    if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
-                ),
-                enabled = !uiState.isLocked,
-                locked = summary?.showsLock(SettingsEntry.TAG) == true,
-                onClick = onLinkTag,
-            )
-        }
         BackupSection(
             state = backupState,
             isLocked = uiState.isLocked,
@@ -194,6 +184,19 @@ fun SettingsScreen(
             onRestore = { showRestore = true },
             // Re-linking the same tag rewrites both records.
             onSaveToTag = onLinkTag,
+            leading = {
+                SettingsRow(
+                    icon = Icons.Filled.Nfc,
+                    label = stringResource(R.string.settings_tag),
+                    value = stringResource(
+                        if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
+                    ),
+                    enabled = !uiState.isLocked,
+                    locked = summary?.showsLock(SettingsEntry.TAG) == true,
+                    onClick = onLinkTag,
+                )
+                SettingsDivider()
+            },
         )
 
         GroupLabel(stringResource(R.string.settings_group_app))

@@ -1,6 +1,5 @@
 package com.monolith.app.ui.timesaved
 
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.HorizontalDivider
@@ -25,9 +24,6 @@ import com.monolith.app.ui.components.glass.rememberSceneBackdrop
 import com.monolith.app.ui.components.glass.sceneBackdrop
 import com.monolith.app.ui.components.stone.drawSceneSky
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
-import com.monolith.app.ui.components.streakValue
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,6 +36,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -101,7 +98,7 @@ fun TimeSavedScreen(
         val chart = chartInWindow.translate(-sceneOrigin)
         val horizon = if (chart.height > 0f) chart.bottom else size.height * 0.55f
         drawSceneSky(horizon, night)
-        if (chart.height > 0f) drawHorizonBars(buckets, chart, highlight, barColors)
+        if (chart.height > 0f) drawHorizonBars(buckets, chart, highlight, barColors, barScale(uiState.periodType, buckets))
     }
 
     CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
@@ -164,26 +161,22 @@ fun TimeSavedScreen(
             }
 
             // The chart's slot: the scene draws the bars here, standing on the horizon at its foot.
-            // Nothing is drawn over the bars: the labels and records start below the horizon.
+            // Nothing is drawn over the bars: the labels and records start below the horizon. It
+            // takes whatever height the screen has left, so the page has no empty ground under the
+            // records and the bars get the room to show a difference.
             Spacer(
                 Modifier
                     .fillMaxWidth()
+                    .weight(1f)
                     .padding(horizontal = ChartInset, vertical = 0.dp)
-                    .padding(top = 20.dp)
-                    .height(ChartHeight)
+                    .padding(top = 24.dp)
+                    .heightIn(min = ChartMinHeight)
                     .onGloballyPositioned { chartInWindow = it.boundsInWindow() },
             )
 
-            // On the ground, no panel: labels under their bars, then the records. The sky above
-            // stays put; only this scrolls, cut at the horizon.
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clipToBounds()
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Column(Modifier.padding(start = ChartInset, end = ChartInset, top = 12.dp, bottom = 12.dp)) {
+            // On the ground, no panel: labels under their bars, then the records.
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(start = ChartInset, end = ChartInset, top = 12.dp, bottom = 24.dp)) {
                     val locale = appLocale()
                     val labels = buckets.mapIndexedNotNull { index, bucket ->
                         bucketLabel(uiState.periodType, index, bucket.bucketStartMillis, locale)?.let { index to it }
@@ -192,12 +185,24 @@ fun TimeSavedScreen(
                     HorizontalDivider(
                         thickness = 1.dp,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = HairlineAlpha),
-                        modifier = Modifier.padding(top = 10.dp),
+                        modifier = Modifier.padding(top = 12.dp),
                     )
-                    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Record(formatDuration(uiState.allTimeMillis), stringResource(R.string.time_saved_stat_total), Modifier.weight(1f))
-                        Record(formatDuration(uiState.personalRecordMillis), stringResource(R.string.time_saved_stat_longest), Modifier.weight(1f))
-                        Record(streakValue(uiState.streakMillis), stringResource(R.string.time_saved_stat_streak), Modifier.weight(1f))
+                        // A record set by the streak running now says so, in the accent: the one
+                        // milestone the app has, marked where the number lives.
+                        Record(
+                            formatDuration(uiState.personalRecordMillis),
+                            stringResource(if (uiState.longestIsLive) R.string.time_saved_new_longest else R.string.time_saved_stat_longest),
+                            Modifier.weight(1f),
+                            accent = uiState.longestIsLive,
+                        )
+                        // Off, the streak is always zero; the one that just ended says more.
+                        if (uiState.streakMillis > 0L || uiState.lastStreakMillis == 0L) {
+                            Record(formatDuration(uiState.streakMillis), stringResource(R.string.time_saved_stat_streak), Modifier.weight(1f))
+                        } else {
+                            Record(formatDuration(uiState.lastStreakMillis), stringResource(R.string.time_saved_stat_last), Modifier.weight(1f))
+                        }
                     }
                 }
                 Spacer(Modifier.height(TabPillReservedHeight))
@@ -207,15 +212,28 @@ fun TimeSavedScreen(
 }
 
 /** The chart's side margin, shared by the labels so they sit under their bars. */
-private val ChartInset = 26.dp
-private val ChartHeight = 140.dp
+private val ChartInset = 24.dp
+private val ChartMinHeight = 120.dp
 
-/** One record: a mono value over its label. */
+/**
+ * What a full-height bar stands for. An hour has a natural ceiling, so the day's bars are a share
+ * of each hour. A week's or a year's buckets almost never come near a whole day or month held,
+ * so against that ceiling every bar was a sliver; they share the period's best bucket instead.
+ */
+private fun barScale(type: TimePeriodType, buckets: List<TimeSavedBucket>): Long? =
+    if (type == TimePeriodType.DAY) null else buckets.maxOfOrNull { it.durationMillis }?.takeIf { it > 0L }
+
+/** One record: a mono value over its label, the label in the accent when [accent]. */
 @Composable
-private fun Record(value: String, label: String, modifier: Modifier = Modifier) {
+private fun Record(value: String, label: String, modifier: Modifier = Modifier, accent: Boolean = false) {
     Column(modifier) {
-        Text(value, style = MaterialTheme.typography.titleMedium.mono().copy(fontSize = 15.sp), color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.titleMedium.mono(), color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (accent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
@@ -254,13 +272,20 @@ data class HorizonBarColors(val current: Color, val other: Color, val empty: Col
  * period has no "now" and every bar is the data colour. Empty buckets are a short mark on the
  * horizon: the time you gained carries the weight, not the hours you didn't.
  */
-fun DrawScope.drawHorizonBars(buckets: List<TimeSavedBucket>, area: Rect, highlightIndex: Int?, colors: HorizonBarColors) {
+fun DrawScope.drawHorizonBars(
+    buckets: List<TimeSavedBucket>,
+    area: Rect,
+    highlightIndex: Int?,
+    colors: HorizonBarColors,
+    /** What a full bar stands for; null for each bucket's own capacity. */
+    scaleMillis: Long? = null,
+) {
     val barCount = buckets.size
     if (barCount == 0) return
     val gap = BarGap.toPx()
     val barWidth = (area.width - gap * (barCount - 1)) / barCount
     buckets.forEachIndexed { index, bucket ->
-        val capacity = bucket.capacityMillis.coerceAtLeast(1L).toFloat()
+        val capacity = (scaleMillis ?: bucket.capacityMillis).coerceAtLeast(1L).toFloat()
         val fraction = (bucket.durationMillis.toFloat() / capacity).coerceIn(0f, 1f)
         val barHeight = area.height * fraction
         val left = area.left + index * (barWidth + gap)

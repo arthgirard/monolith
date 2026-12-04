@@ -73,13 +73,14 @@ fun GlassAlertDialog(
 
 /**
  * A bottom sheet on glass: its window blurs the screen behind it where the phone allows (else
- * the stronger fallback tint), the sheet shape, no tonal lift.
+ * the stronger fallback tint), the sheet shape, no tonal lift. Opens all the way: the app's sheets
+ * are short, and a half-open one hid its last rows (and "Leave group") behind a drag.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassBottomSheet(
     onDismissRequest: () -> Unit,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val lockedIn = isLockedInTheme()

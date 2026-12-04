@@ -14,7 +14,7 @@ class SettingsRowsTest {
 
     @Test fun protected_rows_lock_while_on() {
         assertEquals(
-            setOf(SettingsEntry.BLOCKED_APPS, SettingsEntry.STRICTNESS, SettingsEntry.TAG),
+            setOf(SettingsEntry.STRICTNESS, SettingsEntry.TAG),
             SettingsEntry.entries.filter { it.isLockedWhileOn() }.toSet(),
         )
     }

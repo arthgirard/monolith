@@ -54,11 +54,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:drawableEnd="@drawable/ic_reach_tick"
-            android:drawablePadding="5dp"
-            android:fontFamily="@font/geist_mono_regular"
+            android:fontFamily="@font/geist_regular"
             android:maxLines="1"
-            android:textColor="@color/monolith_panel_value"
+            android:textColor="@color/monolith_panel_label"
             android:textSize="13sp" />
 
     </LinearLayout>

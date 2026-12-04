@@ -222,7 +222,7 @@ fun FriendsScreen(
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -634,15 +634,27 @@ private fun BoardRowItem(
                 modifier = Modifier.width(RankWidth),
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    row.name,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 15.sp,
-                        fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Medium,
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Your own row carries the same "you" your stone does, after the name friends see.
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        row.name,
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = 15.sp,
+                            fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Medium,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (row.isMe) {
+                        Text(
+                            " · " + stringResource(R.string.friends_you),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = muted,
+                            maxLines = 1,
+                        )
+                    }
+                }
                 if (fact != null) {
                     Text(fact, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -667,9 +679,11 @@ private fun BoardRowItem(
             ) {
                 boardRowExpandedFacts(row, nowMillis).forEach { detail ->
                     val (label, value) = factLine(detail, nowMillis)
+                    // Mono for figures only: "2 hours ago" in mono spread its words apart.
+                    val valueStyle = MaterialTheme.typography.bodyMedium.let { if (detail.isFigure) it.mono() else it }
                     Row(Modifier.fillMaxWidth()) {
                         Text(label, style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
-                        Text(value, style = MaterialTheme.typography.bodyMedium.mono(), color = MaterialTheme.colorScheme.onBackground)
+                        Text(value, style = valueStyle, color = MaterialTheme.colorScheme.onBackground)
                     }
                 }
                 if (boardRowOpensApps(row)) {

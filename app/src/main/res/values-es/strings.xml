@@ -113,7 +113,7 @@
     <!-- App selector -->
     <string name="app_selector_title">Apps bloqueadas</string>
     <string name="app_selector_search_hint">Buscar apps</string>
-    <string name="app_selector_locked_banner">Desbloquee Monolith para editar la lista</string>
+    <string name="app_selector_locked_banner">Mientras Monolith esté activo, puede bloquear más apps, pero no desbloquear ninguna.</string>
     <string name="dumb_phone_mode_cta">Móvil tonto</string>
     <string name="dumb_phone_mode_confirm_title">¿Activar el móvil tonto?</string>
     <string name="dumb_phone_mode_confirm_body">Bloquea todas las apps salvo lo esencial. Sustituye su selección actual.</string>
@@ -122,10 +122,10 @@
     <string name="deselect_all_cta">Desmarcar todas</string>
 
     <!-- Important people -->
-    <string name="important_people_title">Personas clave</string>
+    <string name="important_people_title">Personas importantes</string>
     <string name="important_people_subtitle">Las notificaciones de estas personas atraviesan Monolith, app por app.</string>
-    <string name="important_people_empty">Aún no hay nadie. Toque + para añadir.</string>
-    <string name="important_people_add_title">Añadir persona clave</string>
+    <string name="important_people_empty">Aún no hay nadie. Añada a alguien cuyos mensajes deban seguir llegándole.</string>
+    <string name="important_people_add_title">Añadir persona importante</string>
     <string name="important_people_app_label">App</string>
     <string name="important_people_name_label">Nombre (opcional)</string>
     <string name="important_people_handle_label">Usuario (opcional)</string>
@@ -149,7 +149,7 @@
     <string name="time_saved_empty">Aún no hay tiempo ganado este periodo.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Vincular etiqueta</string>
+    <string name="nfc_link_title">Su etiqueta</string>
     <string name="nfc_link_instructions">Acerque su etiqueta NFC a la parte trasera del móvil</string>
     <string name="nfc_link_writing">Escribiendo…</string>
     <string name="nfc_link_success_smart">Etiqueta vinculada</string>
@@ -176,11 +176,11 @@
     <string name="overlay_break_code_title">Descifre el código para abrir</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
     <string name="overlay_stat_held">Retenido</string>
-    <string name="overlay_stat_opened">Abierta hoy</string>
+    <string name="overlay_stat_opened">Intentos</string>
     <string name="overlay_bypass_ended">Desbloqueo acabado</string>
     <string name="overlay_unlocked_granted">Abierta</string>
     <string name="overlay_unlocked_granted_body">%1$s, durante cinco minutos.</string>
-    <string name="overlay_a11y_wall">%1$s bloqueada. Retenida %2$s. Abierta %3$d veces hoy.</string>
+    <string name="overlay_a11y_wall">%1$s bloqueada. Retenida %2$s. %3$d intentos hoy.</string>
     <string name="overlay_a11y_wall_first">%1$s bloqueada. Retenida %2$s.</string>
 
     <!-- Code-breaker challenge -->
@@ -281,7 +281,7 @@
     <string name="widget_week_description">Tiempo ganado en cada uno de los últimos 7 días</string>
     <string name="widget_today">hoy</string>
     <string name="widget_past_week">últimos 7 días</string>
-    <string name="widget_apps_label">RECURRIDAS HOY</string>
+    <string name="widget_apps_label">Recurridas hoy</string>
     <string name="widget_apps_description">Las apps a las que más ha recurrido hoy</string>
     <string name="widget_apps_empty">Hoy no ha recurrido a ninguna app</string>
     <string name="friends_title">Amigos</string>
@@ -338,7 +338,6 @@
     <string name="friends_error_too_many">Ya está en 10 grupos.</string>
     <string name="friends_error_already_member">Ya está en ese grupo.</string>
     <string name="friends_error_name_needs_three">Solo los grupos de tres o más pueden tener nombre.</string>
-    <string name="backup_section">Copia de seguridad</string>
     <string name="backup_auto">Hacer copia automáticamente</string>
     <string name="backup_last">Última copia %1$s</string>
     <string name="backup_never">Aún sin copia</string>
@@ -361,17 +360,13 @@
     <string name="tab_friends">Amigos</string>
     <string name="home_ready_title">Cuando quieras</string>
     <string name="home_locked_title">Concentrado</string>
-    <string name="home_emergency_prompt">¿Perdiste tu etiqueta?</string>
+    <string name="home_emergency_prompt">¿Perdió su etiqueta?</string>
     <string name="home_emergency_action">Desbloqueo de emergencia</string>
     <string name="home_lock_in_cta">Empezar</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d día</item>
-        <item quantity="other">%d días</item>
-    </plurals>
-    <string name="settings_group_lock">Tu bloqueo</string>
-    <string name="settings_group_tag">Etiqueta y copia</string>
+    <string name="settings_group_lock">Su bloqueo</string>
+    <string name="settings_group_tag">Etiqueta y copia de seguridad</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Tu etiqueta</string>
+    <string name="settings_tag">Su etiqueta</string>
     <string name="settings_tag_linked">Vinculada</string>
     <string name="settings_tag_not_linked">Sin vincular</string>
     <string name="settings_schedules_none">Ninguno</string>
@@ -417,4 +412,15 @@
     <string name="friends_fact_apps">Apps bloqueadas</string>
     <string name="friends_fact_synced">Última sincronización</string>
     <string name="navigate_back">Atrás</string>
+    <string name="app_selector_section_blocked">Bloqueadas · %1$d</string>
+    <string name="app_selector_section_others">Todas las demás</string>
+    <string name="nfc_link_linked_body">Su etiqueta está vinculada. Acerque otra a la parte trasera del móvil para reemplazarla.</string>
+    <string name="time_saved_stat_last">Última racha</string>
+    <string name="time_saved_new_longest">Nuevo récord</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">%d intento</item>
+        <item quantity="many">%d intentos</item>
+        <item quantity="other">%d intentos</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · no bloqueada</string>
 </resources>

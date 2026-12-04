@@ -110,10 +110,11 @@ class BoardRowDisplayTest {
     }
 
     @Test
-    fun `several facts expand, each on its own line`() {
+    fun `several facts expand, each on its own line, minus the one under the name`() {
         val row = hidden.copy(savedMillis = 1L, bypassCount = 1, unlockCount = 3, lastSyncAt = now)
         assertTrue(boardRowExpands(row, now))
-        assertEquals(listOf(RowDetail.Bypasses(1), RowDetail.Unlocks(3)), boardRowExpandedFacts(row, now))
+        assertEquals(RowDetail.Bypasses(1), boardRowPrimaryFact(row, now))
+        assertEquals(listOf(RowDetail.Unlocks(3)), boardRowExpandedFacts(row, now))
     }
 
     @Test

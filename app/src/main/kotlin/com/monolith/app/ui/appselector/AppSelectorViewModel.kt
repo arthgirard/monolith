@@ -33,6 +33,9 @@ data class AppSelectorUiState(
 
     val allSelected: Boolean
         get() = allApps.isNotEmpty() && blockedPackages.containsAll(allApps.map { it.packageName })
+
+    /** Whether tapping [packageName] would do anything: while locked, only blocking more counts. */
+    fun canToggle(packageName: String): Boolean = !isLocked || packageName !in blockedPackages
 }
 
 @HiltViewModel
@@ -77,7 +80,7 @@ class AppSelectorViewModel @Inject constructor(
 
     fun toggleApp(packageName: String) {
         val state = uiState.value
-        if (state.isLocked) return
+        if (!state.canToggle(packageName)) return
 
         val newSelection = if (packageName in state.blockedPackages) {
             state.blockedPackages - packageName
@@ -87,14 +90,18 @@ class AppSelectorViewModel @Inject constructor(
         viewModelScope.launch { saveBlockedApps(newSelection) }
     }
 
-    /** Toggles between blocking every app and clearing the selection entirely. */
+    /**
+     * Toggles between blocking every app and clearing the selection entirely. While locked only
+     * the first half is open: blocking everything adds, clearing would unblock.
+     */
     fun toggleSelectAll() {
         val state = uiState.value
         // Against the empty list still loading, either would save an empty selection.
-        if (state.isLocked || state.isLoading) return
+        if (state.isLoading || (state.isLocked && state.allSelected)) return
 
         val allPackages = state.allApps.map { it.packageName }.toSet()
-        val newSelection = if (state.blockedPackages.containsAll(allPackages)) emptySet() else allPackages
+        // Selecting keeps anything already blocked that isn't installed now, so it stays an addition.
+        val newSelection = if (state.blockedPackages.containsAll(allPackages)) emptySet() else state.blockedPackages + allPackages
         viewModelScope.launch { saveBlockedApps(newSelection) }
     }
 

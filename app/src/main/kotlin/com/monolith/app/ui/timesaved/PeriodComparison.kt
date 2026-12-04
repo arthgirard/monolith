@@ -6,7 +6,10 @@ sealed interface PeriodComparison {
     data class Less(val deltaMillis: Long) : PeriodComparison
     data object Same : PeriodComparison
 
-    /** Neither period has a minute in it: nothing worth saying. */
+    /**
+     * The period before has no minute in it: nothing to compare against. "310h more than the
+     * year before" for a year Monolith wasn't installed only repeats the total.
+     */
     data object None : PeriodComparison
 }
 
@@ -15,7 +18,7 @@ private const val MINUTE = 60_000L
 fun periodComparison(currentMillis: Long, previousMillis: Long): PeriodComparison {
     val delta = currentMillis - previousMillis
     return when {
-        currentMillis < MINUTE && previousMillis < MINUTE -> PeriodComparison.None
+        previousMillis < MINUTE -> PeriodComparison.None
         // Under a minute apart reads as no change: the delta would print as "0m".
         kotlin.math.abs(delta) < MINUTE -> PeriodComparison.Same
         currentMillis > previousMillis -> PeriodComparison.More(currentMillis - previousMillis)

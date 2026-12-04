@@ -398,8 +398,11 @@ class EnforcementForegroundService : Service() {
                 is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_text_unlocked, appLabel(status.packageName))
             },
         )
-        views.setTextViewText(R.id.notification_strip_reaches, frame.reaches.toString())
-        views.setContentDescription(R.id.notification_strip_reaches, localized.getString(R.string.enforcement_stat_reached))
+        // Named, not a bare count beside a tick: "0" alone in the shade said nothing about what it counted.
+        views.setTextViewText(
+            R.id.notification_strip_reaches,
+            localized.resources.getQuantityString(R.plurals.enforcement_strip_reaches, frame.reaches, frame.reaches),
+        )
         return views
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Contactless
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,33 +48,26 @@ fun BackupSection(
     onToggle: (Boolean) -> Unit,
     onRestore: () -> Unit,
     onSaveToTag: () -> Unit,
+    /** Rows above the backup's own, inside the same group: the tag that carries its code. */
+    leading: @Composable () -> Unit = {},
 ) {
     var showCode by rememberSaveable { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.backup_section),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 24.dp),
-        )
         SettingsGroup {
+            leading()
             SettingsToggleRow(
                 label = stringResource(R.string.backup_auto),
                 checked = state.enabled,
                 onCheckedChange = onToggle,
                 enabled = !state.busy,
+                icon = Icons.Filled.CloudUpload,
+                // Under the label, where a toggle row keeps its explanation, so the caption lines
+                // up with the label instead of hanging off the icon column on its own.
+                supporting = if (state.enabled) backupCaption(state.lastBackupAt) else null,
             )
-            if (state.enabled) {
-                Text(
-                    backupCaption(state.lastBackupAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                )
-            }
             state.recoveryCode?.let { code ->
-                SettingsDivider(startInset = 0.dp)
+                SettingsDivider()
                 if (showCode) RecoveryCode(code) else SettingsRow(
                     icon = Icons.Filled.Key,
                     label = stringResource(R.string.backup_show_code),
@@ -81,11 +75,12 @@ fun BackupSection(
                 )
             }
             state.tagCode?.let { tagCode ->
-                SettingsDivider(startInset = 0.dp)
+                SettingsDivider()
                 SettingsRow(
                     icon = Icons.Filled.Contactless,
                     label = stringResource(R.string.backup_save_to_tag),
                     enabled = !isLocked,
+                    locked = isLocked,
                     onClick = onSaveToTag,
                 )
                 Text(
@@ -98,14 +93,17 @@ fun BackupSection(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 16.dp),
+                    // Under the row's label, past the icon column.
+                    modifier = Modifier.padding(start = 36.dp, bottom = 16.dp),
                 )
             }
-            SettingsDivider(startInset = 0.dp)
+            SettingsDivider()
+            // Disabled the way Settings' other tag-only rows are: dimmed, with the lock.
             SettingsRow(
                 icon = Icons.Filled.Restore,
                 label = stringResource(R.string.backup_restore),
                 enabled = !isLocked,
+                locked = isLocked,
                 onClick = onRestore,
             )
         }

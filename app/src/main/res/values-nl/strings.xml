@@ -113,7 +113,7 @@
     <!-- App selector -->
     <string name="app_selector_title">Geblokkeerde apps</string>
     <string name="app_selector_search_hint">Apps zoeken</string>
-    <string name="app_selector_locked_banner">Ontgrendel Monolith om de lijst te wijzigen</string>
+    <string name="app_selector_locked_banner">Zolang Monolith aan staat, kunt u meer apps blokkeren, maar geen enkele deblokkeren.</string>
     <string name="dumb_phone_mode_cta">Domme telefoon</string>
     <string name="dumb_phone_mode_confirm_title">Domme telefoon aanzetten?</string>
     <string name="dumb_phone_mode_confirm_body">Blokkeert alles behalve het hoognodige. Vervangt uw huidige keuze.</string>
@@ -124,7 +124,7 @@
     <!-- Important people -->
     <string name="important_people_title">Belangrijke mensen</string>
     <string name="important_people_subtitle">Meldingen van deze mensen komen door Monolith heen, per app.</string>
-    <string name="important_people_empty">Nog niemand. Tik op + om iemand toe te voegen.</string>
+    <string name="important_people_empty">Nog niemand. Voeg iemand toe van wie de berichten u nog moeten bereiken.</string>
     <string name="important_people_add_title">Belangrijk persoon toevoegen</string>
     <string name="important_people_app_label">App</string>
     <string name="important_people_name_label">Naam (optioneel)</string>
@@ -149,7 +149,7 @@
     <string name="time_saved_empty">Nog geen tijd bespaard deze periode.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Tag koppelen</string>
+    <string name="nfc_link_title">Uw tag</string>
     <string name="nfc_link_instructions">Houd uw NFC-tag tegen de achterkant van uw telefoon</string>
     <string name="nfc_link_writing">Schrijven…</string>
     <string name="nfc_link_success_smart">Tag gekoppeld</string>
@@ -176,11 +176,11 @@
     <string name="overlay_break_code_title">Kraak de code om te openen</string>
     <string name="overlay_break_code_subtitle">· 5 min</string>
     <string name="overlay_stat_held">Tegengehouden</string>
-    <string name="overlay_stat_opened">Vandaag geopend</string>
+    <string name="overlay_stat_opened">Pogingen</string>
     <string name="overlay_bypass_ended">Ontgrendeling voorbij</string>
     <string name="overlay_unlocked_granted">Open</string>
     <string name="overlay_unlocked_granted_body">%1$s, vijf minuten lang.</string>
-    <string name="overlay_a11y_wall">%1$s geblokkeerd. %2$s tegengehouden. Vandaag %3$d keer geopend.</string>
+    <string name="overlay_a11y_wall">%1$s geblokkeerd. %2$s tegengehouden. Vandaag %3$d pogingen.</string>
     <string name="overlay_a11y_wall_first">%1$s geblokkeerd. %2$s tegengehouden.</string>
 
     <!-- Code-breaker challenge -->
@@ -231,7 +231,7 @@
     <string name="resume_short">Hervatten</string>
     <string name="home_pause_bypass">Ontgrendeling · %1$s</string>
     <string name="home_pause_unlock">%1$s ontgrendeld · %2$s</string>
-    <string name="enforcement_notification_channel_description">De stille melding die Android vereist zolang je gefocust bent.</string>
+    <string name="enforcement_notification_channel_description">De stille melding die Android vereist zolang u gefocust bent.</string>
     <string name="enforcement_title_locked">Gefocust</string>
     <string name="enforcement_title_paused">Gepauzeerd</string>
     <plurals name="enforcement_text_locked">
@@ -278,7 +278,7 @@
     <string name="widget_week_description">Gewonnen tijd op elk van de afgelopen 7 dagen</string>
     <string name="widget_today">vandaag</string>
     <string name="widget_past_week">afgelopen 7 dagen</string>
-    <string name="widget_apps_label">VANDAAG GEGREPEN</string>
+    <string name="widget_apps_label">Vandaag gegrepen</string>
     <string name="widget_apps_description">De apps waar u vandaag het vaakst naar greep</string>
     <string name="widget_apps_empty">Vandaag geen pogingen</string>
     <string name="friends_title">Vrienden</string>
@@ -335,7 +335,6 @@
     <string name="friends_error_too_many">U zit al in 10 groepen.</string>
     <string name="friends_error_already_member">U zit al in die groep.</string>
     <string name="friends_error_name_needs_three">Alleen groepen van drie of meer kunnen een naam hebben.</string>
-    <string name="backup_section">Back-up</string>
     <string name="backup_auto">Automatisch back-uppen</string>
     <string name="backup_last">Laatste back-up %1$s</string>
     <string name="backup_never">Nog geen back-up</string>
@@ -356,19 +355,15 @@
     <string name="tab_home">Start</string>
     <string name="tab_progress">Voortgang</string>
     <string name="tab_friends">Vrienden</string>
-    <string name="home_ready_title">Klaar wanneer jij het bent</string>
+    <string name="home_ready_title">Klaar wanneer u het bent</string>
     <string name="home_locked_title">Gefocust</string>
     <string name="home_emergency_prompt">Tag kwijt?</string>
     <string name="home_emergency_action">Noodontgrendeling</string>
     <string name="home_lock_in_cta">Beginnen</string>
-    <plurals name="streak_days">
-        <item quantity="one">%d dag</item>
-        <item quantity="other">%d dagen</item>
-    </plurals>
-    <string name="settings_group_lock">Jouw slot</string>
+    <string name="settings_group_lock">Uw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Jouw tag</string>
+    <string name="settings_tag">Uw tag</string>
     <string name="settings_tag_linked">Gekoppeld</string>
     <string name="settings_tag_not_linked">Niet gekoppeld</string>
     <string name="settings_schedules_none">Geen</string>
@@ -377,8 +372,8 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <plurals name="wall_can_wait">
-        <item quantity="one">kan wachten. Je hebt het vandaag al één keer tegengehouden.</item>
-        <item quantity="other">kan wachten. Je hebt het vandaag al %1$d keer tegengehouden.</item>
+        <item quantity="one">kan wachten. U hebt het vandaag al één keer tegengehouden.</item>
+        <item quantity="other">kan wachten. U hebt het vandaag al %1$d keer tegengehouden.</item>
     </plurals>
     <string name="time_saved_more_than">%1$s meer dan %2$s</string>
     <string name="time_saved_less_than">%1$s minder dan %2$s</string>
@@ -414,4 +409,14 @@
     <string name="friends_fact_apps">Geblokkeerde apps</string>
     <string name="friends_fact_synced">Laatst gesynchroniseerd</string>
     <string name="navigate_back">Terug</string>
+    <string name="app_selector_section_blocked">Geblokkeerd · %1$d</string>
+    <string name="app_selector_section_others">Alle andere</string>
+    <string name="nfc_link_linked_body">Uw tag is gekoppeld. Houd een andere tegen de achterkant van uw telefoon om hem te vervangen.</string>
+    <string name="time_saved_stat_last">Laatste reeks</string>
+    <string name="time_saved_new_longest">Nieuw record</string>
+    <plurals name="enforcement_strip_reaches">
+        <item quantity="one">%d poging</item>
+        <item quantity="other">%d pogingen</item>
+    </plurals>
+    <string name="important_people_not_blocked">%1$s · niet geblokkeerd</string>
 </resources>

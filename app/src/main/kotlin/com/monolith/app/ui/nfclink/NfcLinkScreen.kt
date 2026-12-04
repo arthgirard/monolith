@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +49,7 @@ fun NfcLinkScreen(
     viewModel: NfcLinkViewModel = hiltViewModel(),
 ) {
     val status by viewModel.status.collectAsState()
+    val hasLinkedTag by viewModel.hasLinkedTag.collectAsState()
     val context = LocalContext.current
     var confirmFresh by remember { mutableStateOf(false) }
     SideEffect { viewModel.offersRestore = offersRestore }
@@ -80,12 +82,16 @@ fun NfcLinkScreen(
                         Icon(
                             Icons.Filled.Nfc,
                             contentDescription = null,
-                            modifier = Modifier.height(96.dp),
+                            modifier = Modifier.size(96.dp),
                             tint = MaterialTheme.colorScheme.secondary,
                         )
                         Spacer(Modifier.height(24.dp))
+                        // Opened from Settings' "Linked" row, a bare "hold your tag" read as if the
+                        // link had been lost; it says the tag is there and what a new tap does.
                         Text(
-                            stringResource(R.string.nfc_link_instructions),
+                            stringResource(
+                                if (hasLinkedTag && onboardingStep == null) R.string.nfc_link_linked_body else R.string.nfc_link_instructions,
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
@@ -186,7 +192,7 @@ fun NfcLinkScreen(
                         Icon(
                             Icons.Filled.Nfc,
                             contentDescription = null,
-                            modifier = Modifier.height(96.dp),
+                            modifier = Modifier.size(96.dp),
                             tint = MaterialTheme.colorScheme.secondary,
                         )
                         Spacer(Modifier.height(24.dp))

@@ -12,6 +12,9 @@ class PeriodComparisonTest {
 
     @Test fun nothing_on_either_side_says_nothing() = assertEquals(PeriodComparison.None, periodComparison(0, 30_000))
 
+    // Nothing before to compare with: the line would only repeat the total.
+    @Test fun an_empty_period_before_says_nothing() = assertEquals(PeriodComparison.None, periodComparison(18_000_000, 0))
+
     // Different minute on the clock, but under a minute apart: "0m more" would say nothing.
     @Test fun under_a_minute_apart_is_same() {
         assertEquals(PeriodComparison.Same, periodComparison(660_000, 659_000))

@@ -66,6 +66,8 @@ fun MonolithFlash(
     supporting: String? = null,
     statCaption: String? = null,
     statValue: String? = null,
+    /** The figure is a milestone: its caption takes the accent. */
+    statAccent: Boolean = false,
     play: Boolean = true,
     stone: FlashStone = FlashStone.LIT,
 ) {
@@ -173,6 +175,7 @@ fun MonolithFlash(
                         StatReadout(
                             caption = statCaption,
                             value = statValue,
+                            captionColor = if (statAccent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.reveal(flashDelay(5, play)),
                         )
                     }

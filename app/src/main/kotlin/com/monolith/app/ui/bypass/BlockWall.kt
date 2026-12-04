@@ -1,5 +1,6 @@
 package com.monolith.app.ui.bypass
 
+import com.monolith.app.util.formatClock
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.layout.WindowInsets
@@ -83,7 +84,8 @@ fun BlockWall(
     // Nothing to show until the label resolves: the headline IS the label, and a wall that
     // flashed a placeholder first would undercut the point of naming the app at all.
     val play = appLabel != null
-    val heldText = formatStreak(wallState.streakMillis)
+    // A live timer, written the way Home and the notification write theirs, so it visibly moves.
+    val heldText = formatClock(wallState.streakMillis)
 
     // A first open has nothing to report -- printing "1" is noise, and an emptier wall is calmer.
     val showOpens = wallState.opensToday > 1
@@ -306,25 +308,6 @@ private fun WallAction(
         if (suffix != null) {
             Text(suffix, style = MaterialTheme.typography.labelSmall.mono(), color = color)
         }
-    }
-}
-
-/**
- * Seconds below an hour, minutes above it. The wall's one live number should visibly move --
- * a readout that sits still for a whole minute reads as a static label rather than a streak
- * still running. Mono figures (see [mono]) keep it from reflowing as digits change.
- */
-private fun formatStreak(millis: Long): String {
-    val totalSeconds = (millis / 1000).coerceAtLeast(0)
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
-    return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m ${seconds.toString().padStart(2, '0')}s"
-        // No leading "0m". A streak of under a minute is seconds, and "0m 49s" reads as a
-        // formatter that forgot to handle its own smallest case.
-        else -> "${seconds}s"
     }
 }
 

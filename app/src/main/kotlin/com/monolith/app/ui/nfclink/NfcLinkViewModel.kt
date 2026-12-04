@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.monolith.app.domain.model.NfcLinkResult
 import com.monolith.app.domain.model.TagLinkMode
 import com.monolith.app.domain.usecase.LinkNfcTagUseCase
+import com.monolith.app.domain.usecase.ObserveLinkedTagUseCase
 import com.monolith.app.domain.usecase.TagCheck
 import com.monolith.app.domain.usecase.TagRestoreResult
 import com.monolith.app.domain.usecase.TagRestoreUseCase
@@ -14,7 +15,10 @@ import com.monolith.app.nfc.NfcManager
 import com.monolith.app.nfc.NfcTagBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -48,7 +52,13 @@ class NfcLinkViewModel @Inject constructor(
     private val tagRestore: TagRestoreUseCase,
     private val nfcTagBus: NfcTagBus,
     nfcManager: NfcManager,
+    observeLinkedTag: ObserveLinkedTagUseCase,
 ) : ViewModel() {
+
+    /** Whether a tag is already linked, so the page can say a new tap replaces it. */
+    val hasLinkedTag: StateFlow<Boolean> = observeLinkedTag()
+        .map { it != null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     private val _status = MutableStateFlow<NfcLinkStatus>(
         if (nfcManager.isNfcSupported) NfcLinkStatus.WaitingForTap else NfcLinkStatus.NfcUnsupported,

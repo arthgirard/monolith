@@ -3,6 +3,7 @@ package com.monolith.app.ui.importantpeople
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.monolith.app.ui.components.glass.GlassFab
+import com.monolith.app.ui.components.EmptyState
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -26,8 +27,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -85,7 +86,7 @@ fun ImportantPeopleScreen(
         snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
         floatingActionButton = {
             // Held back until the apps resolve: opened any sooner, the dialog's picker would be empty.
-            AnimatedVisibility(visible = !uiState.isLoading, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            AnimatedVisibility(visible = !uiState.isLoading && uiState.people.isNotEmpty(), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 GlassFab(
                     icon = Icons.Filled.Add,
                     contentDescription = stringResource(R.string.important_people_add_cta),
@@ -104,11 +105,10 @@ fun ImportantPeopleScreen(
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     if (uiState.people.isEmpty()) {
-                        Text(
-                            stringResource(R.string.important_people_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        EmptyState(
+                            text = stringResource(R.string.important_people_empty),
+                            action = stringResource(R.string.important_people_add_title),
+                            onAction = { showAddDialog = true },
                         )
                     }
 
@@ -169,7 +169,7 @@ private fun PersonRow(
     val contentAlpha = if (isAppBlocked) 1f else 0.4f
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -181,7 +181,7 @@ private fun PersonRow(
                 alpha = contentAlpha,
                 modifier = Modifier
                     .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -191,21 +191,22 @@ private fun PersonRow(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
             )
             Text(
-                text = if (isAppBlocked) {
-                    app?.label ?: person.packageName
-                } else {
-                    "${app?.label ?: person.packageName} (not blocked)"
+                text = (app?.label ?: person.packageName).let { label ->
+                    if (isAppBlocked) label else stringResource(R.string.important_people_not_blocked, label)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
             )
         }
+        // Muted outlines, like every other icon on a list row: two solid black glyphs on each row
+        // outweighed the name they belong to.
+        val actionTint = MaterialTheme.colorScheme.onSurfaceVariant
         Row {
             IconButton(onClick = onEdit) {
-                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.important_people_edit_cta))
+                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.important_people_edit_cta), tint = actionTint)
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.important_people_remove_cta))
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.important_people_remove_cta), tint = actionTint)
             }
         }
     }
