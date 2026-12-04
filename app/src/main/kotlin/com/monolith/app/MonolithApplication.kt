@@ -11,6 +11,7 @@ import com.monolith.app.service.EnforcementForegroundService
 import com.monolith.app.service.LeaderboardHeartbeatWorker
 import com.monolith.app.service.LeaderboardSyncer
 import com.monolith.app.service.ScheduleTrigger
+import com.monolith.app.service.WallClockShift
 import com.monolith.app.util.AppLocale
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +44,8 @@ class MonolithApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The baseline a clock set by hand is measured against (see ScheduleRearmReceiver).
+        WallClockShift.mark()
         // Reconciled here, not just at the toggle call sites, so a process that gets killed and
         // later revived (by the OS, or by the accessibility service needing to deliver an event)
         // while Monolith was still active starts the foreground service right back up instead of
