@@ -410,7 +410,7 @@
     <string name="home_hold_hint">Hold the stone to lock in</string>
     <string name="home_stat_gained_today">gained today</string>
     <string name="home_stat_away">away</string>
-    <string name="home_stat_streak">streak</string>
+    <string name="home_stat_longest">longest</string>
     <string name="friends_you">you</string>
     <string name="friends_fact_streak">Streak</string>
     <string name="friends_fact_bypasses">Bypasses</string>

@@ -409,7 +409,7 @@
     <string name="home_hold_hint">Segure a pedra para começar</string>
     <string name="home_stat_gained_today">ganho hoje</string>
     <string name="home_stat_away">longe</string>
-    <string name="home_stat_streak">sequência</string>
+    <string name="home_stat_longest">mais longa</string>
     <string name="friends_you">você</string>
     <string name="friends_fact_streak">Sequência</string>
     <string name="friends_fact_bypasses">Desbloqueios de emergência</string>

@@ -24,7 +24,6 @@ import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.StoneLightFrame
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
 import com.monolith.app.ui.components.stone.stoneSlabRect
-import com.monolith.app.ui.components.streakValue
 import com.monolith.app.ui.theme.MonolithBrandStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -265,7 +264,8 @@ private fun HomePanel(
     onResume: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-    val streak = Figure(streakValue(state.streakMillis), stringResource(R.string.home_stat_streak))
+    // Away already counts the running streak, so beside it sits the day's total, which a break doesn't reset.
+    val today = Figure(formatDuration(state.todaySavedMillis), stringResource(R.string.home_stat_gained_today))
     when (status) {
         HomeStatus.Loading -> Unit
         HomeStatus.Ready -> {
@@ -276,8 +276,8 @@ private fun HomePanel(
             }
             PanelTitle(stringResource(R.string.home_ready_title))
             Figures(
-                Figure(formatDuration(state.todaySavedMillis), stringResource(R.string.home_stat_gained_today)),
-                streak,
+                today,
+                Figure(formatDuration(state.longestMillis), stringResource(R.string.home_stat_longest)),
                 onClick = onOpenProgress,
             )
             state.nextScheduledFire?.let { fire ->
@@ -297,7 +297,7 @@ private fun HomePanel(
         }
         is HomeStatus.LockedIn -> {
             PanelTitle(stringResource(R.string.home_locked_title))
-            Figures(Figure(formatClock(status.awayMillis), stringResource(R.string.home_stat_away)), streak, onClick = onOpenProgress)
+            Figures(Figure(formatClock(status.awayMillis), stringResource(R.string.home_stat_away)), today, onClick = onOpenProgress)
             EmergencyLine(
                 showLink = status.showEmergency,
                 showSpentCaption = state.strictness.allowsEmergencyBypass && state.blockState.bypassUsed,
@@ -307,7 +307,7 @@ private fun HomePanel(
         is HomeStatus.Paused -> {
             PanelTitle(stringResource(R.string.home_locked_title))
             val away = state.nowMillis - (state.sessionStartMillis ?: state.nowMillis)
-            Figures(Figure(formatClock(away), stringResource(R.string.home_stat_away)), streak, onClick = onOpenProgress)
+            Figures(Figure(formatClock(away), stringResource(R.string.home_stat_away)), today, onClick = onOpenProgress)
             PauseRow(status.pause, state.nowMillis, onResume)
         }
     }
@@ -493,7 +493,7 @@ private fun HomePanelLargeFontPreview() {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomePanel(
                 status = HomeStatus.Ready,
-                state = HomeUiState(todaySavedMillis = 65 * 60_000L, streakMillis = 3 * 86_400_000L, loaded = true),
+                state = HomeUiState(todaySavedMillis = 65 * 60_000L, longestMillis = 3 * 3_600_000L, loaded = true),
                 onLinkTag = {},
                 onOpenProgress = {},
                 onEmergency = {},
