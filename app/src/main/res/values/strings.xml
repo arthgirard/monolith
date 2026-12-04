@@ -418,9 +418,5 @@
     <string name="nfc_link_linked_body">Your tag is linked. Hold a different one to the back of your phone to replace it.</string>
     <string name="time_saved_stat_last">Last streak</string>
     <string name="time_saved_new_longest">New longest</string>
-    <plurals name="enforcement_strip_reaches">
-        <item quantity="one">reached for %d</item>
-        <item quantity="other">reached for %d</item>
-    </plurals>
     <string name="important_people_not_blocked">%1$s · not blocked</string>
 </resources>

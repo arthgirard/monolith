@@ -414,9 +414,5 @@
     <string name="nfc_link_linked_body">Ihr NFC-Tag ist verknüpft. Halten Sie einen anderen an die Rückseite des Telefons, um ihn zu ersetzen.</string>
     <string name="time_saved_stat_last">Letzte Serie</string>
     <string name="time_saved_new_longest">Neuer Rekord</string>
-    <plurals name="enforcement_strip_reaches">
-        <item quantity="one">%d-mal gegriffen</item>
-        <item quantity="other">%d-mal gegriffen</item>
-    </plurals>
     <string name="important_people_not_blocked">%1$s · nicht gesperrt</string>
 </resources>

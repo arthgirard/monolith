@@ -380,8 +380,9 @@ class EnforcementForegroundService : Service() {
     }
 
     /**
-     * The collapsed row: a slim Midnight strip with the live timer, what it is counting, the
-     * reaches, and the slab on its horizon. Written in full each render, like the panel.
+     * The collapsed row: a slim Midnight strip with the live timer, what it is counting, and the
+     * slab on its horizon. The reaches live in the expanded panel: at 48dp beside a ticking timer
+     * there is room for one phrase, and a count squeezed in beside it cut "locked in" to "locke...". Written in full each render, like the panel.
      */
     private fun buildStripView(frame: Frame): RemoteViews {
         val views = RemoteViews(packageName, R.layout.notification_enforcement_collapsed)
@@ -397,11 +398,6 @@ class EnforcementForegroundService : Service() {
                 is EnforcementStatus.Bypass -> localized.getString(R.string.enforcement_stat_paused)
                 is EnforcementStatus.AppUnlocked -> localized.getString(R.string.enforcement_text_unlocked, appLabel(status.packageName))
             },
-        )
-        // Named, not a bare count beside a tick: "0" alone in the shade said nothing about what it counted.
-        views.setTextViewText(
-            R.id.notification_strip_reaches,
-            localized.resources.getQuantityString(R.plurals.enforcement_strip_reaches, frame.reaches, frame.reaches),
         )
         return views
     }

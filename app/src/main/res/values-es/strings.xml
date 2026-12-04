@@ -417,10 +417,5 @@
     <string name="nfc_link_linked_body">Su etiqueta está vinculada. Acerque otra a la parte trasera del móvil para reemplazarla.</string>
     <string name="time_saved_stat_last">Última racha</string>
     <string name="time_saved_new_longest">Nuevo récord</string>
-    <plurals name="enforcement_strip_reaches">
-        <item quantity="one">%d intento</item>
-        <item quantity="many">%d intentos</item>
-        <item quantity="other">%d intentos</item>
-    </plurals>
     <string name="important_people_not_blocked">%1$s · no bloqueada</string>
 </resources>

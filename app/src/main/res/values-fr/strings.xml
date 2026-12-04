@@ -417,10 +417,5 @@
     <string name="nfc_link_linked_body">Votre tag est associé. Approchez-en un autre du dos du téléphone pour le remplacer.</string>
     <string name="time_saved_stat_last">Dernière série</string>
     <string name="time_saved_new_longest">Nouveau record</string>
-    <plurals name="enforcement_strip_reaches">
-        <item quantity="one">%d tentative</item>
-        <item quantity="many">%d tentatives</item>
-        <item quantity="other">%d tentatives</item>
-    </plurals>
     <string name="important_people_not_blocked">%1$s · non bloquée</string>
 </resources>

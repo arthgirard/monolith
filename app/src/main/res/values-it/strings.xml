@@ -417,10 +417,5 @@
     <string name="nfc_link_linked_body">Il Suo tag è collegato. Ne avvicini un altro al retro del telefono per sostituirlo.</string>
     <string name="time_saved_stat_last">Ultima serie</string>
     <string name="time_saved_new_longest">Nuovo record</string>
-    <plurals name="enforcement_strip_reaches">
-        <item quantity="one">%d tentativo</item>
-        <item quantity="many">%d tentativi</item>
-        <item quantity="other">%d tentativi</item>
-    </plurals>
     <string name="important_people_not_blocked">%1$s · non bloccata</string>
 </resources>
