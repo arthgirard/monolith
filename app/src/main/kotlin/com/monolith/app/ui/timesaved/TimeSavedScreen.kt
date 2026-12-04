@@ -150,7 +150,7 @@ fun TimeSavedScreen(
                     val totalDescription = stringResource(R.string.time_saved_total_label) + ", " + formatDuration(uiState.totalMillis)
                     Text(
                         formatDuration(uiState.totalMillis),
-                        style = MaterialTheme.typography.displaySmall.mono().copy(fontWeight = FontWeight.Normal, fontSize = 40.sp, letterSpacing = (-1).sp),
+                        style = MaterialTheme.typography.displaySmall.mono().copy(fontWeight = FontWeight.Normal, letterSpacing = (-1).sp),
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.clearAndSetSemantics { contentDescription = totalDescription },
                     )

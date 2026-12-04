@@ -18,6 +18,6 @@ fun MonolithBottomBar(current: MainTab, onSelect: (MainTab) -> Unit, modifier: M
         selected = current,
         label = { stringResource(it.label) },
         onSelect = { if (it != current) onSelect(it) },
-        modifier = modifier.padding(bottom = 14.dp),
+        modifier = modifier.padding(bottom = 16.dp),
     )
 }

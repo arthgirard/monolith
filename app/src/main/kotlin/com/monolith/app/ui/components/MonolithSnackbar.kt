@@ -38,7 +38,7 @@ fun MonolithSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modi
                     data.visuals.message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f).padding(vertical = 14.dp),
+                    modifier = Modifier.weight(1f).padding(vertical = 16.dp),
                 )
                 val action = data.visuals.actionLabel
                 if (action != null) {

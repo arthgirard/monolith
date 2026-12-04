@@ -145,7 +145,7 @@ private fun AppIcon(app: SharedApp) {
         Box(
             modifier = Modifier
                 .size(IconSize)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {

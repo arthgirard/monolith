@@ -463,7 +463,7 @@ private fun PauseRow(pause: EnforcementStatus, nowMillis: Long, onResume: () -> 
                 Icons.Filled.ChevronRight,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
         }
     }

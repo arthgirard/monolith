@@ -42,29 +42,38 @@ val MonolithBrandStyle = TextStyle(
     fontSize = 22.sp,
 )
 
+/**
+ * One scale for the whole app: 12, 14, 16, 20, 24, 32 and 40, three weights (Normal, Medium,
+ * SemiBold). Material's slots that would add a size of their own (45, 36, 30, 11) are folded onto
+ * the nearest step, and screens take a slot rather than setting a size of their own, so a screen
+ * never ends up with seven sizes on it.
+ */
 val MonolithTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 44.sp,
+        fontSize = 40.sp,
+        lineHeight = 48.sp,
         letterSpacing = (-0.5).sp,
     ),
     displayMedium = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 45.sp,
-        lineHeight = 52.sp,
+        fontSize = 40.sp,
+        lineHeight = 48.sp,
     ),
+    // The period's one number on Progress.
     displaySmall = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 36.sp,
-        lineHeight = 44.sp,
+        fontSize = 40.sp,
+        lineHeight = 48.sp,
     ),
     headlineLarge = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 30.sp,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
         letterSpacing = (-0.25).sp,
     ),
     headlineMedium = TextStyle(
@@ -134,7 +143,7 @@ val MonolithTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = MonolithFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
     ),

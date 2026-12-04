@@ -40,7 +40,7 @@ import com.monolith.app.ui.theme.mono
 /** Room a tab screen leaves at the bottom for the floating tab pill and its margin. */
 val TabPillReservedHeight = 72.dp
 
-private val SegmentShape = RoundedCornerShape(9.dp)
+private val SegmentShape = RoundedCornerShape(8.dp)
 
 /** How far a disabled glass button's label fades. */
 fun glassButtonContentAlpha(enabled: Boolean): Float = if (enabled) 1f else 0.4f
@@ -112,7 +112,7 @@ fun PlainIconButton(icon: ImageVector, contentDescription: String, onClick: () -
             .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f), modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f), modifier = Modifier.size(24.dp))
     }
 }
 
@@ -132,7 +132,7 @@ fun OutlinedPillButton(
             .border(1.dp, ink.copy(alpha = 0.2f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 36.dp)
-            .padding(start = 14.dp, end = if (trailingIcon != null) 8.dp else 14.dp),
+            .padding(start = 16.dp, end = if (trailingIcon != null) 8.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val style = MaterialTheme.typography.labelLarge
@@ -146,7 +146,7 @@ fun OutlinedPillButton(
         )
         if (trailingIcon != null) {
             Spacer(Modifier.width(2.dp))
-            Icon(trailingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+            Icon(trailingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -183,7 +183,7 @@ fun GlassButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+                Icon(leadingIcon, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -238,7 +238,7 @@ fun <T> GlassTabPill(
                         .clip(CircleShape)
                         .selectedFill(isSelected, CircleShape)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
-                        .padding(horizontal = 18.dp),
+                        .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

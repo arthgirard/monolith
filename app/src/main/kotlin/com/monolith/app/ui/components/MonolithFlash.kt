@@ -123,7 +123,7 @@ fun MonolithFlash(
                 ) {
                     MonolithLockup(
                         text = stringResource(R.string.home_wordmark),
-                        style = MonolithBrandStyle.copy(fontSize = 18.sp),
+                        style = MonolithBrandStyle.copy(fontSize = 20.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.reveal(flashDelay(1, play)),
                         centreOnXHeight = false,

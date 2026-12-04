@@ -151,11 +151,11 @@ private fun ReleaseNotes(update: AppUpdate) {
         modifier = Modifier
             .heightIn(max = 320.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(stringResource(R.string.update_available_body, update.versionName))
         update.releaseNotes.forEach { note ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     modifier = Modifier
                         .padding(top = 8.dp)

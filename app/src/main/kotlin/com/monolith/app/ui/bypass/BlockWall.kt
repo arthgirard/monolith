@@ -136,7 +136,7 @@ fun BlockWall(
                 // say who is doing the blocking, but the app you reached for is the subject.
                 MonolithLockup(
                     text = stringResource(R.string.home_wordmark),
-                    style = MonolithBrandStyle.copy(fontSize = 18.sp),
+                    style = MonolithBrandStyle.copy(fontSize = 20.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.reveal(revealProgress(revealDelay(2), play)),
                     centreOnXHeight = false,

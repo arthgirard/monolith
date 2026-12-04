@@ -638,8 +638,7 @@ private fun BoardRowItem(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         row.name,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontSize = 15.sp,
+                        style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Medium,
                         ),
                         maxLines = 1,
@@ -661,7 +660,7 @@ private fun BoardRowItem(
             }
             row.savedMillis?.let { saved ->
                 Spacer(Modifier.width(12.dp))
-                Text(formatDuration(saved), style = MaterialTheme.typography.bodyLarge.mono().copy(fontSize = 15.sp))
+                Text(formatDuration(saved), style = MaterialTheme.typography.bodyLarge.mono())
             }
             if (expands) {
                 Icon(
@@ -792,7 +791,7 @@ private fun CircleRow(
             modifier = Modifier
                 .horizontalScroll(scroll)
                 .widthIn(min = maxWidth)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.Bottom,
         ) {
