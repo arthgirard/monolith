@@ -34,7 +34,8 @@ class TagLinkingUseCase @Inject constructor(
         val facts = tagProvisioner.inspect(tag)
         val myCode = myCode(newInstall)
 
-        if (facts.code != null && facts.code == myCode) {
+        // Recognised whether or not backup is on: it is still this phone's code, not someone's.
+        if (facts.code != null && facts.code == backupRepository.localRecoveryCode()) {
             return save(tagProvisioner.existingLink(tag, facts.code).copy(carriesYourData = true), askYourData = false)
         }
         if (facts.code != null) {

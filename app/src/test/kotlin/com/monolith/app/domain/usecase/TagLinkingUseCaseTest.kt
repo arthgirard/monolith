@@ -46,6 +46,17 @@ class TagLinkingUseCaseTest {
     }
 
     @Test
+    fun `your own tag reads as yours with backup off`() = runBlocking {
+        val h = Harness(FakeTagProvisioner(codeOnTag = mine, hasUri = true), backupOn = false)
+
+        val outcome = h.linking.add(tag)
+
+        assertTrue(outcome is TagLinkOutcome.Linked)
+        assertTrue(h.tags().single().carriesYourData)
+        assertEquals(0, h.provisioner.provisionCount)
+    }
+
+    @Test
     fun `unwritable tag links shared without asking`() = runBlocking {
         val h = Harness(FakeTagProvisioner(writable = false))
 
