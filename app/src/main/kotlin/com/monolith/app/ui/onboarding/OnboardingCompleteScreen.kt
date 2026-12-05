@@ -6,14 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.components.stone.MonolithStone
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.ui.theme.MonolithTheme
+import com.monolith.app.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 // The first lock-in, shortened so the whole moment fits before the app moves on: the light
@@ -56,40 +53,45 @@ fun OnboardingCompleteScreen(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
+            // The scene fills the screen: a sky boxed inside the page read as a framed picture,
+            // its horizon a bright bar with hard ends. Full width, the sky runs into the status
+            // bar (the top of the sky) and the ground is the page, so there are no edges at all.
+            Column(modifier = Modifier.fillMaxSize()) {
                 MonolithStone(
                     light = light,
                     breathing = false,
                     showSky = true,
+                    topInset = Spacing.xxl,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(260.dp),
+                        .weight(1f),
                 )
-                Spacer(Modifier.height(24.dp))
-                Text(
-                    when (val current = name) {
-                        // Blank for the moment the name takes to read, not the plain title flashing first.
-                        null -> ""
-                        "" -> stringResource(R.string.onboarding_complete_title)
-                        else -> stringResource(R.string.onboarding_complete_title_named, current)
-                    },
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.onboarding_complete_desc),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.xxl)
+                        .padding(top = Spacing.lg, bottom = Spacing.xxl * 2),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        when (val current = name) {
+                            // Blank for the moment the name takes to read, not the plain title flashing first.
+                            null -> ""
+                            "" -> stringResource(R.string.onboarding_complete_title)
+                            else -> stringResource(R.string.onboarding_complete_title_named, current)
+                        },
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(Spacing.sm))
+                    Text(
+                        stringResource(R.string.onboarding_complete_desc),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
