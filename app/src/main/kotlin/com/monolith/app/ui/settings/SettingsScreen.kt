@@ -83,7 +83,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     onBack: () -> Unit,
     onEditStrictness: () -> Unit,
-    onLinkTag: () -> Unit,
+    onOpenTags: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenPeople: () -> Unit,
     onOpenSchedules: () -> Unit,
@@ -160,7 +160,7 @@ fun SettingsScreen(
                 value = summary?.let { scheduleValue(it, locale) },
                 // A schedule is a lock that arrives on its own; without a tag it would
                 // arrive with nothing to open it, so the row waits for one.
-                enabled = summary?.tagLinked == true,
+                enabled = (summary?.tagCount ?: 0) > 0,
                 onClick = onOpenSchedules,
             )
             SettingsDivider()
@@ -182,18 +182,15 @@ fun SettingsScreen(
             isLocked = uiState.isLocked,
             onToggle = viewModel::setBackupEnabled,
             onRestore = { showRestore = true },
-            // Re-linking the same tag rewrites both records.
-            onSaveToTag = onLinkTag,
             leading = {
+                // Open while Monolith is on, like the block list: the list can be read, and every
+                // change inside it is what stays locked.
                 SettingsRow(
                     icon = Icons.Filled.Nfc,
-                    label = stringResource(R.string.settings_tag),
-                    value = stringResource(
-                        if (uiState.linkedTags.isEmpty()) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
-                    ),
-                    enabled = !uiState.isLocked,
-                    locked = summary?.showsLock(SettingsEntry.TAG) == true,
-                    onClick = onLinkTag,
+                    label = stringResource(R.string.settings_tags),
+                    value = uiState.linkedTags.size.takeIf { it > 0 }?.toString()
+                        ?: stringResource(R.string.settings_tag_not_linked),
+                    onClick = onOpenTags,
                 )
                 SettingsDivider()
             },

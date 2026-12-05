@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
-import com.monolith.app.domain.model.TagCodeState
 import com.monolith.app.ui.components.SettingsDivider
 import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.SettingsRow
@@ -47,7 +46,6 @@ fun BackupSection(
     isLocked: Boolean,
     onToggle: (Boolean) -> Unit,
     onRestore: () -> Unit,
-    onSaveToTag: () -> Unit,
     /** Rows above the backup's own, inside the same group: the tag that carries its code. */
     leading: @Composable () -> Unit = {},
 ) {
@@ -74,29 +72,6 @@ fun BackupSection(
                     onClick = { showCode = true },
                 )
             }
-            state.tagCode?.let { tagCode ->
-                SettingsDivider()
-                SettingsRow(
-                    icon = Icons.Filled.Contactless,
-                    label = stringResource(R.string.backup_save_to_tag),
-                    enabled = !isLocked,
-                    locked = isLocked,
-                    onClick = onSaveToTag,
-                )
-                Text(
-                    stringResource(
-                        when {
-                            isLocked -> R.string.backup_restore_refused
-                            tagCode == TagCodeState.STALE -> R.string.backup_tag_stale
-                            else -> R.string.backup_tag_missing
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Under the row's label, past the icon column.
-                    modifier = Modifier.padding(start = 36.dp, bottom = 16.dp),
-                )
-            }
             SettingsDivider()
             // Disabled the way Settings' other tag-only rows are: dimmed, with the lock.
             SettingsRow(
@@ -108,7 +83,13 @@ fun BackupSection(
             )
         }
         Text(
-            stringResource(if (state.tagCarriesCode) R.string.backup_code_warning_tag else R.string.backup_code_warning),
+            stringResource(
+                when (state.tagsCarryingCode) {
+                    0 -> R.string.backup_code_warning
+                    1 -> R.string.backup_code_warning_tag
+                    else -> R.string.backup_code_warning_tags
+                },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

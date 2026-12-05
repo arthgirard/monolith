@@ -9,7 +9,7 @@ data class SettingsSummary(
     val peopleCount: Int,
     val schedules: List<BlockSchedule>,
     val strictness: StrictnessLevel,
-    val tagLinked: Boolean,
+    val tagCount: Int,
     val lastBackupAt: Long?,
     val lockedIn: Boolean,
 ) {
@@ -22,9 +22,10 @@ enum class SettingsEntry {
     BLOCKED_APPS, IMPORTANT_PEOPLE, SCHEDULES, STRICTNESS, TAG, BACKUP, NAME, LANGUAGE, UPDATES;
 
     /**
-     * The rows that can't be opened while Monolith is on: the level and the tag wait for the tag
-     * to turn Monolith off. The blocked-app list stays open, since it still takes additions.
+     * The rows that can't be opened while Monolith is on: the level waits for a tag to turn
+     * Monolith off. The blocked-app list stays open, since it still takes additions, and so does
+     * the tag list, which can be read and locks its own changes.
      * Backup keeps its own rules inside (restore is refused while on, and shows the same lock).
      */
-    fun isLockedWhileOn(): Boolean = this == STRICTNESS || this == TAG
+    fun isLockedWhileOn(): Boolean = this == STRICTNESS
 }

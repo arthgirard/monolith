@@ -19,6 +19,7 @@ import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
 import com.monolith.app.ui.nfclink.NfcLinkPurpose
 import com.monolith.app.ui.nfclink.NfcLinkScreen
+import com.monolith.app.ui.tags.TagListScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.monolith.app.ui.onboarding.NameScreen
@@ -172,10 +173,16 @@ fun MonolithNavHost(
             SettingsScreen(
                 onBack = { navController.popBackStack() },
                 onEditStrictness = { navController.navigate(MonolithDestination.Strictness.route) },
-                onLinkTag = { navController.navigate(MonolithDestination.NfcLink.to()) },
+                onOpenTags = { navController.navigate(MonolithDestination.Tags.route) },
                 onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
+            )
+        }
+        composable(MonolithDestination.Tags.route) {
+            TagListScreen(
+                onBack = { navController.popBackStack() },
+                onLink = { purpose, uid -> navController.navigate(MonolithDestination.NfcLink.to(purpose, uid)) },
             )
         }
         composable(MonolithDestination.Strictness.route) {
