@@ -2,8 +2,10 @@ package com.monolith.app.domain.usecase
 
 import android.nfc.Tag
 import com.monolith.app.domain.model.LeaderboardError
+import com.monolith.app.domain.model.placeAmong
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.repository.TagProvisioner
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 /** What a tag tapped during setup could bring back. */
@@ -67,8 +69,10 @@ class TagRestoreUseCase @Inject constructor(
         val tag = tag ?: return TagRestoreResult.Failed
         val code = code ?: return TagRestoreResult.Failed
         if (restoreBackup.confirm() != RestoreOutcome.Done) return TagRestoreResult.Failed
-        // Linked only once the restore went through, and as it is: it already carries this code.
-        blockRepository.saveLinkedTag(tagProvisioner.existingLink(tag, code))
+        // Linked only once the restore went through, and as it is: it already carries this code,
+        // which is now this phone's own.
+        val link = tagProvisioner.existingLink(tag, code).copy(carriesYourData = true)
+        blockRepository.saveLinkedTag(placeAmong(link, blockRepository.observeLinkedTags().first()))
         return TagRestoreResult.Done(hasBackup)
     }
 }

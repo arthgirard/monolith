@@ -22,9 +22,13 @@ interface BlockRepository {
      */
     suspend fun endPauses()
 
-    fun observeLinkedTag(): Flow<NfcTagLink?>
+    /** Every linked tag, in the order they were linked. Any of them switches Monolith. */
+    fun observeLinkedTags(): Flow<List<NfcTagLink>>
 
+    /** Replaces the tag with the same UID in place, or adds it. */
     suspend fun saveLinkedTag(link: NfcTagLink)
+
+    suspend fun removeLinkedTag(uid: String)
 
     fun observeBlockSessions(): Flow<List<BlockSession>>
 

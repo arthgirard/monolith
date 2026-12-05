@@ -9,19 +9,19 @@ import com.monolith.app.domain.repository.TagProvisioner
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
-/** A registered tag tap flips Monolith on/off; an unrecognized tag is ignored. */
+/** A tap of any linked tag flips Monolith on/off; an unrecognized tag is ignored. */
 class ToggleBlockModeFromTagUseCase @Inject constructor(
     private val tagProvisioner: TagProvisioner,
     private val blockRepository: BlockRepository,
     private val appUnlockRepository: AppUnlockRepository,
 ) {
     suspend operator fun invoke(tag: Tag): NfcTapResult {
-        val linked = blockRepository.observeLinkedTag().first()
-            ?: return NfcTapResult.NoTagLinked
+        val tags = blockRepository.observeLinkedTags().first()
+        if (tags.isEmpty()) return NfcTapResult.NoTagLinked
 
         val tappedId = tagProvisioner.identifyTag(tag)
-        val matches = tappedId == linked.uid || (linked.ndefUri != null && tappedId == linked.ndefUri)
-        if (!matches) return NfcTapResult.UnknownTag
+        val linked = tags.firstOrNull { tappedId == it.uid || (it.ndefUri != null && tappedId == it.ndefUri) }
+            ?: return NfcTapResult.UnknownTag
 
         // A tag linked before Monolith recorded technologies falls back to listening on NfcA,
         // which nearly every tag answers to. This is the first moment the real tag is in hand
@@ -34,7 +34,8 @@ class ToggleBlockModeFromTagUseCase @Inject constructor(
 
         // What a writable tag carries can change behind this phone's back: re-linked on another
         // phone, or linked before codes were written. Only a code actually read is recorded; a
-        // missed read is not proof the code is gone.
+        // missed read is not proof the code is gone. A shared tag's code is recorded too, but
+        // only a tag this phone wrote its own code on is ever told it carries an old one.
         if (linked.mode == TagLinkMode.SMART_NDEF) {
             tagProvisioner.readCode(tag)?.let { onTag ->
                 if (onTag != linked.code) blockRepository.saveLinkedTag(linked.copy(code = onTag))

@@ -10,6 +10,7 @@ import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.nfc.NfcDispatchGate
 import com.monolith.app.widget.TimeSavedWidgetRefresher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,14 +46,19 @@ class BlockRepositoryImpl @Inject constructor(
         widgetRefresher.refresh()
     }
 
-    override fun observeLinkedTag(): Flow<NfcTagLink?> = preferences.linkedTag
+    override fun observeLinkedTags(): Flow<List<NfcTagLink>> = preferences.linkedTags
 
     override suspend fun saveLinkedTag(link: NfcTagLink) {
         preferences.saveLinkedTag(link)
         // Applied here rather than left to the next app start: linking a UID tag has to start
         // working immediately, and re-linking from a UID tag to an NDEF one has to stop Monolith
         // listening for that old technology just as promptly.
-        nfcDispatchGate.apply(link)
+        nfcDispatchGate.apply(preferences.linkedTags.first())
+    }
+
+    override suspend fun removeLinkedTag(uid: String) {
+        preferences.removeLinkedTag(uid)
+        nfcDispatchGate.apply(preferences.linkedTags.first())
     }
 
     override fun observeBlockSessions(): Flow<List<BlockSession>> = preferences.blockSessions

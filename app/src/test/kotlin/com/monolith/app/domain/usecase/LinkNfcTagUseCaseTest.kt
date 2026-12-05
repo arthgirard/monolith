@@ -23,7 +23,7 @@ class LinkNfcTagUseCaseTest {
         val result = LinkNfcTagUseCase(provisioner, blockRepository, FakeBackupRepository())(tag)
 
         assertEquals(NfcLinkResult.Success(link), result)
-        assertEquals(link, blockRepository.observeLinkedTag().first())
+        assertEquals(link, blockRepository.observeLinkedTags().first().singleOrNull())
     }
 
     @Test
@@ -45,7 +45,7 @@ class LinkNfcTagUseCaseTest {
         val result = LinkNfcTagUseCase(provisioner, blockRepository, FakeBackupRepository())(tag)
 
         assertEquals(NfcLinkResult.Failure("unreadable"), result)
-        assertNull(blockRepository.observeLinkedTag().first())
+        assertNull(blockRepository.observeLinkedTags().first().singleOrNull())
     }
 
     @Test

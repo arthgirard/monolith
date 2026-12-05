@@ -36,10 +36,10 @@ class NfcDispatchGate @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    fun apply(link: NfcTagLink?) {
-        val wanted = NfcDispatchTech.forLink(link)
+    fun apply(links: List<NfcTagLink>) {
+        val wanted = NfcDispatchTech.forLinks(links)
         DISPATCH_TECHS.forEach { tech ->
-            setAliasEnabled(tech, enabled = tech == wanted)
+            setAliasEnabled(tech, enabled = tech in wanted)
         }
     }
 

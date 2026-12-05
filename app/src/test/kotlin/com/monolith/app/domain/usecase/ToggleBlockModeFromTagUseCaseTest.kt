@@ -4,7 +4,9 @@ import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.TagLinkMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import com.monolith.app.domain.model.NfcTapResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ToggleBlockModeFromTagUseCaseTest {
@@ -22,7 +24,7 @@ class ToggleBlockModeFromTagUseCaseTest {
 
         toggle(FakeTagProvisioner(codeOnTag = code), blocks)(tag)
 
-        assertEquals(code, blocks.observeLinkedTag().first()!!.code)
+        assertEquals(code, blocks.observeLinkedTags().first().singleOrNull()!!.code)
     }
 
     @Test
@@ -32,7 +34,7 @@ class ToggleBlockModeFromTagUseCaseTest {
 
         toggle(FakeTagProvisioner(codeOnTag = null), blocks)(tag)
 
-        assertEquals(code, blocks.observeLinkedTag().first()!!.code)
+        assertEquals(code, blocks.observeLinkedTags().first().singleOrNull()!!.code)
     }
 
     @Test
@@ -43,5 +45,37 @@ class ToggleBlockModeFromTagUseCaseTest {
         toggle(provisioner, FakeBlockRepository(initiallyActive = false, linkedTag = uidOnly))(tag)
 
         assertEquals(0, provisioner.readCount)
+    }
+
+    @Test
+    fun `any linked tag toggles`() = runBlocking {
+        val home = NfcTagLink(uid = "home", mode = TagLinkMode.FALLBACK_UID, linkedAtMillis = 0L, dispatchTech = "NfcA")
+        val blocks = FakeBlockRepository(initiallyActive = false, linkedTags = listOf(home, smart))
+
+        val result = toggle(FakeTagProvisioner(id = "tag"), blocks)(tag)
+
+        assertEquals(NfcTapResult.Toggled(nowActive = true), result)
+    }
+
+    @Test
+    fun `upkeep updates only the tapped tag`() = runBlocking {
+        val other = smart.copy(uid = "other", ndefUri = "monolith://tag/other", number = 2)
+        val blocks = FakeBlockRepository(initiallyActive = false, linkedTags = listOf(other, smart))
+
+        toggle(FakeTagProvisioner(codeOnTag = code, id = "tag"), blocks)(tag)
+
+        val tags = blocks.observeLinkedTags().first()
+        assertEquals(listOf("other", "tag"), tags.map { it.uid })
+        assertEquals(null, tags[0].code)
+        assertEquals(code, tags[1].code)
+    }
+
+    @Test
+    fun `a shared tag's code is recorded but it stays shared`() = runBlocking {
+        val blocks = FakeBlockRepository(initiallyActive = false, linkedTag = smart)
+
+        toggle(FakeTagProvisioner(codeOnTag = code), blocks)(tag)
+
+        assertFalse(blocks.observeLinkedTags().first().single().carriesYourData)
     }
 }

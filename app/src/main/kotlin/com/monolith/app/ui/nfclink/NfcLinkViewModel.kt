@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.monolith.app.domain.model.NfcLinkResult
 import com.monolith.app.domain.model.TagLinkMode
 import com.monolith.app.domain.usecase.LinkNfcTagUseCase
-import com.monolith.app.domain.usecase.ObserveLinkedTagUseCase
+import com.monolith.app.domain.usecase.ObserveLinkedTagsUseCase
 import com.monolith.app.domain.usecase.TagCheck
 import com.monolith.app.domain.usecase.TagRestoreResult
 import com.monolith.app.domain.usecase.TagRestoreUseCase
@@ -52,12 +52,12 @@ class NfcLinkViewModel @Inject constructor(
     private val tagRestore: TagRestoreUseCase,
     private val nfcTagBus: NfcTagBus,
     nfcManager: NfcManager,
-    observeLinkedTag: ObserveLinkedTagUseCase,
+    observeLinkedTag: ObserveLinkedTagsUseCase,
 ) : ViewModel() {
 
     /** Whether a tag is already linked, so the page can say a new tap replaces it. */
     val hasLinkedTag: StateFlow<Boolean> = observeLinkedTag()
-        .map { it != null }
+        .map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     private val _status = MutableStateFlow<NfcLinkStatus>(

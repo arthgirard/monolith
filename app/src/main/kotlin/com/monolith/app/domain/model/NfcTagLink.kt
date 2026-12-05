@@ -31,4 +31,27 @@ data class NfcTagLink(
     val code: String? = null,
     /** False once a write found this tag too small to hold the code alongside its URI. */
     val codeFits: Boolean = true,
+    /** Its place among the default names ("Tag", "Tag 2", ...), fixed when it was linked. */
+    val number: Int = 1,
+    /** What the user called it, or null for its default name. */
+    val name: String? = null,
+    /**
+     * This phone wrote its own recovery code on the tag. Kept apart from [code], which is only
+     * what the tag was last seen carrying: a shared tag can carry someone else's code, and only
+     * this flag tells that apart from this phone's own tag with an old code.
+     */
+    val carriesYourData: Boolean = false,
 )
+
+/** The lowest default-name number no linked tag holds yet, so "Tag 2" comes back once freed. */
+fun nextTagNumber(links: List<NfcTagLink>): Int {
+    val taken = links.map { it.number }.toSet()
+    return generateSequence(1) { it + 1 }.first { it !in taken }
+}
+
+/** [link] as it goes into [links]: an entry already there for its UID keeps its number and name. */
+fun placeAmong(link: NfcTagLink, links: List<NfcTagLink>): NfcTagLink {
+    val existing = links.firstOrNull { it.uid == link.uid }
+        ?: return link.copy(number = nextTagNumber(links), name = null)
+    return link.copy(number = existing.number, name = existing.name, linkedAtMillis = existing.linkedAtMillis)
+}

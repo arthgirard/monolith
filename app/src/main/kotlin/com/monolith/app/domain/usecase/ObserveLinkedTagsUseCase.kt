@@ -5,8 +5,8 @@ import com.monolith.app.domain.repository.BlockRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class ObserveLinkedTagUseCase @Inject constructor(
+class ObserveLinkedTagsUseCase @Inject constructor(
     private val blockRepository: BlockRepository,
 ) {
-    operator fun invoke(): Flow<NfcTagLink?> = blockRepository.observeLinkedTag()
+    operator fun invoke(): Flow<List<NfcTagLink>> = blockRepository.observeLinkedTags()
 }

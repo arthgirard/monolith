@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monolith.app.domain.model.BlockState
 import com.monolith.app.domain.model.earliestNextFire
-import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.NfcTapResult
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.model.TimePeriodType
@@ -14,7 +13,7 @@ import com.monolith.app.domain.usecase.ObserveActiveSessionStartUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSessionsUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
-import com.monolith.app.domain.usecase.ObserveLinkedTagUseCase
+import com.monolith.app.domain.usecase.ObserveLinkedTagsUseCase
 import com.monolith.app.domain.usecase.ObserveStrictnessUseCase
 import com.monolith.app.domain.usecase.ObserveUnlockedPackagesUseCase
 import com.monolith.app.domain.usecase.ResumeBlockingUseCase
@@ -45,7 +44,8 @@ import javax.inject.Inject
 
 data class HomeUiState(
     val blockState: BlockState = BlockState(),
-    val linkedTag: NfcTagLink? = null,
+    /** Any tag is linked, so the stone can be held and a tap can turn it off again. */
+    val hasTag: Boolean = false,
     val todaySavedMillis: Long = 0L,
     val todayBuckets: List<TimeSavedBucket> = emptyList(),
     val nowMillis: Long = System.currentTimeMillis(),
@@ -103,7 +103,7 @@ sealed interface HomeEvent {
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     observeBlockState: ObserveBlockStateUseCase,
-    observeLinkedTag: ObserveLinkedTagUseCase,
+    observeLinkedTags: ObserveLinkedTagsUseCase,
     observeBlockSessions: ObserveBlockSessionsUseCase,
     observeActiveSessionStart: ObserveActiveSessionStartUseCase,
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
@@ -123,16 +123,16 @@ class HomeViewModel @Inject constructor(
     // rather than dropping to the vararg overload's Array<Any?>.
     private val coreState: Flow<HomeUiState> = combine(
         observeBlockState(),
-        observeLinkedTag(),
+        observeLinkedTags(),
         observeBlockSessions(),
         observeActiveSessionStart(),
         ticker,
-    ) { blockState, linkedTag, sessions, activeSessionStart, now ->
+    ) { blockState, linkedTags, sessions, activeSessionStart, now ->
         val ongoing = TimeSavedCalculator.ongoingSessions(blockState, activeSessionStart, now)
         val todayBuckets = TimeSavedCalculator.bucketsFor(TimePeriodType.DAY, LocalDate.now(zone), sessions, ongoing)
         HomeUiState(
             blockState = blockState,
-            linkedTag = linkedTag,
+            hasTag = linkedTags.isNotEmpty(),
             todaySavedMillis = todayBuckets.sumOf { it.durationMillis },
             todayBuckets = todayBuckets,
             nowMillis = now,

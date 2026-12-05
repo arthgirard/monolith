@@ -15,7 +15,7 @@ import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
 import com.monolith.app.domain.usecase.ObserveBlockedPackagesUseCase
 import com.monolith.app.domain.usecase.ObserveImportantPeopleUseCase
-import com.monolith.app.domain.usecase.ObserveLinkedTagUseCase
+import com.monolith.app.domain.usecase.ObserveLinkedTagsUseCase
 import com.monolith.app.domain.usecase.ObserveStrictnessUseCase
 import com.monolith.app.ui.update.UpdateFlow
 import com.monolith.app.ui.update.UpdateUiState
@@ -32,7 +32,7 @@ import javax.inject.Inject
 
 data class SettingsUiState(
     val strictness: StrictnessLevel = StrictnessLevel.DEFAULT,
-    val linkedTag: NfcTagLink? = null,
+    val linkedTags: List<NfcTagLink> = emptyList(),
     /**
      * True while Monolith is active. The rows that decide how hard it is to get out -- the level
      * itself, and which tag opens it -- are the tag's to change from then on, same rule the
@@ -56,7 +56,7 @@ data class BackupUiState(
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     observeStrictness: ObserveStrictnessUseCase,
-    observeLinkedTag: ObserveLinkedTagUseCase,
+    observeLinkedTags: ObserveLinkedTagsUseCase,
     observeBlockState: ObserveBlockStateUseCase,
     private val updateFlow: UpdateFlow,
     private val backupRepository: BackupRepository,
@@ -96,15 +96,16 @@ class SettingsViewModel @Inject constructor(
 
     private val backupBusy = MutableStateFlow(false)
 
-    private val linkedTag = observeLinkedTag()
+    private val linkedTags = observeLinkedTags()
 
     val backupState: StateFlow<BackupUiState> = combine(
         backupRepository.observeBackupEnabled(),
         backupRepository.observeLastBackupAt(),
         backupRepository.observeRecoveryCode(),
         backupBusy,
-        linkedTag,
-    ) { enabled, lastBackupAt, code, busy, tag ->
+        linkedTags,
+    ) { enabled, lastBackupAt, code, busy, tags ->
+        val tag = tags.firstOrNull { it.carriesYourData }
         val state = tagCodeState(tag, enabled, code)
         BackupUiState(
             enabled = enabled,
@@ -140,10 +141,10 @@ class SettingsViewModel @Inject constructor(
 
     val uiState: StateFlow<SettingsUiState> = combine(
         observeStrictness(),
-        linkedTag,
+        linkedTags,
         observeBlockState(),
-    ) { strictness, linkedTag, blockState ->
-        SettingsUiState(strictness = strictness, linkedTag = linkedTag, isLocked = blockState.isActive)
+    ) { strictness, linkedTags, blockState ->
+        SettingsUiState(strictness = strictness, linkedTags = linkedTags, isLocked = blockState.isActive)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
     /** What each row shows on its right. */
@@ -153,7 +154,7 @@ class SettingsViewModel @Inject constructor(
             peopleCount = people,
             schedules = schedules,
             strictness = ui.strictness,
-            tagLinked = ui.linkedTag != null,
+            tagLinked = ui.linkedTags.isNotEmpty(),
             lastBackupAt = backup.lastBackupAt,
             lockedIn = ui.isLocked,
         )

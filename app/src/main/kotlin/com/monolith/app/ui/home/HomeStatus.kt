@@ -31,5 +31,5 @@ fun homeStatus(state: HomeUiState): HomeStatus {
             showEmergency = state.strictness.allowsEmergencyBypass && !block.bypassUsed,
         )
     }
-    return if (state.linkedTag == null) HomeStatus.NoTag else HomeStatus.Ready
+    return if (!state.hasTag) HomeStatus.NoTag else HomeStatus.Ready
 }

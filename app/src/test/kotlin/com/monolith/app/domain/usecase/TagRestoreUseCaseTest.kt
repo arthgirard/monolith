@@ -100,7 +100,7 @@ class TagRestoreUseCaseTest {
 
         assertEquals(TagRestoreResult.Done(hasBackup = true), h.useCase.restore())
         assertEquals(1, h.writer.writes.size)
-        assertEquals(h.provisioner.existingLink(tag, code), h.blocks.observeLinkedTag().first())
+        assertEquals(h.provisioner.existingLink(tag, code).copy(carriesYourData = true), h.blocks.observeLinkedTags().first().singleOrNull())
         assertEquals("the tag already carries this code", 0, h.provisioner.provisionCount)
     }
 
@@ -111,7 +111,7 @@ class TagRestoreUseCaseTest {
         h.leaderboard.restoreResult = LeaderboardResult.Err(LeaderboardError.NETWORK)
 
         assertEquals(TagRestoreResult.Failed, h.useCase.restore())
-        assertNull(h.blocks.observeLinkedTag().first())
+        assertNull(h.blocks.observeLinkedTags().first().singleOrNull())
         assertTrue(h.writer.writes.isEmpty())
     }
 
@@ -120,6 +120,6 @@ class TagRestoreUseCaseTest {
         val h = Harness(codeOnTag = code, fetch = fetched(snapshot))
 
         assertEquals(TagRestoreResult.Failed, h.useCase.restore())
-        assertNull(h.blocks.observeLinkedTag().first())
+        assertNull(h.blocks.observeLinkedTags().first().singleOrNull())
     }
 }

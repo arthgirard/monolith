@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeBlockRepository(
     initiallyActive: Boolean = false,
     linkedTag: NfcTagLink? = NfcTagLink(uid = "tag", mode = TagLinkMode.FALLBACK_UID),
+    linkedTags: List<NfcTagLink>? = null,
     /** Where [endPauses] drops live unlocks, as the single DataStore edit does in the real one. */
     private val appUnlocks: FakeAppUnlockRepository? = null,
 ) : BlockRepository {
@@ -70,12 +71,17 @@ class FakeBlockRepository(
 
     override fun observePauses(): Flow<List<Pause>> = pauses
 
-    private val storedLink = MutableStateFlow(linkedTag)
+    private val storedLinks = MutableStateFlow(linkedTags ?: listOfNotNull(linkedTag))
 
-    override fun observeLinkedTag(): Flow<NfcTagLink?> = storedLink
+    override fun observeLinkedTags(): Flow<List<NfcTagLink>> = storedLinks
 
     override suspend fun saveLinkedTag(link: NfcTagLink) {
-        storedLink.value = link
+        val tags = storedLinks.value
+        storedLinks.value = if (tags.any { it.uid == link.uid }) tags.map { if (it.uid == link.uid) link else it } else tags + link
+    }
+
+    override suspend fun removeLinkedTag(uid: String) {
+        storedLinks.value = storedLinks.value.filterNot { it.uid == uid }
     }
 
     override fun observeBlockSessions(): Flow<List<BlockSession>> = MutableStateFlow(emptyList())

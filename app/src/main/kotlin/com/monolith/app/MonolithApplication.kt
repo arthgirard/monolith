@@ -72,7 +72,7 @@ class MonolithApplication : Application() {
         // actually needs. Component state is persistent, so this is only a self-heal: it matters
         // after a restore onto a fresh install, where the tag is in DataStore but the manifest
         // aliases are back at their defaults.
-        blockRepository.observeLinkedTag()
+        blockRepository.observeLinkedTags()
             .distinctUntilChanged()
             .onEach { nfcDispatchGate.apply(it) }
             .launchIn(appScope)

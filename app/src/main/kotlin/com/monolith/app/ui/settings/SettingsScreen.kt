@@ -189,7 +189,7 @@ fun SettingsScreen(
                     icon = Icons.Filled.Nfc,
                     label = stringResource(R.string.settings_tag),
                     value = stringResource(
-                        if (uiState.linkedTag == null) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
+                        if (uiState.linkedTags.isEmpty()) R.string.settings_tag_not_linked else R.string.settings_tag_linked,
                     ),
                     enabled = !uiState.isLocked,
                     locked = summary?.showsLock(SettingsEntry.TAG) == true,

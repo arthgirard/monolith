@@ -81,4 +81,26 @@ class NfcDispatchTechTest {
             assertEquals(tech, NfcDispatchTech.narrowest(listOf("android.nfc.tech.$tech")))
         }
     }
+
+    @Test
+    fun `no tags enable no alias`() {
+        assertEquals(emptySet<String>(), NfcDispatchTech.forLinks(emptyList()))
+    }
+
+    @Test
+    fun `ndef tags enable no alias`() {
+        val ndef = NfcTagLink(uid = "a", mode = TagLinkMode.SMART_NDEF, ndefUri = "monolith://tag/a")
+        assertEquals(emptySet<String>(), NfcDispatchTech.forLinks(listOf(ndef)))
+    }
+
+    @Test
+    fun `uid tags enable each distinct tech`() {
+        val links = listOf(
+            NfcTagLink(uid = "a", mode = TagLinkMode.FALLBACK_UID, dispatchTech = "MifareClassic"),
+            NfcTagLink(uid = "b", mode = TagLinkMode.FALLBACK_UID, dispatchTech = "NfcV"),
+            NfcTagLink(uid = "c", mode = TagLinkMode.FALLBACK_UID, dispatchTech = "MifareClassic"),
+            NfcTagLink(uid = "d", mode = TagLinkMode.FALLBACK_UID, dispatchTech = null),
+        )
+        assertEquals(setOf("MifareClassic", "NfcV", NfcDispatchTech.LEGACY_FALLBACK), NfcDispatchTech.forLinks(links))
+    }
 }

@@ -138,6 +138,11 @@ private data class CodeBreakerDto(
 private const val SESSION_RETENTION_MILLIS: Long = 400L * 24 * 60 * 60 * 1000
 
 
+/** The single-tag keys from before tags were a list, dropped on the first write of the list. */
+private val LEGACY_TAG_KEYS by lazy {
+    listOf(Keys.TAG_UID, Keys.TAG_NDEF_URI, Keys.TAG_MODE, Keys.TAG_LINKED_AT, Keys.TAG_DISPATCH_TECH, Keys.TAG_CODE, Keys.TAG_CODE_FITS)
+}
+
 private object Keys {
     val BLOCK_MODE_ACTIVE = booleanPreferencesKey("block_mode_active")
     val BYPASS_EXPIRES_AT = longPreferencesKey("bypass_expires_at")
@@ -149,6 +154,7 @@ private object Keys {
     val TAG_DISPATCH_TECH = stringPreferencesKey("tag_dispatch_tech")
     val TAG_CODE = stringPreferencesKey("tag_code")
     val TAG_CODE_FITS = booleanPreferencesKey("tag_code_fits")
+    val LINKED_TAGS = stringPreferencesKey("linked_tags")
     val IMPORTANT_PEOPLE = stringPreferencesKey("important_people")
     val SESSION_STARTED_AT = longPreferencesKey("session_started_at")
 
@@ -189,7 +195,7 @@ class MonolithPreferences @Inject constructor(
      */
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[Keys.ONBOARDING_COMPLETED]
-            ?: (prefs[Keys.TAG_UID] != null || !prefs[Keys.BLOCKED_PACKAGES].isNullOrEmpty())
+            ?: (prefs[Keys.TAG_UID] != null || prefs[Keys.LINKED_TAGS] != null || !prefs[Keys.BLOCKED_PACKAGES].isNullOrEmpty())
     }
 
     suspend fun setOnboardingCompleted() {
@@ -443,41 +449,42 @@ class MonolithPreferences @Inject constructor(
         return runCatching { json.decodeFromString<List<CodeBreakerDto>>(raw) }.getOrDefault(emptyList())
     }
 
-    val linkedTag: Flow<NfcTagLink?> = context.dataStore.data.map { prefs ->
-        val uid = prefs[Keys.TAG_UID] ?: return@map null
-        NfcTagLink(
-            uid = uid,
-            mode = prefs[Keys.TAG_MODE]?.let { runCatching { TagLinkMode.valueOf(it) }.getOrNull() }
-                ?: TagLinkMode.FALLBACK_UID,
-            ndefUri = prefs[Keys.TAG_NDEF_URI],
-            linkedAtMillis = prefs[Keys.TAG_LINKED_AT] ?: System.currentTimeMillis(),
-            dispatchTech = prefs[Keys.TAG_DISPATCH_TECH],
-            code = prefs[Keys.TAG_CODE],
-            codeFits = prefs[Keys.TAG_CODE_FITS] ?: true,
+    /**
+     * Every linked tag, in the order they were linked. A phone from before tags were a list has
+     * its single tag read from the old keys until the first change moves it over.
+     */
+    val linkedTags: Flow<List<NfcTagLink>> = context.dataStore.data.map(::readLinkedTags)
+
+    private fun readLinkedTags(prefs: Preferences): List<NfcTagLink> {
+        prefs[Keys.LINKED_TAGS]?.let { return TagListCodec.decode(it) }
+        val uid = prefs[Keys.TAG_UID] ?: return emptyList()
+        return listOf(
+            TagListCodec.fromLegacy(
+                uid = uid,
+                mode = prefs[Keys.TAG_MODE]?.let { runCatching { TagLinkMode.valueOf(it) }.getOrNull() }
+                    ?: TagLinkMode.FALLBACK_UID,
+                ndefUri = prefs[Keys.TAG_NDEF_URI],
+                linkedAtMillis = prefs[Keys.TAG_LINKED_AT] ?: System.currentTimeMillis(),
+                dispatchTech = prefs[Keys.TAG_DISPATCH_TECH],
+                code = prefs[Keys.TAG_CODE],
+                codeFits = prefs[Keys.TAG_CODE_FITS] ?: true,
+            ),
         )
     }
 
-    suspend fun saveLinkedTag(link: NfcTagLink) {
+    /** Replaces the tag with [link]'s UID in place, or adds it at the end. */
+    suspend fun saveLinkedTag(link: NfcTagLink) = editLinkedTags { tags ->
+        if (tags.any { it.uid == link.uid }) tags.map { if (it.uid == link.uid) link else it } else tags + link
+    }
+
+    suspend fun removeLinkedTag(uid: String) = editLinkedTags { tags -> tags.filterNot { it.uid == uid } }
+
+    /** Every change writes the list and drops the single-tag keys, which is the whole migration. */
+    private suspend fun editLinkedTags(change: (List<NfcTagLink>) -> List<NfcTagLink>) {
         context.dataStore.edit { prefs ->
-            prefs[Keys.TAG_UID] = link.uid
-            prefs[Keys.TAG_MODE] = link.mode.name
-            prefs[Keys.TAG_LINKED_AT] = link.linkedAtMillis
-            if (link.ndefUri != null) {
-                prefs[Keys.TAG_NDEF_URI] = link.ndefUri
-            } else {
-                prefs.remove(Keys.TAG_NDEF_URI)
-            }
-            if (link.dispatchTech != null) {
-                prefs[Keys.TAG_DISPATCH_TECH] = link.dispatchTech
-            } else {
-                prefs.remove(Keys.TAG_DISPATCH_TECH)
-            }
-            if (link.code != null) {
-                prefs[Keys.TAG_CODE] = link.code
-            } else {
-                prefs.remove(Keys.TAG_CODE)
-            }
-            prefs[Keys.TAG_CODE_FITS] = link.codeFits
+            val tags = change(readLinkedTags(prefs))
+            prefs[Keys.LINKED_TAGS] = TagListCodec.encode(tags)
+            LEGACY_TAG_KEYS.forEach { prefs.remove(it) }
         }
     }
 

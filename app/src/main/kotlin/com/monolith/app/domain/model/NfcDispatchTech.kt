@@ -48,4 +48,7 @@ object NfcDispatchTech {
         link.mode == TagLinkMode.SMART_NDEF -> null
         else -> link.dispatchTech ?: LEGACY_FALLBACK
     }
+
+    /** Every technology the linked tags need listened for: one alias each, none for NDEF tags. */
+    fun forLinks(links: List<NfcTagLink>): Set<String> = links.mapNotNull(::forLink).toSet()
 }
