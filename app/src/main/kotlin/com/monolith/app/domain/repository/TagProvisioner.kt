@@ -25,6 +25,20 @@ interface TagProvisioner {
      */
     fun readCode(tag: Tag): String?
 
+    /** What [tag] is, from the NDEF data Android cached when it was discovered. Writes nothing. */
+    fun inspect(tag: Tag): TagFacts
+
     /** The link for a tag Monolith already wrote, carrying [code], made without writing to it. */
-    fun existingLink(tag: Tag, code: String): NfcTagLink
+    fun existingLink(tag: Tag, code: String?): NfcTagLink
 }
+
+/**
+ * A tapped tag as found: whether anything can be written to it, whether it already carries
+ * Monolith's link, and the recovery code it carries, if any.
+ */
+data class TagFacts(
+    val uid: String,
+    val writable: Boolean,
+    val hasMonolithUri: Boolean,
+    val code: String?,
+)

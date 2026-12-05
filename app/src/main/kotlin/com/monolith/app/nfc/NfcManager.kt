@@ -18,6 +18,7 @@ import com.monolith.app.domain.model.NfcDispatchTech
 import com.monolith.app.domain.model.NfcLinkResult
 import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.TagLinkMode
+import com.monolith.app.domain.repository.TagFacts
 import com.monolith.app.domain.repository.TagProvisioner
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,21 @@ class NfcManager @Inject constructor(
         return TagCodeCodec.decode(tag.id, record.payload)?.let(BackupCrypto::encodeCode)
     }
 
-    override fun existingLink(tag: Tag, code: String): NfcTagLink {
+    override fun inspect(tag: Tag): TagFacts {
+        val uid = bytesToHex(tag.id)
+        val ndef = Ndef.get(tag)
+        val first = ndef?.cachedNdefMessage?.records?.firstOrNull()
+        val hasUri = first != null && runCatching { first.toUri()?.toString() }.getOrNull() == "$TAG_BASE_URL$uid"
+        return TagFacts(
+            uid = uid,
+            // A blank tag that can still be formatted is as writable as one that already is.
+            writable = ndef?.isWritable ?: (NdefFormatable.get(tag) != null),
+            hasMonolithUri = hasUri,
+            code = readCode(tag),
+        )
+    }
+
+    override fun existingLink(tag: Tag, code: String?): NfcTagLink {
         val uid = bytesToHex(tag.id)
         return NfcTagLink(uid = uid, mode = TagLinkMode.SMART_NDEF, ndefUri = "$TAG_BASE_URL$uid", code = code)
     }
