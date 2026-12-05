@@ -49,7 +49,7 @@
     <string name="strictness_strict_title">Streng</string>
     <string name="strictness_strict_desc">Eine 15-minütige Freigabe für alles, einmal pro Sperre, vom Startbildschirm. Kein Ausweg pro App.</string>
     <string name="strictness_absolute_title">Absolut</string>
-    <string name="strictness_absolute_desc">Nur der Tag hebt Monolith auf.</string>
+    <string name="strictness_absolute_desc">Nur ein Tag hebt Monolith auf. Verbinden Sie einen Ersatz-Tag.</string>
     <string name="strictness_uninstall_caveat">Monolith lässt sich weiterhin deinstallieren. Solange es aktiv ist, bleiben App-Info und Berechtigungen gesperrt, ein Beenden erzwingen ist also nicht möglich.</string>
     <string name="strictness_uninstall_guard_title">Deinstallation sperren</string>
     <string name="strictness_uninstall_guard_desc">Solange Monolith aktiv ist, schließt sich der Deinstallationsdialog sofort wieder.</string>
@@ -149,11 +149,8 @@
     <string name="time_saved_empty">Noch keine Zeit in diesem Zeitraum.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Ihr NFC-Tag</string>
     <string name="nfc_link_instructions">Halten Sie Ihren NFC-Tag an die Rückseite des Telefons</string>
     <string name="nfc_link_writing">Tag wird beschrieben…</string>
-    <string name="nfc_link_success_smart">Tag verknüpft</string>
-    <string name="nfc_link_success_fallback">UID gespeichert</string>
     <string name="nfc_link_locked">Monolith ist aktiv. Den bekannten Tag zum Entsperren antippen, dann einen neuen verknüpfen.</string>
     <string name="nfc_link_error">Tag nicht lesbar. Erneut versuchen.</string>
     <string name="nfc_link_carries_code">Ihr Tag stellt Ihren Fortschritt auch nach einer Neuinstallation wieder her.</string>
@@ -167,7 +164,6 @@
     <string name="tag_check_failed">Die Sicherung dieses Tags kann gerade nicht geprüft werden.</string>
     <string name="tag_try_again">Erneut versuchen</string>
     <string name="tag_start_fresh_confirm">Dadurch wird der Wiederherstellungscode auf dem Tag ersetzt.</string>
-    <string name="tag_tap_again">Halten Sie Ihren Tag erneut an das Telefon, um einen neuen Code zu speichern</string>
     <string name="nfc_not_supported">Dieses Gerät hat keine NFC-Hardware.</string>
     <string name="not_now_cta">Später</string>
 
@@ -341,9 +337,6 @@
     <string name="backup_show_code">Wiederherstellungscode anzeigen</string>
     <string name="backup_restore">Aus einer Sicherung wiederherstellen</string>
     <string name="backup_code_warning">Wer diesen Code hat, kann Ihre Daten wiederherstellen. Halten Sie ihn geheim.</string>
-    <string name="backup_save_to_tag">Wiederherstellungscode auf Tag speichern</string>
-    <string name="backup_tag_missing">Ihr Tag hat Ihren Wiederherstellungscode noch nicht</string>
-    <string name="backup_tag_stale">Ihr Tag hat einen alten Wiederherstellungscode</string>
     <string name="backup_code_warning_tag">Wer diesen Code hat, kann Ihre Daten wiederherstellen. Ihr Tag trägt ihn auch, halten Sie also beide geheim.</string>
     <string name="backup_restore_title">Aus einer Sicherung wiederherstellen</string>
     <string name="backup_restore_confirm_body">Verlauf und Einrichtung dieses Telefons durch die Sicherung vom %1$s ersetzen?</string>
@@ -363,8 +356,6 @@
     <string name="settings_group_lock">Ihre Sperre</string>
     <string name="settings_group_tag">NFC-Tag und Sicherung</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Ihr NFC-Tag</string>
-    <string name="settings_tag_linked">Verbunden</string>
     <string name="settings_tag_not_linked">Nicht verbunden</string>
     <string name="settings_schedules_none">Keine</string>
     <plurals name="settings_apps_count">
@@ -408,8 +399,46 @@
     <string name="navigate_back">Zurück</string>
     <string name="app_selector_section_blocked">Gesperrt · %1$d</string>
     <string name="app_selector_section_others">Alle anderen</string>
-    <string name="nfc_link_linked_body">Ihr NFC-Tag ist verknüpft. Halten Sie einen anderen an die Rückseite des Telefons, um ihn zu ersetzen.</string>
     <string name="time_saved_stat_last">Letzte Serie</string>
     <string name="time_saved_new_longest">Neuer Rekord</string>
     <string name="important_people_not_blocked">%1$s · nicht gesperrt</string>
+    <string name="settings_tags">Ihre Tags</string>
+    <string name="tags_subtitle">Jeder davon schaltet Monolith ein oder aus.</string>
+    <string name="tags_subtitle_locked">Jeder davon schaltet Monolith aus.</string>
+    <string name="tags_add">Tag hinzufügen</string>
+    <string name="tag_default_name">Tag</string>
+    <string name="tag_default_name_n">Tag %1$d</string>
+    <string name="tag_linked_on">Verbunden am %1$s</string>
+    <string name="tag_pill_yours">Ihre Daten</string>
+    <string name="tag_pill_shared">Geteilt</string>
+    <string name="tag_pill_old">Alter Code</string>
+    <string name="tags_spare_hint">Verbinden Sie einen Ersatz-Tag: Bei Absolut hebt nur ein Tag Monolith auf.</string>
+    <string name="tag_sheet_yours">Trägt Ihre Daten</string>
+    <string name="tag_sheet_shared">Geteilt</string>
+    <string name="tag_sheet_old">Trägt einen alten Wiederherstellungscode</string>
+    <string name="tag_rename">Umbenennen</string>
+    <string name="tag_remove_data">Ihre Daten von diesem Tag entfernen</string>
+    <string name="tag_make_yours">Zu Ihrem machen</string>
+    <string name="tag_unlink">Diesen Tag trennen</string>
+    <string name="tag_unlink_confirm">Monolith reagiert dann nicht mehr auf diesen Tag.</string>
+    <string name="tag_unlink_confirm_yours">Monolith reagiert dann nicht mehr auf diesen Tag. Er trägt noch Ihren Wiederherstellungscode: Entfernen Sie zuerst Ihre Daten, wenn Sie ihn weitergeben.</string>
+    <string name="nfc_link_add_title">Tag hinzufügen</string>
+    <string name="tag_linked">Tag verbunden</string>
+    <string name="tag_ask_your_data">Auch mit Ihren Daten verbinden? Dann bringt er beim Einrichten eines neuen Telefons Ihren Fortschritt zurück.</string>
+    <string name="tag_link_my_data">Mit meinen Daten verbinden</string>
+    <string name="tag_keep_shared">Geteilt lassen</string>
+    <string name="tag_uid_only_shared">Dieser Tag kann Ihre Daten nicht tragen, er ist daher als geteilt verbunden.</string>
+    <string name="tag_someones_title">Dieser Tag trägt die Monolith-Daten einer anderen Person</string>
+    <string name="tag_someones_body">Als geteilter Tag bleiben deren Daten darauf.</string>
+    <string name="tag_use_shared">Als geteilten Tag nutzen</string>
+    <string name="tag_hold_again_yours">Halten Sie ihn erneut an, um Ihre Daten darauf zu speichern</string>
+    <string name="tag_hold_remove">Halten Sie ihn an, um Ihre Daten zu entfernen</string>
+    <string name="tag_data_removed">Ihre Daten sind von diesem Tag entfernt. Er ist jetzt geteilt.</string>
+    <string name="tag_too_small">Dieser Tag ist zu klein für Ihre Daten. Er bleibt geteilt.</string>
+    <string name="tag_wrong">Das ist ein anderer Tag. Halten Sie den gewählten an.</string>
+    <string name="tag_restore_not_yours">Ist das nicht Ihr Tag, nutzen Sie ihn als geteilt. Die Daten bleiben bei der anderen Person.</string>
+    <string name="tag_not_mine">Nicht meiner, als geteilt nutzen</string>
+    <string name="tag_start_fresh_mine">Neu beginnen und zu meinem machen</string>
+    <string name="tag_rename_hint">Name</string>
+    <string name="backup_code_warning_tags">Wer diesen Code hat, kann Ihre Daten wiederherstellen. Ihre Tags tragen ihn auch, halten Sie sie also geheim.</string>
 </resources>

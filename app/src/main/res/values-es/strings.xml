@@ -49,7 +49,7 @@
     <string name="strictness_strict_title">Estricto</string>
     <string name="strictness_strict_desc">Un desbloqueo general de 15 minutos, una vez por bloqueo, desde la pantalla de inicio. Sin salida por app.</string>
     <string name="strictness_absolute_title">Absoluto</string>
-    <string name="strictness_absolute_desc">Nada levanta Monolith salvo la etiqueta.</string>
+    <string name="strictness_absolute_desc">Nada levanta Monolith salvo una etiqueta. Vincule una de repuesto.</string>
     <string name="strictness_uninstall_caveat">Monolith aún se puede desinstalar. Mientras está activo, su información y sus permisos permanecen cerrados, así que no se puede forzar su detención.</string>
     <string name="strictness_uninstall_guard_title">Bloquear la desinstalación</string>
     <string name="strictness_uninstall_guard_desc">Mientras Monolith está activo, su aviso de desinstalación se cierra nada más abrirse.</string>
@@ -149,11 +149,8 @@
     <string name="time_saved_empty">Aún no hay tiempo ganado este periodo.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Su etiqueta</string>
     <string name="nfc_link_instructions">Acerque su etiqueta NFC a la parte trasera del móvil</string>
     <string name="nfc_link_writing">Escribiendo…</string>
-    <string name="nfc_link_success_smart">Etiqueta vinculada</string>
-    <string name="nfc_link_success_fallback">UID guardado</string>
     <string name="nfc_link_locked">Monolith está activo. Toque la etiqueta que ya conoce para abrir y luego vincule otra.</string>
     <string name="nfc_link_error">No se pudo leer. Inténtelo otra vez.</string>
     <string name="nfc_link_carries_code">Su etiqueta también restaura su progreso si reinstala la app.</string>
@@ -167,7 +164,6 @@
     <string name="tag_check_failed">Ahora mismo no se puede comprobar la copia de esta etiqueta.</string>
     <string name="tag_try_again">Reintentar</string>
     <string name="tag_start_fresh_confirm">Esto reemplaza el código de recuperación de la etiqueta.</string>
-    <string name="tag_tap_again">Acerque de nuevo su etiqueta para guardar un código nuevo</string>
     <string name="nfc_not_supported">Este dispositivo no tiene NFC.</string>
     <string name="not_now_cta">Ahora no</string>
 
@@ -344,9 +340,6 @@
     <string name="backup_show_code">Mostrar código de recuperación</string>
     <string name="backup_restore">Restaurar desde una copia</string>
     <string name="backup_code_warning">Cualquiera con este código puede restaurar sus datos. Manténgalo en privado.</string>
-    <string name="backup_save_to_tag">Guardar el código de recuperación en la etiqueta</string>
-    <string name="backup_tag_missing">Su etiqueta aún no tiene su código de recuperación</string>
-    <string name="backup_tag_stale">Su etiqueta tiene un código de recuperación antiguo</string>
     <string name="backup_code_warning_tag">Cualquiera con este código puede restaurar sus datos. Su etiqueta también lo lleva, así que mantenga ambos en privado.</string>
     <string name="backup_restore_title">Restaurar desde una copia</string>
     <string name="backup_restore_confirm_body">¿Reemplazar el historial y la configuración de este teléfono con la copia del %1$s?</string>
@@ -366,8 +359,6 @@
     <string name="settings_group_lock">Su bloqueo</string>
     <string name="settings_group_tag">Etiqueta y copia de seguridad</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Su etiqueta</string>
-    <string name="settings_tag_linked">Vinculada</string>
     <string name="settings_tag_not_linked">Sin vincular</string>
     <string name="settings_schedules_none">Ninguno</string>
     <plurals name="settings_apps_count">
@@ -411,8 +402,46 @@
     <string name="navigate_back">Atrás</string>
     <string name="app_selector_section_blocked">Bloqueadas · %1$d</string>
     <string name="app_selector_section_others">Todas las demás</string>
-    <string name="nfc_link_linked_body">Su etiqueta está vinculada. Acerque otra a la parte trasera del móvil para reemplazarla.</string>
     <string name="time_saved_stat_last">Última racha</string>
     <string name="time_saved_new_longest">Nuevo récord</string>
     <string name="important_people_not_blocked">%1$s · no bloqueada</string>
+    <string name="settings_tags">Sus etiquetas</string>
+    <string name="tags_subtitle">Cualquiera de ellas activa o desactiva Monolith.</string>
+    <string name="tags_subtitle_locked">Cualquiera de ellas desactiva Monolith.</string>
+    <string name="tags_add">Añadir una etiqueta</string>
+    <string name="tag_default_name">Etiqueta</string>
+    <string name="tag_default_name_n">Etiqueta %1$d</string>
+    <string name="tag_linked_on">Vinculada el %1$s</string>
+    <string name="tag_pill_yours">Sus datos</string>
+    <string name="tag_pill_shared">Compartida</string>
+    <string name="tag_pill_old">Código antiguo</string>
+    <string name="tags_spare_hint">Vincule una etiqueta de repuesto: en Absoluto, solo una etiqueta levanta Monolith.</string>
+    <string name="tag_sheet_yours">Lleva sus datos</string>
+    <string name="tag_sheet_shared">Compartida</string>
+    <string name="tag_sheet_old">Lleva un código de recuperación antiguo</string>
+    <string name="tag_rename">Cambiar nombre</string>
+    <string name="tag_remove_data">Quitar sus datos de esta etiqueta</string>
+    <string name="tag_make_yours">Hacerla suya</string>
+    <string name="tag_unlink">Desvincular esta etiqueta</string>
+    <string name="tag_unlink_confirm">Monolith dejará de responder a esta etiqueta.</string>
+    <string name="tag_unlink_confirm_yours">Monolith dejará de responder a esta etiqueta. Aún lleva su código de recuperación: quite primero sus datos si va a regalarla.</string>
+    <string name="nfc_link_add_title">Añadir una etiqueta</string>
+    <string name="tag_linked">Etiqueta vinculada</string>
+    <string name="tag_ask_your_data">¿Vincularla también a sus datos? Así, al configurar un móvil nuevo, le devuelve su progreso.</string>
+    <string name="tag_link_my_data">Vincular a mis datos</string>
+    <string name="tag_keep_shared">Dejarla compartida</string>
+    <string name="tag_uid_only_shared">Esta etiqueta no puede llevar sus datos, así que se vincula como compartida.</string>
+    <string name="tag_someones_title">Esta etiqueta lleva los datos de Monolith de otra persona</string>
+    <string name="tag_someones_body">Si la usa como compartida, sus datos se quedan en ella.</string>
+    <string name="tag_use_shared">Usar como compartida</string>
+    <string name="tag_hold_again_yours">Acérquela de nuevo para guardar sus datos en ella</string>
+    <string name="tag_hold_remove">Acérquela para quitar sus datos</string>
+    <string name="tag_data_removed">Sus datos ya no están en esta etiqueta. Ahora es compartida.</string>
+    <string name="tag_too_small">Esta etiqueta es demasiado pequeña para sus datos. Sigue compartida.</string>
+    <string name="tag_wrong">Es otra etiqueta. Acerque la que eligió.</string>
+    <string name="tag_restore_not_yours">Si esta etiqueta no es suya, úsela como compartida. Sus datos siguen siendo de esa persona.</string>
+    <string name="tag_not_mine">No es mía, usar como compartida</string>
+    <string name="tag_start_fresh_mine">Empezar de cero y hacerla mía</string>
+    <string name="tag_rename_hint">Nombre</string>
+    <string name="backup_code_warning_tags">Cualquiera con este código puede restaurar sus datos. Sus etiquetas también lo llevan, así que manténgalas en privado.</string>
 </resources>

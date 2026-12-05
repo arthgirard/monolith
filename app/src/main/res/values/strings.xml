@@ -150,11 +150,8 @@
     <string name="time_saved_empty">No time gained yet for this period.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Your tag</string>
     <string name="nfc_link_instructions">Hold your NFC tag against the back of your phone</string>
     <string name="nfc_link_writing">Writing tag…</string>
-    <string name="nfc_link_success_smart">Tag successfully linked</string>
-    <string name="nfc_link_success_fallback">UID successfully stored</string>
     <string name="nfc_link_locked">Monolith is active. Tap the tag it already knows to unlock, then link a new one.</string>
     <string name="nfc_link_error">Could not read tag. Try again.</string>
     <string name="nfc_link_carries_code">Your tag also restores your progress if you reinstall.</string>
@@ -168,7 +165,6 @@
     <string name="tag_check_failed">Can\'t check this tag\'s backup right now.</string>
     <string name="tag_try_again">Try again</string>
     <string name="tag_start_fresh_confirm">This replaces the recovery code on the tag.</string>
-    <string name="tag_tap_again">Hold your tag again to save a new code</string>
     <string name="settings_tags">Your tags</string>
     <string name="tags_subtitle">Any of them turns Monolith on or off.</string>
     <string name="tags_subtitle_locked">Any of them turns Monolith off.</string>
@@ -383,9 +379,6 @@
     <string name="backup_show_code">Show recovery code</string>
     <string name="backup_restore">Restore from a backup</string>
     <string name="backup_code_warning">Anyone with this code can restore your data. Keep it private.</string>
-    <string name="backup_save_to_tag">Save recovery code to tag</string>
-    <string name="backup_tag_missing">Your tag doesn\'t have your recovery code yet</string>
-    <string name="backup_tag_stale">Your tag has an old recovery code</string>
     <string name="backup_code_warning_tag">Anyone with this code can restore your data. Your tag carries it too, so keep both private.</string>
     <string name="backup_restore_title">Restore from a backup</string>
     <string name="backup_restore_confirm_body">Replace this phone\'s history and setup with the backup from %1$s?</string>
@@ -406,8 +399,6 @@
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Your tag</string>
-    <string name="settings_tag_linked">Linked</string>
     <string name="settings_tag_not_linked">Not linked</string>
     <string name="settings_schedules_none">None</string>
     <plurals name="settings_apps_count">
@@ -451,7 +442,6 @@
     <string name="navigate_back">Back</string>
     <string name="app_selector_section_blocked">Blocked · %1$d</string>
     <string name="app_selector_section_others">Everything else</string>
-    <string name="nfc_link_linked_body">Your tag is linked. Hold a different one to the back of your phone to replace it.</string>
     <string name="time_saved_stat_last">Last streak</string>
     <string name="time_saved_new_longest">New longest</string>
     <string name="important_people_not_blocked">%1$s · not blocked</string>

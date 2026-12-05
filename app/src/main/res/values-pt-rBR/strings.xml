@@ -49,7 +49,7 @@
     <string name="strictness_strict_title">Rígido</string>
     <string name="strictness_strict_desc">Um desbloqueio geral de 15 minutos, uma vez por bloqueio, pela tela inicial. Sem saída por app.</string>
     <string name="strictness_absolute_title">Absoluto</string>
-    <string name="strictness_absolute_desc">Nada levanta o Monolith além da tag.</string>
+    <string name="strictness_absolute_desc">Nada levanta o Monolith além de uma tag. Vincule uma tag reserva.</string>
     <string name="strictness_uninstall_caveat">O Monolith ainda pode ser desinstalado. Enquanto estiver ligado, as informações do app e as permissões ficam fechadas, então não dá para forçar a parada.</string>
     <string name="strictness_uninstall_guard_title">Bloquear a desinstalação</string>
     <string name="strictness_uninstall_guard_desc">Enquanto o Monolith estiver ligado, o aviso de desinstalação fecha assim que abre.</string>
@@ -149,11 +149,8 @@
     <string name="time_saved_empty">Nenhum tempo economizado neste período.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Sua tag</string>
     <string name="nfc_link_instructions">Encoste sua tag NFC na traseira do celular</string>
     <string name="nfc_link_writing">Gravando…</string>
-    <string name="nfc_link_success_smart">Tag vinculada</string>
-    <string name="nfc_link_success_fallback">UID salvo</string>
     <string name="nfc_link_locked">O Monolith está ativo. Aproxime a tag já vinculada para abrir e então vincule outra.</string>
     <string name="nfc_link_error">Falha na leitura. Tente de novo.</string>
     <string name="nfc_link_carries_code">Sua tag também restaura seu progresso se você reinstalar o app.</string>
@@ -167,7 +164,6 @@
     <string name="tag_check_failed">Não é possível verificar o backup desta tag agora.</string>
     <string name="tag_try_again">Tentar novamente</string>
     <string name="tag_start_fresh_confirm">Isso substitui o código de recuperação na tag.</string>
-    <string name="tag_tap_again">Encoste sua tag de novo para salvar um novo código</string>
     <string name="nfc_not_supported">Este aparelho não tem NFC.</string>
     <string name="not_now_cta">Agora não</string>
 
@@ -344,9 +340,6 @@
     <string name="backup_show_code">Mostrar código de recuperação</string>
     <string name="backup_restore">Restaurar de um backup</string>
     <string name="backup_code_warning">Qualquer pessoa com este código pode restaurar seus dados. Mantenha-o em sigilo.</string>
-    <string name="backup_save_to_tag">Salvar o código de recuperação na tag</string>
-    <string name="backup_tag_missing">Sua tag ainda não tem seu código de recuperação</string>
-    <string name="backup_tag_stale">Sua tag tem um código de recuperação antigo</string>
     <string name="backup_code_warning_tag">Qualquer pessoa com este código pode restaurar seus dados. Sua tag também o carrega, então mantenha os dois em sigilo.</string>
     <string name="backup_restore_title">Restaurar de um backup</string>
     <string name="backup_restore_confirm_body">Substituir o histórico e a configuração deste celular pelo backup de %1$s?</string>
@@ -366,8 +359,6 @@
     <string name="settings_group_lock">Seu bloqueio</string>
     <string name="settings_group_tag">Tag e backup</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Sua tag</string>
-    <string name="settings_tag_linked">Vinculada</string>
     <string name="settings_tag_not_linked">Não vinculada</string>
     <string name="settings_schedules_none">Nenhum</string>
     <plurals name="settings_apps_count">
@@ -411,8 +402,46 @@
     <string name="navigate_back">Voltar</string>
     <string name="app_selector_section_blocked">Bloqueados · %1$d</string>
     <string name="app_selector_section_others">Todos os outros</string>
-    <string name="nfc_link_linked_body">Sua tag está vinculada. Encoste outra na traseira do celular para substituí-la.</string>
     <string name="time_saved_stat_last">Última sequência</string>
     <string name="time_saved_new_longest">Novo recorde</string>
     <string name="important_people_not_blocked">%1$s · não bloqueado</string>
+    <string name="settings_tags">Suas tags</string>
+    <string name="tags_subtitle">Qualquer uma delas liga ou desliga o Monolith.</string>
+    <string name="tags_subtitle_locked">Qualquer uma delas desliga o Monolith.</string>
+    <string name="tags_add">Adicionar uma tag</string>
+    <string name="tag_default_name">Tag</string>
+    <string name="tag_default_name_n">Tag %1$d</string>
+    <string name="tag_linked_on">Vinculada em %1$s</string>
+    <string name="tag_pill_yours">Seus dados</string>
+    <string name="tag_pill_shared">Compartilhada</string>
+    <string name="tag_pill_old">Código antigo</string>
+    <string name="tags_spare_hint">Vincule uma tag reserva: no Absoluto, só uma tag levanta o Monolith.</string>
+    <string name="tag_sheet_yours">Carrega seus dados</string>
+    <string name="tag_sheet_shared">Compartilhada</string>
+    <string name="tag_sheet_old">Carrega um código de recuperação antigo</string>
+    <string name="tag_rename">Renomear</string>
+    <string name="tag_remove_data">Remover seus dados desta tag</string>
+    <string name="tag_make_yours">Torná-la sua</string>
+    <string name="tag_unlink">Desvincular esta tag</string>
+    <string name="tag_unlink_confirm">O Monolith vai parar de responder a esta tag.</string>
+    <string name="tag_unlink_confirm_yours">O Monolith vai parar de responder a esta tag. Ela ainda carrega seu código de recuperação: remova seus dados antes se for dá-la a alguém.</string>
+    <string name="nfc_link_add_title">Adicionar uma tag</string>
+    <string name="tag_linked">Tag vinculada</string>
+    <string name="tag_ask_your_data">Vincular também aos seus dados? Assim, ao configurar um celular novo, ela traz seu progresso de volta.</string>
+    <string name="tag_link_my_data">Vincular aos meus dados</string>
+    <string name="tag_keep_shared">Manter compartilhada</string>
+    <string name="tag_uid_only_shared">Esta tag não pode carregar seus dados, então foi vinculada como compartilhada.</string>
+    <string name="tag_someones_title">Esta tag carrega os dados do Monolith de outra pessoa</string>
+    <string name="tag_someones_body">Usando-a como compartilhada, os dados dela continuam nela.</string>
+    <string name="tag_use_shared">Usar como tag compartilhada</string>
+    <string name="tag_hold_again_yours">Encoste-a de novo para salvar seus dados nela</string>
+    <string name="tag_hold_remove">Encoste-a para remover seus dados</string>
+    <string name="tag_data_removed">Seus dados não estão mais nesta tag. Agora ela é compartilhada.</string>
+    <string name="tag_too_small">Esta tag é pequena demais para seus dados. Ela continua compartilhada.</string>
+    <string name="tag_wrong">Essa é outra tag. Encoste a que você escolheu.</string>
+    <string name="tag_restore_not_yours">Se esta tag não é sua, use-a como compartilhada. Os dados continuam sendo da outra pessoa.</string>
+    <string name="tag_not_mine">Não é minha, usar como compartilhada</string>
+    <string name="tag_start_fresh_mine">Começar do zero e torná-la minha</string>
+    <string name="tag_rename_hint">Nome</string>
+    <string name="backup_code_warning_tags">Qualquer pessoa com este código pode restaurar seus dados. Suas tags também o carregam, então mantenha-as em sigilo.</string>
 </resources>

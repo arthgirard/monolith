@@ -49,7 +49,7 @@
     <string name="strictness_strict_title">Streng</string>
     <string name="strictness_strict_desc">Eén algemene ontgrendeling van 15 minuten, één keer per blok, vanaf het startscherm. Geen uitweg per app.</string>
     <string name="strictness_absolute_title">Absoluut</string>
-    <string name="strictness_absolute_desc">Niets tilt Monolith op, behalve de tag.</string>
+    <string name="strictness_absolute_desc">Niets tilt Monolith op, behalve een tag. Koppel een reservetag.</string>
     <string name="strictness_uninstall_caveat">Monolith kan nog steeds worden verwijderd. Zolang het aan staat, blijven de app-info en de rechten dicht, dus geforceerd stoppen kan niet.</string>
     <string name="strictness_uninstall_guard_title">Verwijderen blokkeren</string>
     <string name="strictness_uninstall_guard_desc">Zolang Monolith aan staat, sluit het verwijdervenster meteen weer.</string>
@@ -149,11 +149,8 @@
     <string name="time_saved_empty">Nog geen tijd bespaard deze periode.</string>
 
     <!-- NFC link -->
-    <string name="nfc_link_title">Uw tag</string>
     <string name="nfc_link_instructions">Houd uw NFC-tag tegen de achterkant van uw telefoon</string>
     <string name="nfc_link_writing">Schrijven…</string>
-    <string name="nfc_link_success_smart">Tag gekoppeld</string>
-    <string name="nfc_link_success_fallback">UID opgeslagen</string>
     <string name="nfc_link_locked">Monolith staat aan. Houd de gekoppelde tag ertegen om te openen, koppel daarna een andere.</string>
     <string name="nfc_link_error">Lezen mislukt. Probeer opnieuw.</string>
     <string name="nfc_link_carries_code">Uw tag herstelt ook uw voortgang als u de app opnieuw installeert.</string>
@@ -167,7 +164,6 @@
     <string name="tag_check_failed">De back-up van deze tag kan nu niet worden gecontroleerd.</string>
     <string name="tag_try_again">Opnieuw proberen</string>
     <string name="tag_start_fresh_confirm">Hiermee wordt de herstelcode op de tag vervangen.</string>
-    <string name="tag_tap_again">Houd uw tag nogmaals tegen de telefoon om een nieuwe code op te slaan</string>
     <string name="nfc_not_supported">Dit toestel heeft geen NFC.</string>
     <string name="not_now_cta">Niet nu</string>
 
@@ -341,9 +337,6 @@
     <string name="backup_show_code">Herstelcode tonen</string>
     <string name="backup_restore">Herstellen vanuit een back-up</string>
     <string name="backup_code_warning">Iedereen met deze code kan uw gegevens herstellen. Houd hem privé.</string>
-    <string name="backup_save_to_tag">Herstelcode op tag opslaan</string>
-    <string name="backup_tag_missing">Uw tag heeft uw herstelcode nog niet</string>
-    <string name="backup_tag_stale">Uw tag heeft een oude herstelcode</string>
     <string name="backup_code_warning_tag">Iedereen met deze code kan uw gegevens herstellen. Uw tag bevat hem ook, dus houd beide privé.</string>
     <string name="backup_restore_title">Herstellen vanuit een back-up</string>
     <string name="backup_restore_confirm_body">De geschiedenis en instellingen van deze telefoon vervangen door de back-up van %1$s?</string>
@@ -363,8 +356,6 @@
     <string name="settings_group_lock">Uw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_tag">Uw tag</string>
-    <string name="settings_tag_linked">Gekoppeld</string>
     <string name="settings_tag_not_linked">Niet gekoppeld</string>
     <string name="settings_schedules_none">Geen</string>
     <plurals name="settings_apps_count">
@@ -408,8 +399,46 @@
     <string name="navigate_back">Terug</string>
     <string name="app_selector_section_blocked">Geblokkeerd · %1$d</string>
     <string name="app_selector_section_others">Alle andere</string>
-    <string name="nfc_link_linked_body">Uw tag is gekoppeld. Houd een andere tegen de achterkant van uw telefoon om hem te vervangen.</string>
     <string name="time_saved_stat_last">Laatste reeks</string>
     <string name="time_saved_new_longest">Nieuw record</string>
     <string name="important_people_not_blocked">%1$s · niet geblokkeerd</string>
+    <string name="settings_tags">Uw tags</string>
+    <string name="tags_subtitle">Elk ervan zet Monolith aan of uit.</string>
+    <string name="tags_subtitle_locked">Elk ervan zet Monolith uit.</string>
+    <string name="tags_add">Tag toevoegen</string>
+    <string name="tag_default_name">Tag</string>
+    <string name="tag_default_name_n">Tag %1$d</string>
+    <string name="tag_linked_on">Gekoppeld op %1$s</string>
+    <string name="tag_pill_yours">Uw gegevens</string>
+    <string name="tag_pill_shared">Gedeeld</string>
+    <string name="tag_pill_old">Oude code</string>
+    <string name="tags_spare_hint">Koppel een reservetag: bij Absoluut tilt alleen een tag Monolith op.</string>
+    <string name="tag_sheet_yours">Bevat uw gegevens</string>
+    <string name="tag_sheet_shared">Gedeeld</string>
+    <string name="tag_sheet_old">Bevat een oude herstelcode</string>
+    <string name="tag_rename">Naam wijzigen</string>
+    <string name="tag_remove_data">Uw gegevens van deze tag verwijderen</string>
+    <string name="tag_make_yours">Maak hem van u</string>
+    <string name="tag_unlink">Deze tag ontkoppelen</string>
+    <string name="tag_unlink_confirm">Monolith reageert niet meer op deze tag.</string>
+    <string name="tag_unlink_confirm_yours">Monolith reageert niet meer op deze tag. Hij bevat nog uw herstelcode: verwijder eerst uw gegevens als u hem weggeeft.</string>
+    <string name="nfc_link_add_title">Tag toevoegen</string>
+    <string name="tag_linked">Tag gekoppeld</string>
+    <string name="tag_ask_your_data">Ook aan uw gegevens koppelen? Dan brengt hij uw voortgang terug als u een nieuwe telefoon instelt.</string>
+    <string name="tag_link_my_data">Aan mijn gegevens koppelen</string>
+    <string name="tag_keep_shared">Gedeeld laten</string>
+    <string name="tag_uid_only_shared">Deze tag kan uw gegevens niet bevatten, dus hij is als gedeeld gekoppeld.</string>
+    <string name="tag_someones_title">Deze tag bevat Monolith-gegevens van iemand anders</string>
+    <string name="tag_someones_body">Als gedeelde tag blijven hun gegevens erop staan.</string>
+    <string name="tag_use_shared">Als gedeelde tag gebruiken</string>
+    <string name="tag_hold_again_yours">Houd hem nogmaals tegen de telefoon om uw gegevens erop te zetten</string>
+    <string name="tag_hold_remove">Houd hem tegen de telefoon om uw gegevens te verwijderen</string>
+    <string name="tag_data_removed">Uw gegevens staan niet meer op deze tag. Hij is nu gedeeld.</string>
+    <string name="tag_too_small">Deze tag is te klein voor uw gegevens. Hij blijft gedeeld.</string>
+    <string name="tag_wrong">Dat is een andere tag. Houd de gekozen tag tegen de telefoon.</string>
+    <string name="tag_restore_not_yours">Is deze tag niet van u, gebruik hem dan als gedeeld. De gegevens blijven van die persoon.</string>
+    <string name="tag_not_mine">Niet van mij, als gedeeld gebruiken</string>
+    <string name="tag_start_fresh_mine">Opnieuw beginnen en van mij maken</string>
+    <string name="tag_rename_hint">Naam</string>
+    <string name="backup_code_warning_tags">Iedereen met deze code kan uw gegevens herstellen. Uw tags bevatten hem ook, dus houd ze privé.</string>
 </resources>
