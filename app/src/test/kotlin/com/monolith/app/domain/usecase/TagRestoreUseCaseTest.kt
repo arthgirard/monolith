@@ -122,4 +122,17 @@ class TagRestoreUseCaseTest {
         assertEquals(TagRestoreResult.Failed, h.useCase.restore())
         assertNull(h.blocks.observeLinkedTags().first().singleOrNull())
     }
+
+    @Test
+    fun `the tag held for the restore is not among the tags to look over`() = runBlocking {
+        val tags = listOf(
+            BackupSnapshot.TagEntry(uid = "tag", mode = "SMART_NDEF", linkedAt = 1L, code = code, yours = true),
+            BackupSnapshot.TagEntry(uid = "car", mode = "FALLBACK_UID", linkedAt = 2L, number = 2),
+        )
+        val h = Harness(codeOnTag = code, fetch = fetched(snapshot.copy(tags = tags)))
+        h.useCase.check(tag)
+
+        val done = h.useCase.restore() as TagRestoreResult.Done
+        assertEquals(listOf("car"), done.restoredTags.map { it.uid })
+    }
 }

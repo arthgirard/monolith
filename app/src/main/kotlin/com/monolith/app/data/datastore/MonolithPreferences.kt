@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.monolith.app.data.backup.BackupSnapshot
+import com.monolith.app.data.backup.restoredTags
+import com.monolith.app.data.backup.toBackupEntry
 import com.monolith.app.data.leaderboard.DisplayNameStore
 import com.monolith.app.domain.model.BlockHit
 import com.monolith.app.domain.model.BlockSchedule
@@ -455,23 +457,6 @@ class MonolithPreferences @Inject constructor(
      */
     val linkedTags: Flow<List<NfcTagLink>> = context.dataStore.data.map(::readLinkedTags)
 
-    private fun readLinkedTags(prefs: Preferences): List<NfcTagLink> {
-        prefs[Keys.LINKED_TAGS]?.let { return TagListCodec.decode(it) }
-        val uid = prefs[Keys.TAG_UID] ?: return emptyList()
-        return listOf(
-            TagListCodec.fromLegacy(
-                uid = uid,
-                mode = prefs[Keys.TAG_MODE]?.let { runCatching { TagLinkMode.valueOf(it) }.getOrNull() }
-                    ?: TagLinkMode.FALLBACK_UID,
-                ndefUri = prefs[Keys.TAG_NDEF_URI],
-                linkedAtMillis = prefs[Keys.TAG_LINKED_AT] ?: System.currentTimeMillis(),
-                dispatchTech = prefs[Keys.TAG_DISPATCH_TECH],
-                code = prefs[Keys.TAG_CODE],
-                codeFits = prefs[Keys.TAG_CODE_FITS] ?: true,
-            ),
-        )
-    }
-
     /** Replaces the tag with [link]'s UID in place, or adds it at the end. */
     suspend fun saveLinkedTag(link: NfcTagLink) = editLinkedTags { tags ->
         if (tags.any { it.uid == link.uid }) tags.map { if (it.uid == link.uid) link else it } else tags + link
@@ -602,6 +587,23 @@ class MonolithPreferences @Inject constructor(
     }
 }
 
+internal fun readLinkedTags(prefs: Preferences): List<NfcTagLink> {
+    prefs[Keys.LINKED_TAGS]?.let { return TagListCodec.decode(it) }
+    val uid = prefs[Keys.TAG_UID] ?: return emptyList()
+    return listOf(
+        TagListCodec.fromLegacy(
+            uid = uid,
+            mode = prefs[Keys.TAG_MODE]?.let { runCatching { TagLinkMode.valueOf(it) }.getOrNull() }
+                ?: TagLinkMode.FALLBACK_UID,
+            ndefUri = prefs[Keys.TAG_NDEF_URI],
+            linkedAtMillis = prefs[Keys.TAG_LINKED_AT] ?: System.currentTimeMillis(),
+            dispatchTech = prefs[Keys.TAG_DISPATCH_TECH],
+            code = prefs[Keys.TAG_CODE],
+            codeFits = prefs[Keys.TAG_CODE_FITS] ?: true,
+        ),
+    )
+}
+
 private val snapshotJson = Json { ignoreUnknownKeys = true }
 
 private inline fun <reified T> decodeList(raw: String?): List<T> {
@@ -622,6 +624,7 @@ internal fun readSnapshot(prefs: Preferences, now: Long): BackupSnapshot = Backu
         .map { BackupSnapshot.ScheduleEntry(it.id, it.enabled, it.days, it.startMinuteOfDay) },
     strictness = prefs[Keys.STRICTNESS_LEVEL],
     uninstallGuard = prefs[Keys.UNINSTALL_GUARD],
+    tags = readLinkedTags(prefs).map { it.toBackupEntry() },
 )
 
 private fun activeSegments(prefs: Preferences, now: Long): List<BlockSessionDto> {
@@ -649,7 +652,10 @@ private fun runningSegments(prefs: Preferences, startedAt: Long, now: Long): Lis
     )
 }
 
-/** Replaces exactly the backed-up keys; everything device-bound is left alone. */
+/**
+ * Replaces exactly the backed-up keys; everything device-bound is left alone. Tags are the one
+ * merge: the backup's join the ones this phone already answers to, which stay as they are.
+ */
 internal fun applySnapshot(prefs: MutablePreferences, snapshot: BackupSnapshot) {
     prefs[Keys.BLOCK_SESSIONS] = snapshotJson.encodeToString(
         snapshot.sessions.map { BlockSessionDto(it.start, it.end) },
@@ -665,4 +671,10 @@ internal fun applySnapshot(prefs: MutablePreferences, snapshot: BackupSnapshot) 
     if (strictness == null) prefs.remove(Keys.STRICTNESS_LEVEL) else prefs[Keys.STRICTNESS_LEVEL] = strictness
     val uninstallGuard = snapshot.uninstallGuard
     if (uninstallGuard == null) prefs.remove(Keys.UNINSTALL_GUARD) else prefs[Keys.UNINSTALL_GUARD] = uninstallGuard
+    val local = readLinkedTags(prefs)
+    val restored = restoredTags(local, snapshot.tags)
+    if (restored.isNotEmpty()) {
+        prefs[Keys.LINKED_TAGS] = TagListCodec.encode(local + restored)
+        LEGACY_TAG_KEYS.forEach { prefs.remove(it) }
+    }
 }

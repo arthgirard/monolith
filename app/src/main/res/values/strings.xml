@@ -176,6 +176,9 @@
     <string name="tag_pill_shared">Shared</string>
     <string name="tag_pill_old">Old code</string>
     <string name="tags_spare_hint">Keep a spare linked: at Absolute, only a tag lifts Monolith.</string>
+    <string name="tags_restored_title">These tags came back</string>
+    <string name="tags_restored_body">Each one still turns Monolith off. Remove any you don\'t have anymore.</string>
+    <string name="tags_restored_remove">Remove</string>
     <string name="tag_sheet_yours">Carries your data</string>
     <string name="tag_sheet_shared">Shared</string>
     <string name="tag_sheet_old">Carries an old recovery code</string>

@@ -2,6 +2,7 @@ package com.monolith.app.domain.usecase
 
 import android.nfc.Tag
 import com.monolith.app.domain.model.LeaderboardError
+import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.placeAmong
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.repository.TagProvisioner
@@ -20,7 +21,8 @@ sealed interface TagCheck {
 }
 
 sealed interface TagRestoreResult {
-    data class Done(val hasBackup: Boolean) : TagRestoreResult
+    /** [restoredTags]: the other tags the backup brought, not the one just held. */
+    data class Done(val hasBackup: Boolean, val restoredTags: List<NfcTagLink> = emptyList()) : TagRestoreResult
     data object Failed : TagRestoreResult
 }
 
@@ -61,18 +63,18 @@ class TagRestoreUseCase @Inject constructor(
                 else -> TagCheck.Unreachable
             }
             // Monolith is on: linking refuses on its own, so there is nothing to offer.
-            RestoreOutcome.Refused, RestoreOutcome.Done -> TagCheck.NoCode
+            RestoreOutcome.Refused, is RestoreOutcome.Done -> TagCheck.NoCode
         }
     }
 
     suspend fun restore(): TagRestoreResult {
         val tag = tag ?: return TagRestoreResult.Failed
         val code = code ?: return TagRestoreResult.Failed
-        if (restoreBackup.confirm() != RestoreOutcome.Done) return TagRestoreResult.Failed
+        val done = restoreBackup.confirm() as? RestoreOutcome.Done ?: return TagRestoreResult.Failed
         // Linked only once the restore went through, and as it is: it already carries this code,
         // which is now this phone's own.
         val link = tagProvisioner.existingLink(tag, code).copy(carriesYourData = true)
         blockRepository.saveLinkedTag(placeAmong(link, blockRepository.observeLinkedTags().first()))
-        return TagRestoreResult.Done(hasBackup)
+        return TagRestoreResult.Done(hasBackup, done.restoredTags.filterNot { it.uid == link.uid })
     }
 }

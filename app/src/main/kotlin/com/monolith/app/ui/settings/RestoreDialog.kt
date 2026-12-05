@@ -22,6 +22,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
+import com.monolith.app.ui.tags.RestoredTagsList
 import com.monolith.app.util.formatDateTime
 
 /**
@@ -85,7 +86,18 @@ fun RestoreDialog(
         is RestoreStep.Finished -> GlassAlertDialog(
             onDismissRequest = close,
             title = { Text(stringResource(R.string.backup_restore_title)) },
-            text = { Text(stringResource(step.message)) },
+            text = {
+                if (step.restoredTags.isEmpty()) {
+                    Text(stringResource(step.message))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(step.message))
+                        Text(stringResource(R.string.tags_restored_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.tags_restored_body))
+                        RestoredTagsList(step.restoredTags, onRemove = viewModel::removeRestoredTag)
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = close) { Text(stringResource(android.R.string.ok)) }
             },

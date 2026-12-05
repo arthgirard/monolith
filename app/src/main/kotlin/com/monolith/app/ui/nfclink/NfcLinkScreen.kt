@@ -34,6 +34,7 @@ import com.monolith.app.ui.components.QuietLink
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.SceneScaffold
+import com.monolith.app.ui.tags.RestoredTagsList
 import com.monolith.app.util.formatDateTime
 
 /**
@@ -143,6 +144,15 @@ fun NfcLinkScreen(
                         QuietLink(stringResource(R.string.tag_start_fresh_mine), onClick = viewModel::makeYours)
                     }
 
+                    is NfcLinkStatus.ReviewTags -> {
+                        Title(stringResource(R.string.tags_restored_title))
+                        Note(stringResource(R.string.tags_restored_body))
+                        Spacer(Modifier.height(16.dp))
+                        RestoredTagsList(current.tags, onRemove = viewModel::removeRestoredTag)
+                        Spacer(Modifier.height(24.dp))
+                        GlassButton(text = stringResource(R.string.onboarding_continue), onClick = viewModel::restoredTagsReviewed, modifier = Modifier.fillMaxWidth())
+                    }
+
                     NfcLinkStatus.CheckFailed -> {
                         Body(stringResource(R.string.tag_check_failed))
                         Spacer(Modifier.height(16.dp))
@@ -172,7 +182,8 @@ fun NfcLinkScreen(
             }
         }
 
-        val settled = status is NfcLinkStatus.Linked || status is NfcLinkStatus.Restored || status == NfcLinkStatus.Restoring
+        val settled = status is NfcLinkStatus.Linked || status is NfcLinkStatus.Restored ||
+            status is NfcLinkStatus.ReviewTags || status == NfcLinkStatus.Restoring
         if (onSkip != null && !settled) {
             // Plain: while the screen waits for a tap there is nothing to press, so nothing floats.
             TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {

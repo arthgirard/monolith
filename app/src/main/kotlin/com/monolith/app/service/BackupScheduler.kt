@@ -1,6 +1,7 @@
 package com.monolith.app.service
 
 import android.util.Log
+import com.monolith.app.data.backup.toBackupEntry
 import com.monolith.app.data.datastore.MonolithPreferences
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.repository.BackupRepository
@@ -111,6 +112,8 @@ class BackupScheduler @Inject constructor(
         preferences.importantPeople.distinctUntilChanged().map { },
         preferences.blockSchedules.distinctUntilChanged().map { },
         preferences.strictnessLevel.distinctUntilChanged().map { },
+        // As backed up: a tap refreshing a shared tag's code changes nothing that goes up.
+        preferences.linkedTags.map { tags -> tags.map { it.toBackupEntry() } }.distinctUntilChanged().map { },
     ).catch { Log.w(TAG, "Backup local changes stopped", it) }
 
     private companion object {

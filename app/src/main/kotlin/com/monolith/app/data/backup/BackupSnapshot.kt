@@ -4,7 +4,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** History and setup that survive a reinstall. Device-bound state (tag link, block state) is never in here. */
+/**
+ * History and setup that survive a reinstall. Device-bound state (block state, bypasses) is never
+ * in here. The linked tags are: the blob is sealed with the key on your own tag, so the server
+ * never sees a tag's UID, and a new phone answers to every tag at once instead of one per tap.
+ */
 @Serializable
 data class BackupSnapshot(
     val version: Int = 1,
@@ -16,6 +20,8 @@ data class BackupSnapshot(
     val strictness: String?,
     /** Absent in backups made before the setting existed, which restore as the default (on). */
     val uninstallGuard: Boolean? = null,
+    /** Absent in backups made before tags were backed up, which leave this phone's tags alone. */
+    val tags: List<TagEntry>? = null,
 ) {
     @Serializable
     data class SessionEntry(val start: Long, val end: Long)
@@ -25,6 +31,24 @@ data class BackupSnapshot(
 
     @Serializable
     data class ScheduleEntry(val id: String, val enabled: Boolean, val days: List<String>, val startMinuteOfDay: Int)
+
+    /**
+     * A linked tag. [code] is only kept on your own tags: a shared tag can carry someone else's
+     * recovery code, and that is theirs, not something to keep in your backup.
+     */
+    @Serializable
+    data class TagEntry(
+        val uid: String,
+        val mode: String,
+        val ndefUri: String? = null,
+        val linkedAt: Long,
+        val dispatchTech: String? = null,
+        val code: String? = null,
+        val codeFits: Boolean = true,
+        val number: Int = 1,
+        val name: String? = null,
+        val yours: Boolean = false,
+    )
 }
 
 object BackupSnapshotCodec {

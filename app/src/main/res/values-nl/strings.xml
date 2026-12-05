@@ -413,6 +413,9 @@
     <string name="tag_pill_shared">Gedeeld</string>
     <string name="tag_pill_old">Oude code</string>
     <string name="tags_spare_hint">Koppel een reservetag: bij Absoluut tilt alleen een tag Monolith op.</string>
+    <string name="tags_restored_title">Deze tags zijn terug</string>
+    <string name="tags_restored_body">Elk ervan zet Monolith nog steeds uit. Verwijder de tags die u niet meer heeft.</string>
+    <string name="tags_restored_remove">Verwijderen</string>
     <string name="tag_sheet_yours">Bevat uw gegevens</string>
     <string name="tag_sheet_shared">Gedeeld</string>
     <string name="tag_sheet_old">Bevat een oude herstelcode</string>

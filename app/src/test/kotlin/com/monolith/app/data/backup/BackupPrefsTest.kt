@@ -21,6 +21,7 @@ class BackupPrefsTest {
         schedules = listOf(BackupSnapshot.ScheduleEntry("s1", true, listOf("MONDAY"), 540)),
         strictness = "STRICT",
         uninstallGuard = false,
+        tags = listOf(BackupSnapshot.TagEntry(uid = "desk", mode = "SMART_NDEF", linkedAt = 5, code = "mine", yours = true, name = "Desk")),
     )
 
     @Test
@@ -38,7 +39,7 @@ class BackupPrefsTest {
         val started = longPreferencesKey("session_started_at")
         val pauses = stringPreferencesKey("pause_log")
         val prefs = mutablePreferencesOf(tag to "uid", active to true, started to 5L, pauses to "[]")
-        applySnapshot(prefs, snapshot)
+        applySnapshot(prefs, snapshot.copy(tags = null))
         assertEquals("uid", prefs[tag])
         assertEquals(true, prefs[active])
         assertEquals(5L, prefs[started])
@@ -95,5 +96,36 @@ class BackupPrefsTest {
     fun `encoded snapshot always carries its version`() {
         val json = BackupSnapshotCodec.encode(snapshot).toString(Charsets.UTF_8)
         assertTrue(json, json.contains("\"version\":1"))
+    }
+
+    @Test
+    fun `restored tags join the linked ones, which stay as they are`() {
+        val prefs = mutablePreferencesOf()
+        applySnapshot(prefs, snapshot.copy(tags = listOf(BackupSnapshot.TagEntry(uid = "car", mode = "FALLBACK_UID", linkedAt = 1))))
+        applySnapshot(prefs, snapshot)
+        val tags = readSnapshot(prefs, now = 0).tags.orEmpty()
+        assertEquals(listOf("car", "desk"), tags.map { it.uid })
+        assertEquals("desk took the next free number", listOf(1, 2), tags.map { it.number })
+    }
+
+    @Test
+    fun `a backup from before tags leaves the linked ones alone`() {
+        val prefs = mutablePreferencesOf()
+        applySnapshot(prefs, snapshot)
+        applySnapshot(prefs, snapshot.copy(tags = null))
+        assertEquals(listOf("desk"), readSnapshot(prefs, now = 0).tags.orEmpty().map { it.uid })
+    }
+
+    @Test
+    fun `an old blob without tags still decodes`() {
+        val old = """{"version":1,"createdAt":1,"sessions":[],"blockedPackages":[],"importantPeople":[],"schedules":[],"strictness":null}"""
+        assertEquals(null, BackupSnapshotCodec.decode(old.toByteArray()).tags)
+    }
+
+    @Test
+    fun `a tag stored before the list survives a restore that adds tags`() {
+        val prefs = mutablePreferencesOf(stringPreferencesKey("tag_uid") to "old")
+        applySnapshot(prefs, snapshot)
+        assertEquals(listOf("old", "desk"), readSnapshot(prefs, now = 0).tags.orEmpty().map { it.uid })
     }
 }

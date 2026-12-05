@@ -416,6 +416,9 @@
     <string name="tag_pill_shared">Compartida</string>
     <string name="tag_pill_old">Código antiguo</string>
     <string name="tags_spare_hint">Vincule una etiqueta de repuesto: en Absoluto, solo una etiqueta levanta Monolith.</string>
+    <string name="tags_restored_title">Estas etiquetas volvieron</string>
+    <string name="tags_restored_body">Cada una sigue desactivando Monolith. Quite las que ya no tenga.</string>
+    <string name="tags_restored_remove">Quitar</string>
     <string name="tag_sheet_yours">Lleva sus datos</string>
     <string name="tag_sheet_shared">Compartida</string>
     <string name="tag_sheet_old">Lleva un código de recuperación antiguo</string>

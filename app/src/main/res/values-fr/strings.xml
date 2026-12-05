@@ -416,6 +416,9 @@
     <string name="tag_pill_shared">Partagé</string>
     <string name="tag_pill_old">Ancien code</string>
     <string name="tags_spare_hint">Gardez un tag de secours associé : en Absolu, seul un tag lève Monolith.</string>
+    <string name="tags_restored_title">Ces tags sont revenus</string>
+    <string name="tags_restored_body">Chacun désactive toujours Monolith. Retirez ceux que vous n\'avez plus.</string>
+    <string name="tags_restored_remove">Retirer</string>
     <string name="tag_sheet_yours">Porte vos données</string>
     <string name="tag_sheet_shared">Partagé</string>
     <string name="tag_sheet_old">Porte un ancien code de récupération</string>

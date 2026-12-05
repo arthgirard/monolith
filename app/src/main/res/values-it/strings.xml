@@ -416,6 +416,9 @@
     <string name="tag_pill_shared">Condiviso</string>
     <string name="tag_pill_old">Codice vecchio</string>
     <string name="tags_spare_hint">Colleghi un tag di riserva: in Assoluto, solo un tag solleva Monolith.</string>
+    <string name="tags_restored_title">Questi tag sono tornati</string>
+    <string name="tags_restored_body">Ognuno disattiva ancora Monolith. Rimuova quelli che non ha più.</string>
+    <string name="tags_restored_remove">Rimuovi</string>
     <string name="tag_sheet_yours">Contiene i suoi dati</string>
     <string name="tag_sheet_shared">Condiviso</string>
     <string name="tag_sheet_old">Contiene un vecchio codice di recupero</string>

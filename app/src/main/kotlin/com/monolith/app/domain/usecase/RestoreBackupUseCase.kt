@@ -1,6 +1,8 @@
 package com.monolith.app.domain.usecase
 
 import com.monolith.app.data.backup.BackupSnapshot
+import com.monolith.app.data.backup.restoredTags
+import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.repository.AppRepository
@@ -18,7 +20,9 @@ sealed interface RestoreOutcome {
     /** Monolith is on: a restore would swap the blocked apps mid-session. */
     data object Refused : RestoreOutcome
     data class Failed(val error: LeaderboardError) : RestoreOutcome
-    data object Done : RestoreOutcome
+
+    /** [restoredTags]: the tags the backup brought that this phone didn't answer to before. */
+    data class Done(val restoredTags: List<NfcTagLink> = emptyList()) : RestoreOutcome
 }
 
 /** Replaces this phone's history and setup with a snapshot, in one write. */
@@ -67,13 +71,15 @@ class RestoreBackupUseCase @Inject constructor(
         val saved = leaderboardRepository.restore(backup.master)
         if (saved is LeaderboardResult.Err) return RestoreOutcome.Failed(saved.error)
         prepared = null
-        val snapshot = backup.snapshot ?: return RestoreOutcome.Done
+        val snapshot = backup.snapshot ?: return RestoreOutcome.Done()
+        // Read before the write, which merges the backup's tags into these.
+        val restored = restoredTags(blockRepository.observeLinkedTags().first(), snapshot.tags)
         snapshotWriter.write(snapshot.keepingOnly(appRepository.installedPackages()))
         // Only fails without an identity, and one was just saved. Enabled after the write, so the
         // upload this triggers carries the restored data.
         backupRepository.setBackupEnabled(true)
         afterRestore.run()
-        return RestoreOutcome.Done
+        return RestoreOutcome.Done(restored)
     }
 
     private suspend fun isActive(): Boolean = blockRepository.observeBlockState().first().isActive

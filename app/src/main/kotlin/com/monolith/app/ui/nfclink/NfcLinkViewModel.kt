@@ -3,6 +3,7 @@ package com.monolith.app.ui.nfclink
 import android.nfc.Tag
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.TagLinkMode
 import com.monolith.app.domain.model.TagLinkOutcome
 import com.monolith.app.domain.usecase.TagCheck
@@ -57,6 +58,9 @@ sealed interface NfcLinkStatus {
     data object Unreadable : NfcLinkStatus
     data object Restoring : NfcLinkStatus
     data class Restored(val hasBackup: Boolean) : NfcLinkStatus
+
+    /** Restored, and the backup brought other tags too: a look at them before moving on. */
+    data class ReviewTags(val hasBackup: Boolean, val tags: List<NfcTagLink>) : NfcLinkStatus
 }
 
 @HiltViewModel
@@ -195,10 +199,27 @@ class NfcLinkViewModel @Inject constructor(
         _status.value = NfcLinkStatus.Restoring
         viewModelScope.launch {
             _status.value = when (val result = tagRestore.restore()) {
-                is TagRestoreResult.Done -> NfcLinkStatus.Restored(result.hasBackup)
+                is TagRestoreResult.Done -> if (result.restoredTags.isEmpty()) {
+                    NfcLinkStatus.Restored(result.hasBackup)
+                } else {
+                    NfcLinkStatus.ReviewTags(result.hasBackup, result.restoredTags)
+                }
                 TagRestoreResult.Failed -> NfcLinkStatus.CheckFailed
             }
         }
+    }
+
+    /** Drops a tag the restore brought back, from the review. */
+    fun removeRestoredTag(uid: String) {
+        val review = _status.value as? NfcLinkStatus.ReviewTags ?: return
+        _status.value = review.copy(tags = review.tags.filterNot { it.uid == uid })
+        viewModelScope.launch { linking.unlink(uid) }
+    }
+
+    /** Done looking at the restored tags: on as any restore goes. */
+    fun restoredTagsReviewed() {
+        val review = _status.value as? NfcLinkStatus.ReviewTags ?: return
+        _status.value = NfcLinkStatus.Restored(review.hasBackup)
     }
 
     /**

@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.monolith.app.R
 import com.monolith.app.domain.model.LeaderboardError
+import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.usecase.RestoreBackupUseCase
+import com.monolith.app.domain.usecase.TagLinkingUseCase
 import com.monolith.app.domain.usecase.RestoreOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -23,7 +25,8 @@ sealed interface RestoreStep {
     /** A readable backup, waiting for the member to agree to replace this phone's data. */
     data class Confirm(val backupAt: Long?) : RestoreStep
 
-    data class Finished(@StringRes val message: Int) : RestoreStep
+    /** [restoredTags]: tags the backup brought that this phone didn't answer to, to look over. */
+    data class Finished(@StringRes val message: Int, val restoredTags: List<NfcTagLink> = emptyList()) : RestoreStep
 }
 
 data class RestoreUiState(val step: RestoreStep = RestoreStep.Entry(), val busy: Boolean = false)
@@ -32,6 +35,7 @@ data class RestoreUiState(val step: RestoreStep = RestoreStep.Entry(), val busy:
 @HiltViewModel
 class RestoreViewModel @Inject constructor(
     private val restoreBackup: RestoreBackupUseCase,
+    private val linking: TagLinkingUseCase,
 ) : ViewModel() {
 
     private val state = MutableStateFlow(RestoreUiState())
@@ -49,9 +53,17 @@ class RestoreViewModel @Inject constructor(
 
     fun confirm() = run { finish(restoreBackup.confirm()) }
 
+    /** Drops a tag the restore brought back. */
+    fun removeRestoredTag(uid: String) {
+        val finished = state.value.step as? RestoreStep.Finished ?: return
+        state.update { it.copy(step = finished.copy(restoredTags = finished.restoredTags.filterNot { tag -> tag.uid == uid })) }
+        viewModelScope.launch { linking.unlink(uid) }
+    }
+
     private fun finish(outcome: RestoreOutcome): RestoreStep = when (outcome) {
-        RestoreOutcome.Done -> RestoreStep.Finished(
+        is RestoreOutcome.Done -> RestoreStep.Finished(
             if (state.value.step is RestoreStep.Confirm) R.string.backup_restore_done else R.string.backup_restore_none,
+            outcome.restoredTags,
         )
         RestoreOutcome.Refused -> RestoreStep.Entry(R.string.backup_restore_refused)
         is RestoreOutcome.Failed -> RestoreStep.Entry(errorText(outcome.error))

@@ -413,6 +413,9 @@
     <string name="tag_pill_shared">Geteilt</string>
     <string name="tag_pill_old">Alter Code</string>
     <string name="tags_spare_hint">Verbinden Sie einen Ersatz-Tag: Bei Absolut hebt nur ein Tag Monolith auf.</string>
+    <string name="tags_restored_title">Diese Tags sind zurück</string>
+    <string name="tags_restored_body">Jeder davon schaltet Monolith weiterhin aus. Entfernen Sie die, die Sie nicht mehr haben.</string>
+    <string name="tags_restored_remove">Entfernen</string>
     <string name="tag_sheet_yours">Trägt Ihre Daten</string>
     <string name="tag_sheet_shared">Geteilt</string>
     <string name="tag_sheet_old">Trägt einen alten Wiederherstellungscode</string>

@@ -80,7 +80,7 @@ class RestoreBackupUseCaseTest {
         assertEquals(RestoreOutcome.Ready(backupAt = me.backupAt, hasBackup = true), h.useCase.prepare(code))
         h.assertNothingWritten()
 
-        assertEquals(RestoreOutcome.Done, h.useCase.confirm())
+        assertEquals(RestoreOutcome.Done(), h.useCase.confirm())
         assertEquals(listOf(snapshot), h.writer.writes)
         assertEquals(listOf(code), h.leaderboard.restoreCalls)
         assertEquals(listOf(true), h.backup.enabledCalls)
@@ -104,7 +104,7 @@ class RestoreBackupUseCaseTest {
 
         assertEquals(RestoreOutcome.Ready(backupAt = me.backupAt, hasBackup = false), h.useCase.prepare(code))
 
-        assertEquals(RestoreOutcome.Done, h.useCase.confirm())
+        assertEquals(RestoreOutcome.Done(), h.useCase.confirm())
         assertTrue(h.writer.writes.isEmpty())
         assertEquals(listOf(code), h.leaderboard.restoreCalls)
         assertTrue(h.backup.enabledCalls.isEmpty())
@@ -133,11 +133,25 @@ class RestoreBackupUseCaseTest {
         val h = Harness(active = false, fetch = fetched(full), installed = setOf("com.example.feed", "com.example.chat"))
 
         h.useCase.prepare(code)
-        assertEquals(RestoreOutcome.Done, h.useCase.confirm())
+        assertEquals(RestoreOutcome.Done(), h.useCase.confirm())
 
         val written = h.writer.writes.single()
         assertEquals(listOf("com.example.feed"), written.blockedPackages)
         assertEquals(listOf(PersonEntry("com.example.chat", "Sam")), written.importantPeople)
         assertEquals("history is never filtered", full.sessions, written.sessions)
+    }
+
+    @Test
+    fun `confirm names the tags the backup brought that this phone lacked`() = runBlocking {
+        val tags = listOf(
+            BackupSnapshot.TagEntry(uid = "tag", mode = "FALLBACK_UID", linkedAt = 1L),
+            BackupSnapshot.TagEntry(uid = "desk", mode = "SMART_NDEF", linkedAt = 2L, number = 2, name = "Desk"),
+        )
+        val h = Harness(active = false, fetch = fetched(snapshot.copy(tags = tags)))
+
+        h.useCase.prepare(code)
+        val done = h.useCase.confirm() as RestoreOutcome.Done
+
+        assertEquals("the linked one stays out", listOf("desk"), done.restoredTags.map { it.uid })
     }
 }

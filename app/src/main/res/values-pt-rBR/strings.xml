@@ -416,6 +416,9 @@
     <string name="tag_pill_shared">Compartilhada</string>
     <string name="tag_pill_old">Código antigo</string>
     <string name="tags_spare_hint">Vincule uma tag reserva: no Absoluto, só uma tag levanta o Monolith.</string>
+    <string name="tags_restored_title">Estas tags voltaram</string>
+    <string name="tags_restored_body">Cada uma ainda desliga o Monolith. Remova as que você não tem mais.</string>
+    <string name="tags_restored_remove">Remover</string>
     <string name="tag_sheet_yours">Carrega seus dados</string>
     <string name="tag_sheet_shared">Compartilhada</string>
     <string name="tag_sheet_old">Carrega um código de recuperação antigo</string>
