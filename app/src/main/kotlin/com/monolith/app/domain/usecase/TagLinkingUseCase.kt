@@ -18,22 +18,18 @@ import javax.inject.Inject
  * explicit step, and someone else's code is never written over without one.
  *
  * Nothing here works while Monolith is on: a new tag would be a new way out, so tags change only
- * while it's off, like the block list. Holds the last tag [add] stopped on, for [useAsShared];
- * one instance per screen.
+ * while it's off, like the block list.
  */
 class TagLinkingUseCase @Inject constructor(
     private val tagProvisioner: TagProvisioner,
     private val blockRepository: BlockRepository,
     private val backupRepository: BackupRepository,
 ) {
-    private var held: Tag? = null
-
     /**
      * Links [tag]. [newInstall] counts backup as on, since setup turns it on by default once the
      * rest is chosen, so the question is asked there too.
      */
     suspend fun add(tag: Tag, newInstall: Boolean = false): TagLinkOutcome {
-        held = null
         if (isLocked()) return TagLinkOutcome.Locked
         val facts = tagProvisioner.inspect(tag)
         val myCode = myCode(newInstall)
@@ -42,7 +38,6 @@ class TagLinkingUseCase @Inject constructor(
             return save(tagProvisioner.existingLink(tag, facts.code).copy(carriesYourData = true), askYourData = false)
         }
         if (facts.code != null) {
-            held = tag
             return TagLinkOutcome.SomeonesData(canMakeYours = facts.writable && myCode != null)
         }
         // Nothing of anyone's on it: only Monolith's link is written, and only if it's missing.
@@ -54,11 +49,9 @@ class TagLinkingUseCase @Inject constructor(
         return save(link.copy(codeFits = fits), askYourData = myCode != null && canCarry)
     }
 
-    /** The tag [add] stopped on, linked as shared: whatever it carries stays on it. */
-    suspend fun useAsShared(): TagLinkOutcome {
-        val tag = held ?: return TagLinkOutcome.Failed
+    /** [tag] linked as shared: whatever it carries stays on it, and nothing is written. */
+    suspend fun useAsShared(tag: Tag): TagLinkOutcome {
         if (isLocked()) return TagLinkOutcome.Locked
-        held = null
         return save(tagProvisioner.existingLink(tag, tagProvisioner.inspect(tag).code), askYourData = false)
     }
 

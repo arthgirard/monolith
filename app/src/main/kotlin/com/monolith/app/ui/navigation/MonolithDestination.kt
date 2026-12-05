@@ -1,5 +1,7 @@
 package com.monolith.app.ui.navigation
 
+import com.monolith.app.ui.nfclink.NfcLinkPurpose
+
 sealed class MonolithDestination(val route: String) {
     data object Onboarding : MonolithDestination("onboarding")
     data object OnboardingName : MonolithDestination("onboarding_name")
@@ -13,7 +15,12 @@ sealed class MonolithDestination(val route: String) {
     data object Home : MonolithDestination("home")
     data object AppSelector : MonolithDestination("app_selector")
     data object ImportantPeople : MonolithDestination("important_people")
-    data object NfcLink : MonolithDestination("nfc_link")
+    data object NfcLink : MonolithDestination("nfc_link?purpose={purpose}&uid={uid}") {
+        /** Adding a tag, or acting on the linked tag [uid]. */
+        fun to(purpose: NfcLinkPurpose = NfcLinkPurpose.ADD, uid: String? = null): String =
+            "nfc_link?purpose=${purpose.name}" + (uid?.let { "&uid=$it" } ?: "")
+    }
+    data object Tags : MonolithDestination("tags")
     data object TimeSaved : MonolithDestination("time_saved")
     data object Friends : MonolithDestination("friends")
     data object FriendApps : MonolithDestination("friend_apps")

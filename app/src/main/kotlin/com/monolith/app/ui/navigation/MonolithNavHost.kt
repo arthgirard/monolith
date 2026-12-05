@@ -17,7 +17,10 @@ import com.monolith.app.R
 import com.monolith.app.ui.appselector.AppSelectorScreen
 import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
+import com.monolith.app.ui.nfclink.NfcLinkPurpose
 import com.monolith.app.ui.nfclink.NfcLinkScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.monolith.app.ui.onboarding.NameScreen
 import com.monolith.app.ui.onboarding.OnboardingCompleteScreen
 import com.monolith.app.ui.onboarding.OnboardingScreen
@@ -124,7 +127,7 @@ fun MonolithNavHost(
         }
         composable(MonolithDestination.Home.route) {
             HomeScreen(
-                onLinkTag = { navController.navigate(MonolithDestination.NfcLink.route) },
+                onLinkTag = { navController.navigate(MonolithDestination.NfcLink.to()) },
                 onOpenProgress = { navController.selectTab(MainTab.PROGRESS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
             )
@@ -135,8 +138,19 @@ fun MonolithNavHost(
         composable(MonolithDestination.ImportantPeople.route) {
             ImportantPeopleScreen(onBack = { navController.popBackStack() })
         }
-        composable(MonolithDestination.NfcLink.route) {
-            NfcLinkScreen(onBack = { navController.popBackStack() })
+        composable(
+            MonolithDestination.NfcLink.route,
+            arguments = listOf(
+                navArgument("purpose") { type = NavType.StringType; defaultValue = NfcLinkPurpose.ADD.name },
+                navArgument("uid") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
+        ) { entry ->
+            NfcLinkScreen(
+                onBack = { navController.popBackStack() },
+                purpose = entry.arguments?.getString("purpose")
+                    ?.let { runCatching { NfcLinkPurpose.valueOf(it) }.getOrNull() } ?: NfcLinkPurpose.ADD,
+                tagUid = entry.arguments?.getString("uid"),
+            )
         }
         composable(MonolithDestination.TimeSaved.route) {
             TimeSavedScreen()
@@ -158,7 +172,7 @@ fun MonolithNavHost(
             SettingsScreen(
                 onBack = { navController.popBackStack() },
                 onEditStrictness = { navController.navigate(MonolithDestination.Strictness.route) },
-                onLinkTag = { navController.navigate(MonolithDestination.NfcLink.route) },
+                onLinkTag = { navController.navigate(MonolithDestination.NfcLink.to()) },
                 onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },

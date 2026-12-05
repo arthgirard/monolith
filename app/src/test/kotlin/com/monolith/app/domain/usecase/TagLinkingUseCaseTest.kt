@@ -82,7 +82,7 @@ class TagLinkingUseCaseTest {
         val h = Harness(FakeTagProvisioner(codeOnTag = theirs, hasUri = true))
         h.linking.add(tag)
 
-        val outcome = h.linking.useAsShared() as TagLinkOutcome.Linked
+        val outcome = h.linking.useAsShared(tag) as TagLinkOutcome.Linked
 
         assertFalse(outcome.askYourData)
         assertEquals(theirs, h.tags().single().code)

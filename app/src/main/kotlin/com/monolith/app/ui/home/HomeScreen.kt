@@ -10,10 +10,6 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -71,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.ui.components.MonolithLockup
+import com.monolith.app.ui.components.dottedUnderline
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.stone.rememberStoneLight
@@ -391,32 +388,6 @@ private fun EmergencyLine(showLink: Boolean, showSpentCaption: Boolean, onClick:
             style = MaterialTheme.typography.bodySmall,
             color = muted,
             modifier = Modifier.padding(vertical = 12.dp),
-        )
-    }
-}
-
-/** Round dots under [start, end) of the text, line by line, so a wrapped action stays marked. */
-private fun DrawScope.dottedUnderline(layout: TextLayoutResult, start: Int, end: Int, color: Color) {
-    if (start >= end) return
-    val effect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 3.dp.toPx()))
-    val drop = 3.dp.toPx()
-    // Lines share one height, so each baseline sits as far below its top as the first one does.
-    val baselineInLine = layout.firstBaseline - layout.getLineTop(0)
-    for (line in layout.getLineForOffset(start)..layout.getLineForOffset(end - 1)) {
-        val lineEnd = layout.getLineEnd(line, visibleEnd = true)
-        val from = maxOf(start, layout.getLineStart(line))
-        val to = minOf(end, lineEnd)
-        if (from >= to) continue
-        val x1 = layout.getHorizontalPosition(from, usePrimaryDirection = true)
-        val x2 = if (to == lineEnd) layout.getLineRight(line) else layout.getHorizontalPosition(to, usePrimaryDirection = true)
-        val y = layout.getLineTop(line) + baselineInLine + drop
-        drawLine(
-            color,
-            Offset(minOf(x1, x2), y),
-            Offset(maxOf(x1, x2), y),
-            strokeWidth = 1.dp.toPx(),
-            cap = StrokeCap.Round,
-            pathEffect = effect,
         )
     }
 }
