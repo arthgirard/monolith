@@ -46,11 +46,14 @@ fun MonolithMark(color: Color, size: Dp, modifier: Modifier = Modifier, coreColo
     }
 }
 
-/** The mark's side as a share of the wordmark's font size. */
-private const val MARK_EM = 0.66f
+/** The mark's side as a share of the wordmark's font size: about Geist's cap height, so it holds its own beside the word. */
+private const val MARK_EM = 0.86f
 
-/** Fraunces' lowercase x-height as a share of its font size, measured on the 72pt cut. */
-private const val X_HEIGHT_EM = 0.45f
+/** The space between the mark and the word, as a share of the font size: close, so the two read as one. */
+private const val GAP_EM = 0.32f
+
+/** Geist's lowercase x-height as a share of its font size. */
+private const val X_HEIGHT_EM = 0.547f
 
 /**
  * The mark beside the "monolith" wordmark. The wordmark is all lower case, so the mark is centred
@@ -92,7 +95,7 @@ fun MonolithLockup(
             size = with(density) { markPx.toDp() },
             modifier = Modifier.alignBy { (it.measuredHeight - dropPx).toInt() },
         )
-        Spacer(Modifier.width(with(density) { (fontPx * 0.45f).toDp() }))
+        Spacer(Modifier.width(with(density) { (fontPx * GAP_EM).toDp() }))
         Text(text = text, style = style, color = color, modifier = Modifier.alignBy(FirstBaseline))
     }
 }

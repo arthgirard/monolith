@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
  * it. The stone goes through [drawStoneAt], the code Home draws with, so it is the same stone.
  *
  * Text is drawn here too, as alpha masks the layout tints: a launcher inflates a widget in a
- * restricted context, where Android ignores an app's own fonts, so Geist and Fraunces only reach
+ * restricted context, where Android ignores an app's own fonts, so Geist only reaches
  * the home screen as pictures.
  *
  * The dp measures are the layouts' own (widget_stone.xml, widget_stone_wide.xml,

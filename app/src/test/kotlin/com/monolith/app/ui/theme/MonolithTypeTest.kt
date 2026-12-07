@@ -19,7 +19,8 @@ class MonolithTypeTest {
         assertEquals((-0.48).sp, MonolithTypography.headlineSmall.letterSpacing)
     }
 
-    @Test fun brand_is_serif() {
-        assertEquals(MonolithSerifFamily, MonolithBrandStyle.fontFamily)
+    @Test fun brand_is_geist_medium() {
+        assertEquals(MonolithFontFamily, MonolithBrandStyle.fontFamily)
+        assertEquals(FontWeight.Medium, MonolithBrandStyle.fontWeight)
     }
 }

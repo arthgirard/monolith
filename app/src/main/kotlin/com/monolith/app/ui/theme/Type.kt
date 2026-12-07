@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.monolith.app.R
 
@@ -25,21 +26,15 @@ val MonolithMonoFamily = FontFamily(
 )
 
 /**
- * The brand's serif, one weight, used only through [MonolithBrandStyle]. The 72pt optical size is
- * the display cut, drawn for the large sizes the wordmark and the wall's app name use.
- */
-val MonolithSerifFamily = FontFamily(
-    Font(R.font.fraunces_regular, FontWeight.Normal),
-)
-
-/**
- * The brand voice: the "monolith" wordmark and the blocked app's name on the wall. Nothing else is
- * set in the serif; every title is Geist, so the app reads as a tool, not a slide.
+ * The brand voice: the "monolith" wordmark and the blocked app's name on the wall. Geist like
+ * every other line, so word and mark share one geometry and the app speaks with one voice; set
+ * Medium, light enough to let the mark lead, and tracked in a little, as display type wants.
  */
 val MonolithBrandStyle = TextStyle(
-    fontFamily = MonolithSerifFamily,
-    fontWeight = FontWeight.Normal,
+    fontFamily = MonolithFontFamily,
+    fontWeight = FontWeight.Medium,
     fontSize = 22.sp,
+    letterSpacing = (-0.025).em,
 )
 
 /**

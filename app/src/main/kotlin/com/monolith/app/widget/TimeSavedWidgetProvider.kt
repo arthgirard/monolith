@@ -187,7 +187,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         // The logo, as Home's wordmark: the mark and "monolith" in the text colour of this sky.
         views.setViewVisibility(R.id.widget_logo, if (layout.showLogo) View.VISIBLE else View.GONE)
         views.setInt(R.id.widget_logo_mark, "setColorFilter", colours.text)
-        ink.text(R.id.widget_logo_text, WidgetSceneRenderer.text(context.getString(R.string.home_wordmark), fonts.serif, LOGO_DP, density))
+        ink.text(R.id.widget_logo_text, WidgetSceneRenderer.text(context.getString(R.string.home_wordmark), fonts.medium, LOGO_DP, density, letterSpacing = LOGO_TRACKING))
 
         val rows = if (layout.appRows == 0) 0 else state.topApps.size.coerceIn(1, layout.appRows)
         applyFigures(context, views, ink, fonts, layout, widthDp, state, density)
@@ -362,7 +362,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
     }
 
     /** The app's fonts, loaded here in its own process, where they can be. */
-    private class Fonts(val mono: Typeface, val sans: Typeface, val medium: Typeface, val serif: Typeface) {
+    private class Fonts(val mono: Typeface, val sans: Typeface, val medium: Typeface) {
         companion object {
             fun of(context: Context): Fonts {
                 fun font(id: Int, fallback: Typeface) = runCatching { ResourcesCompat.getFont(context, id) }.getOrNull() ?: fallback
@@ -370,7 +370,6 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
                     mono = font(R.font.geist_mono_regular, Typeface.MONOSPACE),
                     sans = font(R.font.geist_regular, Typeface.SANS_SERIF),
                     medium = font(R.font.geist_medium, Typeface.SANS_SERIF),
-                    serif = font(R.font.fraunces_regular, Typeface.SERIF),
                 )
             }
         }
@@ -419,6 +418,9 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         const val MUTED_ALPHA = 153
 
         const val LOGO_DP = 14f
+
+        /** The wordmark's tracking, in em, as on Home. */
+        const val LOGO_TRACKING = -0.025f
         const val CAPTION_DP = 11f
         const val WIDE_NUMBER_DP = 20f
         const val GLASS_NUMBER_DP = 16f

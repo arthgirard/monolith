@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The logo: the nested-squares mark and the "monolith" wordmark (Fraunces, drawn by
-    WidgetSceneRenderer.text, since a widget can't use the app's fonts), as on Home. The mark's
-    vector keeps about 2.5dp of air on each side at 16dp, so 3dp of margin reads as a word space.
+    The logo: the nested-squares mark and the "monolith" wordmark (Geist Medium, drawn by
+    WidgetSceneRenderer.text, since a widget can't use the app's fonts), laid out as on Home: the
+    mark 0.86 em square, centred on the lowercase letters, 0.32 em before the word.
+
+    At 14dp the mark is 12dp; its vector draws it 46/68 of the view, so the view is 17.8dp with
+    2.9dp of air on each side, and 1.6dp of margin makes the 4.5dp gap. The text bitmap puts its
+    baseline 12.6dp down, so the x-height's middle is 8.8dp down: the mark's middle, 8.9dp, with
+    both views top-aligned.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical">
+    android:orientation="horizontal">
 
     <ImageView
         android:id="@+id/widget_logo_mark"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
+        android:layout_width="17.8dp"
+        android:layout_height="17.8dp"
         android:src="@drawable/ic_monolith_mark"
         android:importantForAccessibility="no" />
 
@@ -21,7 +25,7 @@
         android:id="@+id/widget_logo_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
+        android:layout_marginStart="1.6dp"
         android:contentDescription="@string/app_name" />
 
 </LinearLayout>
