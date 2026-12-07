@@ -43,9 +43,10 @@ works.
 
 ## Features
 
-**The tag is the switch.** Link a tag once and every tap turns Monolith on or off. While it is
-on, strictness, the tag and restore are locked, and the app list only lets you block more, so
-nothing in the app can undo it.
+**The tag is the switch.** Link a tag once and every tap turns Monolith on or off. You can link
+several, and each one either carries your data or is shared, so one tag can serve a household or
+a team. While Monolith is on, strictness, your tags and restore are locked, and the app list only
+lets you block more, so nothing in the app can undo it.
 
 **Blocking that holds.** A blocked app is covered by a full-screen wall the moment it opens, and
 its notifications never reach the shade. Android Settings is covered too, so the services can't
@@ -79,7 +80,7 @@ you too. Your group always sees whether Monolith is on.
 
 **Encrypted backup.** History and setup are backed up automatically, encrypted on your phone
 with a recovery code the server never sees. The code is saved to your tag as well, so tapping it
-while setting up a new phone brings everything back.
+while setting up a new phone brings everything back, every linked tag included.
 
 **Seven languages.** English, French, German, Spanish, Italian, Dutch and Brazilian Portuguese.
 
@@ -87,8 +88,9 @@ while setting up a new phone brings everything back.
 
 **Linking a tag.** Monolith writes a `monolith://tag/<uid>` record to the tag, so a tap opens the
 app directly. A tag that can't be written still works: Monolith falls back to matching its
-hardware ID. A writable tag also carries your recovery code, encrypted with a key derived from
-that tag's ID, so a copy of what is written on it is useless without the tag itself.
+hardware ID. A tag you make yours also carries your recovery code, encrypted with a key derived
+from that tag's ID, so a copy of what is written on it is useless without the tag itself. A
+shared tag never gets your code, and a tag already carrying someone else's is left as it is.
 
 **Enforcement.** An Accessibility Service watches which app comes to the front and puts up the
 block wall. A Notification Listener cancels notifications from blocked apps, letting through the
