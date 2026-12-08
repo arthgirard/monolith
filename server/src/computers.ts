@@ -242,7 +242,14 @@ export async function computerState(req: Request, env: Env, now: number): Promis
     .prepare("SELECT domain FROM extra_sites WHERE user_id = ?1 ORDER BY added_at, domain")
     .bind(computer.user_id)
     .all<{ domain: string }>();
-  const phone = sitesForApps(desktop ? (JSON.parse(desktop.apps) as string[]) : []).map((s) => ({ ...s, from: "phone" }));
+  const off = await db
+    .prepare("SELECT domain FROM off_sites WHERE user_id = ?1 ORDER BY added_at, domain")
+    .bind(computer.user_id)
+    .all<{ domain: string }>();
+  const offDomains = off.results.map((o) => o.domain);
+  const phone = sitesForApps(desktop ? (JSON.parse(desktop.apps) as string[]) : [])
+    .filter((s) => !offDomains.includes(s.domain))
+    .map((s) => ({ ...s, from: "phone" }));
   const taken = new Set(phone.map((s) => s.domain));
   const added = extras.results
     .filter((e) => !taken.has(e.domain))
@@ -253,15 +260,14 @@ export async function computerState(req: Request, env: Env, now: number): Promis
     bypassEndsAt: desktop?.bypass_ends_at ?? null,
     phoneSyncedAt: desktop?.synced_at ?? null,
     sites: [...phone, ...added],
+    off: offDomains,
   });
 }
 
-export async function putSites(req: Request, env: Env, now: number): Promise<Response> {
-  const db = env.monolith_leaderboard;
-  const computer = await authenticateComputer(req, env);
-  const body = await readJson(req);
+/** A list of sites as a computer sends it: validated, normalised, deduplicated. */
+function readDomains(body: Record<string, unknown>): string[] {
   if (!Array.isArray(body.domains) || body.domains.length > MAX_EXTRA_SITES) throw invalidBody();
-  const domains = [
+  return [
     ...new Set(
       body.domains.map((d) => {
         const domain = typeof d === "string" ? normaliseDomain(d) : null;
@@ -270,19 +276,34 @@ export async function putSites(req: Request, env: Env, now: number): Promise<Res
       }),
     ),
   ];
-  if (isEnforcing(await desktopOf(db, computer.user_id), now)) throw new HttpError(409, "locked_in");
+}
+
+/** Makes the account's list in [table] exactly [domains], keeping when each was first added. */
+async function replaceList(db: D1Database, table: "extra_sites" | "off_sites", userId: string, domains: string[], now: number): Promise<void> {
   const placeholders = domains.map((_, i) => `?${i + 2}`).join(", ");
-  const statements = [
+  await db.batch([
     domains.length
-      ? db.prepare(`DELETE FROM extra_sites WHERE user_id = ?1 AND domain NOT IN (${placeholders})`).bind(computer.user_id, ...domains)
-      : db.prepare("DELETE FROM extra_sites WHERE user_id = ?1").bind(computer.user_id),
-    ...domains.map((d) =>
-      db.prepare("INSERT OR IGNORE INTO extra_sites (user_id, domain, added_at) VALUES (?1, ?2, ?3)").bind(computer.user_id, d, now),
-    ),
-  ];
-  await db.batch(statements);
+      ? db.prepare(`DELETE FROM ${table} WHERE user_id = ?1 AND domain NOT IN (${placeholders})`).bind(userId, ...domains)
+      : db.prepare(`DELETE FROM ${table} WHERE user_id = ?1`).bind(userId),
+    ...domains.map((d) => db.prepare(`INSERT OR IGNORE INTO ${table} (user_id, domain, added_at) VALUES (?1, ?2, ?3)`).bind(userId, d, now)),
+  ]);
+}
+
+/** Replaces one of the account's site lists; neither changes while locked in. */
+async function putList(table: "extra_sites" | "off_sites", req: Request, env: Env, now: number): Promise<Response> {
+  const db = env.monolith_leaderboard;
+  const computer = await authenticateComputer(req, env);
+  const domains = readDomains(await readJson(req));
+  if (isEnforcing(await desktopOf(db, computer.user_id), now)) throw new HttpError(409, "locked_in");
+  await replaceList(db, table, computer.user_id, domains, now);
   return empty();
 }
+
+/** Sites added on the computers. */
+export const putSites = (req: Request, env: Env, now: number) => putList("extra_sites", req, env, now);
+
+/** Phone sites turned off on the computers. */
+export const putOff = (req: Request, env: Env, now: number) => putList("off_sites", req, env, now);
 
 /** The screen locked or the computer went idle: the silence that follows isn't a way around. */
 export async function goodbye(req: Request, env: Env, now: number): Promise<Response> {

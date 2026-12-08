@@ -30,7 +30,7 @@ describe("PUT /desktop and GET /computer/state", () => {
   it("is free with nothing from the phone yet", async () => {
     const user = await register("Ana");
     const computer = await linkComputer(user);
-    expect(await state(computer.token)).toEqual({ active: false, sessionStartedAt: null, bypassEndsAt: null, phoneSyncedAt: null, sites: [] });
+    expect(await state(computer.token)).toEqual({ active: false, sessionStartedAt: null, bypassEndsAt: null, phoneSyncedAt: null, sites: [], off: [] });
   });
 
   it("refuses desktop state with no computer linked", async () => {
@@ -88,6 +88,66 @@ describe("PUT /desktop and GET /computer/state", () => {
     const computer = await linkComputer(user);
     await call("PUT", "/desktop", desktop(true, { bypassEndsInMs: 60_000 }), user);
     expect((await call("PUT", "/computer/sites", { domains: ["reddit.com"] }, computer.token)).status).toBe(204);
+  });
+
+  it("a phone site turned off leaves state.sites and shows in off", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", desktop(false, { apps: ["com.instagram.android", "com.google.android.youtube"] }), user);
+    expect((await call("PUT", "/computer/off", { domains: ["youtube.com"] }, computer.token)).status).toBe(204);
+    const s = await state(computer.token);
+    expect(s.sites).toEqual([{ name: "Instagram", domain: "instagram.com", from: "phone" }]);
+    expect(s.off).toEqual(["youtube.com"]);
+  });
+
+  it("an off domain stays off when the phone stops and starts blocking it again", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", desktop(false, { apps: ["com.google.android.youtube"] }), user);
+    await call("PUT", "/computer/off", { domains: ["youtube.com"] }, computer.token);
+    await call("PUT", "/desktop", desktop(false, { apps: [] }), user);
+    await call("PUT", "/desktop", desktop(false, { apps: ["com.google.android.youtube"] }), user);
+    const s = await state(computer.token);
+    expect(s.sites).toEqual([]);
+    expect(s.off).toEqual(["youtube.com"]);
+  });
+
+  it("off is normalised and capped at 50", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/computer/off", { domains: ["WWW.YouTube.com/x"] }, computer.token);
+    expect((await state(computer.token)).off).toEqual(["youtube.com"]);
+    const many = Array.from({ length: 51 }, (_, i) => `site${i}.com`);
+    expect((await call("PUT", "/computer/off", { domains: many }, computer.token)).status).toBe(400);
+    expect((await call("PUT", "/computer/off", { domains: ["not a site"] }, computer.token)).status).toBe(400);
+  });
+
+  it("off can't change while locked in", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", desktop(true), user);
+    expect(await call("PUT", "/computer/off", { domains: ["instagram.com"] }, computer.token)).toEqual({
+      status: 409,
+      body: { error: "locked_in" },
+    });
+  });
+
+  it("off can change during a running bypass", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", desktop(true, { bypassEndsInMs: 60_000 }), user);
+    expect((await call("PUT", "/computer/off", { domains: ["instagram.com"] }, computer.token)).status).toBe(204);
+  });
+
+  it("an empty off list turns everything back on", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", desktop(false, { apps: ["com.google.android.youtube"] }), user);
+    await call("PUT", "/computer/off", { domains: ["youtube.com"] }, computer.token);
+    expect((await call("PUT", "/computer/off", { domains: [] }, computer.token)).status).toBe(204);
+    const s = await state(computer.token);
+    expect(s.sites).toEqual([{ name: "YouTube", domain: "youtube.com", from: "phone" }]);
+    expect(s.off).toEqual([]);
   });
 
   it("records a check-in, at most once a minute", async () => {

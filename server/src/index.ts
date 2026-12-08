@@ -1,7 +1,7 @@
 import { authenticate } from "./auth";
 import { deleteBackup, getBackup, putBackup } from "./backup";
 import { board } from "./board";
-import { bye, computerState, getExtension, goodbye, linkComputer, listComputers, newCode, putDesktop, putSites, unlinkComputer } from "./computers";
+import { bye, computerState, getExtension, goodbye, linkComputer, listComputers, newCode, putDesktop, putOff, putSites, unlinkComputer } from "./computers";
 import { createGroup, createUser, getMe, joinGroup, leaveGroup, rotateToken, updateGroup, updateMe } from "./groups";
 import { HttpError, json } from "./http";
 import { sync } from "./sync";
@@ -37,6 +37,7 @@ const COMPUTER_PATH = /^\/computers\/([^/]+)$/;
 export const computerRoutes: Record<string, (req: Request, env: Env, now: number) => Promise<Response>> = {
   "GET /computer/state": computerState,
   "PUT /computer/sites": putSites,
+  "PUT /computer/off": putOff,
   "POST /computer/goodbye": goodbye,
   "GET /bye": bye,
   "GET /get": (req, env) => getExtension(req, env),
