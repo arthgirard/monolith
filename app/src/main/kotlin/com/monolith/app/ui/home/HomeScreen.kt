@@ -65,6 +65,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.monolith.app.R
 import com.monolith.app.ui.components.MonolithLockup
 import com.monolith.app.ui.components.dottedUnderline
@@ -90,9 +94,17 @@ fun HomeScreen(
     onLinkTag: () -> Unit,
     onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenComputers: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    computersViewModel: HomeComputersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val computers by computersViewModel.state.collectAsState()
+    var showComputers by rememberSaveable { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { computersViewModel.refreshWhileVisible() }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -162,6 +174,12 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Spacer(Modifier.weight(1f))
+                    if (computers.showButton) {
+                        ComputerButton(
+                            showDot = computers.showDot,
+                            onClick = { showComputers = true; computersViewModel.sheetOpened() },
+                        )
+                    }
                     PlainIconButton(
                         icon = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings_title),
@@ -201,6 +219,14 @@ fun HomeScreen(
                 Spacer(Modifier.height(TabPillReservedHeight + 16.dp))
             }
         }
+    }
+
+    if (showComputers && computers.showButton) {
+        ComputersSheet(
+            state = computers.sheet,
+            onManage = { showComputers = false; onOpenComputers() },
+            onDismiss = { showComputers = false },
+        )
     }
 
     // The tag is the way out, so the dialog leads with it: staying is the bright choice and the

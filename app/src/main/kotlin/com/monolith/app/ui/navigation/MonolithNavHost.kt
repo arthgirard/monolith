@@ -135,6 +135,7 @@ fun MonolithNavHost(
                 onLinkTag = { navController.navigate(MonolithDestination.NfcLink.to()) },
                 onOpenProgress = { navController.selectTab(MainTab.PROGRESS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
+                onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
             )
         }
         composable(MonolithDestination.AppSelector.route) {

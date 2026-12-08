@@ -2,6 +2,8 @@ package com.monolith.app.di
 
 import com.monolith.app.data.computers.ComputersStore
 import com.monolith.app.data.computers.DataStoreComputersStore
+import com.monolith.app.data.computers.DataStoreSeenQuietStore
+import com.monolith.app.data.computers.SeenQuietStore
 import com.monolith.app.data.datastore.MonolithPreferences
 import com.monolith.app.data.leaderboard.DataStoreIdentityStore
 import com.monolith.app.data.leaderboard.DisplayNameStore
@@ -83,4 +85,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindComputersRepository(impl: ComputersRepositoryImpl): ComputersRepository
+
+    @Binds
+    abstract fun bindSeenQuietStore(impl: DataStoreSeenQuietStore): SeenQuietStore
 }
