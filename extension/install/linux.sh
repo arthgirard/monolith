@@ -12,7 +12,7 @@ set -euo pipefail
 
 CHROME_ID="__CHROME_ID__"
 GECKO_ID="monolith-browser@monolith"
-FIREFOX_XPI_URL="__FIREFOX_XPI_URL__"
+FIREFOX_XPI_URL="https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi"
 CWS_UPDATE="https://clients2.google.com/service/update2/crx"
 
 root=""

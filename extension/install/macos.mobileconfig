@@ -34,7 +34,7 @@
         <key>monolith-browser@monolith</key>
         <dict>
           <key>installation_mode</key><string>force_installed</string>
-          <key>install_url</key><string>__FIREFOX_XPI_URL__</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
           <key>private_browsing</key><true/>
         </dict>
       </dict>

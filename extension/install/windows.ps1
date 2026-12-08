@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 
 $ChromeId = "__CHROME_ID__"
 $GeckoId = "monolith-browser@monolith"
-$FirefoxXpiUrl = "__FIREFOX_XPI_URL__"
+$FirefoxXpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi"
 $Entry = "$ChromeId;https://clients2.google.com/service/update2/crx"
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

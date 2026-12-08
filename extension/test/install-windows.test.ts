@@ -15,3 +15,13 @@ describe("install/windows.ps1", () => {
     expect(script).toMatch(/PSObject\.Properties/);
   });
 });
+
+describe("install scripts", () => {
+  it("install Firefox's add-on from its listing on addons.mozilla.org", () => {
+    for (const name of ["linux.sh", "windows.ps1", "macos.mobileconfig"]) {
+      const text = readFileSync(join(__dirname, "..", "install", name), "utf8");
+      expect(text, name).toContain("https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi");
+      expect(text, name).not.toContain("__FIREFOX_XPI_URL__");
+    }
+  });
+});

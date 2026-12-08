@@ -33,7 +33,7 @@ describe("install/linux.sh", () => {
     expect(policies.DisableTelemetry).toBe(true);
     expect(policies.ExtensionSettings["monolith-browser@monolith"]).toEqual({
       installation_mode: "force_installed",
-      install_url: "__FIREFOX_XPI_URL__",
+      install_url: "https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi",
       private_browsing: true,
     });
   });

@@ -7,7 +7,7 @@
   "observability": { "enabled": false },
   "workers_dev": true,
   // Where /get sends a browser for the extension. Empty: /get shows a page instead.
-  "vars": { "CHROME_STORE_URL": "", "FIREFOX_STORE_URL": "" },
+  "vars": { "CHROME_STORE_URL": "", "FIREFOX_STORE_URL": "https://addons.mozilla.org/firefox/addon/monolith-browser/" },
   "d1_databases": [
     {
       "binding": "monolith_leaderboard",
