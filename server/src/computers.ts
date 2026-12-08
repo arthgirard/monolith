@@ -8,6 +8,8 @@ import { parseDesktop } from "./validate";
 export const MAX_COMPUTERS = 5;
 export const LINK_CODE_MS = 10 * 60 * 1000;
 export const MAX_EXTRA_SITES = 50;
+/** Silence longer than this, from a computer that was in use, earns the phone's dot. */
+export const QUIET_AFTER_MS = 5 * 60_000;
 /** A check-in younger than this isn't written again, to spare D1 a write every 30 seconds. */
 export const CHECK_IN_WRITE_MS = 60_000;
 
@@ -24,6 +26,20 @@ export interface DesktopRow {
 export function isEnforcing(row: DesktopRow | null, now: number): boolean {
   if (!row || row.active !== 1) return false;
   return !(row.bypass_ends_at !== null && row.bypass_ends_at > now);
+}
+
+/**
+ * Whether a computer that was closing your sites during this lock stopped without saying
+ * goodbye. A forced install can't be switched off, so its silence only ever means off or
+ * offline; a removed one always counts.
+ */
+export function isQuiet(c: ComputerRow, desktop: DesktopRow | null, now: number): boolean {
+  if (c.removed_at !== null) return true;
+  if (!isEnforcing(desktop, now) || c.forced === 1) return false;
+  if (now - c.last_seen_at <= QUIET_AFTER_MS) return false;
+  if (c.asleep_at !== null && c.asleep_at >= c.last_seen_at) return false;
+  const started = desktop!.session_started_at;
+  return started !== null && c.last_seen_at >= started;
 }
 
 function desktopOf(db: D1Database, userId: string): Promise<DesktopRow | null> {
@@ -120,8 +136,9 @@ export async function linkComputer(req: Request, env: Env, now: number): Promise
   return json({ token, computerId, uninstallSecret }, 201);
 }
 
-export async function listComputers(_req: Request, env: Env, user: UserRow): Promise<Response> {
+export async function listComputers(_req: Request, env: Env, user: UserRow, now: number): Promise<Response> {
   const db = env.monolith_leaderboard;
+  const desktop = await desktopOf(db, user.id);
   const { results } = await db
     .prepare("SELECT * FROM computers WHERE user_id = ?1 ORDER BY created_at")
     .bind(user.id)
@@ -138,7 +155,7 @@ export async function listComputers(_req: Request, env: Env, user: UserRow): Pro
       asleepAt: c.asleep_at,
       removedAt: c.removed_at,
       forced: c.forced === 1,
-      quiet: false,
+      quiet: isQuiet(c, desktop, now),
     })),
     sites: sites.results.map((s) => s.domain),
   });
@@ -174,8 +191,8 @@ export async function putDesktop(req: Request, env: Env, user: UserRow, now: num
 export async function computerState(req: Request, env: Env, now: number): Promise<Response> {
   const db = env.monolith_leaderboard;
   const computer = await authenticateComputer(req, env);
-  if (now - computer.last_seen_at >= CHECK_IN_WRITE_MS) {
-    await db.prepare("UPDATE computers SET last_seen_at = ?2 WHERE id = ?1").bind(computer.id, now).run();
+  if (now - computer.last_seen_at >= CHECK_IN_WRITE_MS || computer.asleep_at !== null) {
+    await db.prepare("UPDATE computers SET last_seen_at = ?2, asleep_at = NULL WHERE id = ?1").bind(computer.id, now).run();
   }
   const desktop = await desktopOf(db, computer.user_id);
   const extras = await db
@@ -222,4 +239,35 @@ export async function putSites(req: Request, env: Env, now: number): Promise<Res
   ];
   await db.batch(statements);
   return empty();
+}
+
+/** The screen locked or the computer went idle: the silence that follows isn't a way around. */
+export async function goodbye(req: Request, env: Env, now: number): Promise<Response> {
+  const computer = await authenticateComputer(req, env);
+  await env.monolith_leaderboard.prepare("UPDATE computers SET asleep_at = ?2 WHERE id = ?1").bind(computer.id, now).run();
+  return empty();
+}
+
+function page(status: number, line: string): Response {
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monolith</title><style>html,body{margin:0;height:100%;background:#0F1422;color:#F3EFE6;font-family:Geist,system-ui,sans-serif}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:0 24px}
+p{margin:0;font-size:18px;opacity:.8}</style></head><body><main>
+<svg width="40" height="40" viewBox="0 0 46 46"><path fill="#D8D7EE" fill-rule="evenodd" d="M0,0H46V46H0Z M6,6H40V40H6Z M10,10H36V36H10Z M16,16H30V30H16Z"/><rect x="20" y="20" width="6" height="6" fill="#D8D7EE"/></svg>
+<p>${line}</p></main></body></html>`;
+  return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
+/** Opened by the browser when the extension is removed: the uninstall secret proves which one. */
+export async function bye(req: Request, env: Env, now: number): Promise<Response> {
+  const params = new URL(req.url).searchParams;
+  const id = params.get("c");
+  const secret = params.get("s");
+  if (!id || !secret) return page(404, "Nothing to do here.");
+  const res = await env.monolith_leaderboard
+    .prepare("UPDATE computers SET removed_at = ?3 WHERE id = ?1 AND bye_hash = ?2 AND removed_at IS NULL")
+    .bind(id, await sha256Hex(secret), now)
+    .run();
+  if (res.meta.changes !== 1) return page(404, "Nothing to do here.");
+  return page(200, "Monolith for your browser was removed.");
 }
