@@ -6,6 +6,8 @@
   // No per-request logs: nothing about who synced when is retained.
   "observability": { "enabled": false },
   "workers_dev": true,
+  // Where /get sends a browser for the extension. Empty: /get shows a page instead.
+  "vars": { "CHROME_STORE_URL": "", "FIREFOX_STORE_URL": "" },
   "d1_databases": [
     {
       "binding": "monolith_leaderboard",

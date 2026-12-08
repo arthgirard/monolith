@@ -252,7 +252,7 @@ function page(status: number, line: string): Response {
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monolith</title><style>html,body{margin:0;height:100%;background:#0F1422;color:#F3EFE6;font-family:Geist,system-ui,sans-serif}
 main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:0 24px}
-p{margin:0;font-size:18px;opacity:.8}</style></head><body><main>
+p{margin:0;font-size:18px;opacity:.8}a{color:#D8D7EE}</style></head><body><main>
 <svg width="40" height="40" viewBox="0 0 46 46"><path fill="#D8D7EE" fill-rule="evenodd" d="M0,0H46V46H0Z M6,6H40V40H6Z M10,10H36V36H10Z M16,16H30V30H16Z"/><rect x="20" y="20" width="6" height="6" fill="#D8D7EE"/></svg>
 <p>${line}</p></main></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
@@ -270,4 +270,19 @@ export async function bye(req: Request, env: Env, now: number): Promise<Response
     .run();
   if (res.meta.changes !== 1) return page(404, "Nothing to do here.");
   return page(200, "Monolith for your browser was removed.");
+}
+
+/** One link for both stores: the phone shares it, the computer's browser picks its own. */
+export async function getExtension(req: Request, env: Env): Promise<Response> {
+  const ua = req.headers.get("user-agent") ?? "";
+  const target = ua.includes("Firefox/") ? env.FIREFOX_STORE_URL : ua.includes("Chrome/") ? env.CHROME_STORE_URL : "";
+  if (target) return Response.redirect(target, 302);
+  const links = [
+    env.CHROME_STORE_URL && `<a href="${env.CHROME_STORE_URL}">Chrome, Edge, Brave</a>`,
+    env.FIREFOX_STORE_URL && `<a href="${env.FIREFOX_STORE_URL}">Firefox</a>`,
+  ].filter(Boolean);
+  const line = links.length
+    ? `Monolith for your browser: ${links.join(" · ")}`
+    : "Monolith for your browser isn't in the stores yet.";
+  return page(200, line);
 }

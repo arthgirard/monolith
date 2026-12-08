@@ -1,5 +1,8 @@
 export interface Env {
   monolith_leaderboard: D1Database;
+  /** Store listings for the browser extension; empty until they exist. */
+  CHROME_STORE_URL: string;
+  FIREFOX_STORE_URL: string;
 }
 
 export interface Share {

@@ -10,7 +10,13 @@ export default defineWorkersConfig(async () => {
         workers: {
           singleWorker: true,
           wrangler: { configPath: "./wrangler.jsonc" },
-          miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+          miniflare: {
+            bindings: {
+              TEST_MIGRATIONS: migrations,
+              CHROME_STORE_URL: "https://chrome.example/monolith",
+              FIREFOX_STORE_URL: "https://addons.example/monolith",
+            },
+          },
         },
       },
     },
