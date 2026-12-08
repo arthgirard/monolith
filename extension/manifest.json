@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "minimum_chrome_version": "121",
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Monolith"
+  },
+  "permissions": ["declarativeNetRequestWithHostAccess", "storage", "alarms", "tabs", "idle", "favicon"],
+  "host_permissions": ["<all_urls>"],
+  "web_accessible_resources": [{ "resources": ["block/*", "fonts/*"], "matches": ["<all_urls>"] }],
+  "browser_specific_settings": {
+    "gecko": { "id": "monolith-browser@monolith", "strict_min_version": "128.0" }
+  }
+}
