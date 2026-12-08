@@ -25,6 +25,7 @@ export function fakeDeps(initial: Record<string, unknown> = { token: "t", comput
     redirected: [] as { id: number; url: string }[],
     icon: null as boolean | null,
     goodbyes: 0,
+    technical: true,
     uninstallUrl: null as string | null,
     remote: null as RemoteState | null,
     remoteError: null as Error | null,
@@ -36,6 +37,7 @@ export function fakeDeps(initial: Record<string, unknown> = { token: "t", comput
       if (fake.remoteError) throw fake.remoteError;
       return fake.remote!;
     },
+    mayShareTechnical: async () => fake.technical,
     goodbye: async () => {
       fake.goodbyes++;
     },

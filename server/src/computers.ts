@@ -80,7 +80,7 @@ function label(value: unknown): string {
 }
 
 export function computerName(browser: string, os: string): string {
-  return `${browser} on ${os}`;
+  return os ? `${browser} on ${os}` : browser;
 }
 
 async function countComputers(db: D1Database, userId: string): Promise<number> {
@@ -108,7 +108,8 @@ export async function linkComputer(req: Request, env: Env, now: number): Promise
   const body = await readJson(req);
   if (typeof body.code !== "string") throw invalidBody();
   const browser = label(body.browser);
-  const os = label(body.os);
+  // Firefox users can keep technical data (the system's name) to themselves: then there is none.
+  const os = body.os === "" ? "" : label(body.os);
   if (body.forced !== undefined && typeof body.forced !== "boolean") throw invalidBody();
   const code = normalizeLinkCode(body.code);
   if (!code) throw new HttpError(404, "bad_code");

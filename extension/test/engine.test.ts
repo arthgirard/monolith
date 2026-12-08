@@ -95,6 +95,14 @@ describe("onIdle", () => {
     expect(fake.store.state).toEqual(fake.remote);
   });
 
+  it("says no goodbye when Firefox's technical data is turned off", async () => {
+    const { fake, deps } = fakeDeps();
+    fake.technical = false;
+    await onIdle(deps, "locked");
+    await onIdle(deps, "idle");
+    expect(fake.goodbyes).toBe(0);
+  });
+
   it("says nothing when not linked", async () => {
     const { fake, deps } = fakeDeps({});
     await onIdle(deps, "locked");

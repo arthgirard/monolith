@@ -7,6 +7,8 @@ export interface Deps {
   now(): number;
   fetchState(token: string): Promise<RemoteState>;
   goodbye(token: string): Promise<void>;
+  /** Firefox asks the user before an extension sends technical data; other browsers have no such choice. */
+  mayShareTechnical(): Promise<boolean>;
   storage: {
     get(keys: string[]): Promise<Record<string, unknown>>;
     set(items: Record<string, unknown>): Promise<void>;
@@ -64,6 +66,8 @@ export async function refresh(deps: Deps): Promise<void> {
 /** Screen locked or idle: say goodbye first, so the silence that follows doesn't look like a way around. */
 export async function onIdle(deps: Deps, idle: "active" | "idle" | "locked"): Promise<void> {
   if (idle === "active") return refresh(deps);
+  // A locked screen is technical data: without the user's yes, the phone just sees a quiet computer.
+  if (!(await deps.mayShareTechnical())) return;
   const token = (await deps.storage.get([KEYS.token]))[KEYS.token] as string | undefined;
   if (!token) return;
   try {

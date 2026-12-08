@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectBrowser, detectOs } from "../src/platform";
+import { detectBrowser, detectOs, linkOs } from "../src/platform";
 
 const chromeUa = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -18,5 +18,12 @@ describe("platform", () => {
     expect(detectOs("mac")).toBe("macOS");
     expect(detectOs("cros")).toBe("ChromeOS");
     expect(detectOs("openbsd")).toBe("Linux");
+  });
+});
+
+describe("linkOs", () => {
+  it("names the system only when technical data may be shared", () => {
+    expect(linkOs("win", true)).toBe("Windows");
+    expect(linkOs("win", false)).toBe("");
   });
 });

@@ -21,3 +21,8 @@ export function detectOs(os: string): string {
       return "Linux";
   }
 }
+
+/** The system's name for the phone, or "" when the user keeps Firefox's technical data to themselves. */
+export function linkOs(os: string, mayShareTechnical: boolean): string {
+  return mayShareTechnical ? detectOs(os) : "";
+}

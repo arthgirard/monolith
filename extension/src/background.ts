@@ -2,7 +2,7 @@ import { api, ApiError, Unlinked } from "./api";
 import { WORKER_URL } from "./config";
 import { KEYS, link, onIdle, refresh, type Deps } from "./engine";
 import { hitsToday, localDate, recordHit, type Hits } from "./hits";
-import { detectBrowser, detectOs } from "./platform";
+import { detectBrowser, linkOs } from "./platform";
 import { BLOCK_PAGE } from "./rules";
 import type { RemoteState } from "./state";
 
@@ -32,6 +32,7 @@ const deps: Deps = {
   },
   blockUrl: (domain) => chrome.runtime.getURL(`${BLOCK_PAGE}?site=${encodeURIComponent(domain)}`),
   setUninstallUrl: (url) => chrome.runtime.setUninstallURL(url),
+  mayShareTechnical,
 };
 
 /** Serialises refreshes: an alarm and a popup open at once must not interleave rule updates. */
@@ -39,6 +40,14 @@ let chain: Promise<void> = Promise.resolve();
 function queueRefresh(): Promise<void> {
   chain = chain.then(() => refresh(deps)).catch(() => undefined);
   return chain;
+}
+
+/** Firefox's opt-in for technical data (the system's name, the screen locking). Chrome has none. */
+async function mayShareTechnical(): Promise<boolean> {
+  const firefox = (globalThis as { browser?: { permissions: { getAll(): Promise<{ data_collection?: string[] }> } } }).browser;
+  if (!firefox) return true;
+  const granted = await firefox.permissions.getAll().catch(() => ({ data_collection: [] as string[] }));
+  return granted.data_collection?.includes("technicalAndInteraction") ?? false;
 }
 
 async function forcedInstall(): Promise<boolean> {
@@ -84,8 +93,13 @@ async function handle(message: Message): Promise<unknown> {
       return snapshot();
     case "link":
       try {
-        const [browser, platform, forced] = await Promise.all([browserName(), chrome.runtime.getPlatformInfo(), forcedInstall()]);
-        await link(deps, () => api.link(message.code, browser, detectOs(platform.os), forced), WORKER_URL);
+        const [browser, platform, forced, technical] = await Promise.all([
+          browserName(),
+          chrome.runtime.getPlatformInfo(),
+          forcedInstall(),
+          mayShareTechnical(),
+        ]);
+        await link(deps, () => api.link(message.code, browser, linkOs(platform.os, technical), forced), WORKER_URL);
         return { ok: true, ...(await snapshot()) };
       } catch (e) {
         return { ok: false, error: errorCode(e) };

@@ -106,3 +106,13 @@ describe("unlinking", () => {
     expect(await rows()).toBe(0);
   });
 });
+
+describe("a computer that keeps its system to itself", () => {
+  it("links with no system name and is called by its browser alone", async () => {
+    const token = await register();
+    const res = await link(await newCode(token), "Firefox", "");
+    expect(res.status).toBe(201);
+    const list = await call("GET", "/computers", undefined, token);
+    expect(list.body.computers[0].name).toBe("Firefox");
+  });
+});

@@ -1,6 +1,6 @@
 # Privacy policy: Monolith for your browser
 
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 This covers the Monolith browser extension for Chrome and Firefox, and the part of the Monolith Android app that talks to it. The extension has one job: while your phone is locked in with Monolith, it closes the sites on your list on your computer.
 
@@ -13,6 +13,8 @@ The extension talks only to Monolith's server. It sends:
 - When the screen locks or the computer goes idle: a short goodbye. The server keeps its time, so your phone can tell a sleeping computer from one that went quiet.
 - The sites you add on the computer.
 - If the extension is removed, the browser opens a Monolith page that marks the computer as removed.
+
+On Firefox, the system's name and the screen-lock goodbye count as technical data, which Firefox asks you about when you install the extension. If you say no, they are not sent: the computer is named by its browser alone, and a locked screen looks like a quiet computer to your phone. You can change your answer in Firefox's add-on settings.
 
 The extension does not send the pages you visit, your browsing history, page content, or anything you type on websites. It does not run scripts inside web pages.
 
