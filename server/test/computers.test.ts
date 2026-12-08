@@ -85,6 +85,24 @@ describe("unlinking", () => {
     expect((await call("DELETE", `/computers/${computer.computerId}`, undefined, bo)).status).toBe(404);
   });
 
-  it.todo("unlinking works when free, not while locked in");
-  it.todo("unlinking the last computer deletes the desktop row");
+  it("unlinking works when free, not while locked in", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", { active: true, sessionAgeMs: 0, bypassEndsInMs: null, apps: [] }, user);
+    expect(await call("DELETE", `/computers/${computer.computerId}`, undefined, user)).toEqual({ status: 409, body: { error: "locked_in" } });
+    await call("PUT", "/desktop", { active: false, sessionAgeMs: null, bypassEndsInMs: null, apps: [] }, user);
+    expect((await call("DELETE", `/computers/${computer.computerId}`, undefined, user)).status).toBe(204);
+  });
+
+  it("unlinking the last computer deletes the desktop row", async () => {
+    const user = await register("Ana");
+    const one = await linkComputer(user);
+    const two = await linkComputer(user);
+    await call("PUT", "/desktop", { active: false, sessionAgeMs: null, bypassEndsInMs: null, apps: [] }, user);
+    const rows = () => env.monolith_leaderboard.prepare("SELECT COUNT(*) AS n FROM desktop").first<{ n: number }>().then((r) => r!.n);
+    await call("DELETE", `/computers/${one.computerId}`, undefined, user);
+    expect(await rows()).toBe(1);
+    await call("DELETE", `/computers/${two.computerId}`, undefined, user);
+    expect(await rows()).toBe(0);
+  });
 });

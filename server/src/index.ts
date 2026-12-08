@@ -1,7 +1,7 @@
 import { authenticate } from "./auth";
 import { deleteBackup, getBackup, putBackup } from "./backup";
 import { board } from "./board";
-import { computerState, linkComputer, listComputers, newCode, unlinkComputer } from "./computers";
+import { computerState, linkComputer, listComputers, newCode, putDesktop, putSites, unlinkComputer } from "./computers";
 import { createGroup, createUser, getMe, joinGroup, leaveGroup, rotateToken, updateGroup, updateMe } from "./groups";
 import { HttpError, json } from "./http";
 import { sync } from "./sync";
@@ -20,6 +20,7 @@ export const authedRoutes: Record<string, AuthedHandler> = {
   "DELETE /backup": deleteBackup,
   "POST /computers/code": newCode,
   "GET /computers": listComputers,
+  "PUT /desktop": putDesktop,
 };
 
 /** Keyed by method plus "" for /groups/:id or "/board" for /groups/:id/board. */
@@ -35,6 +36,7 @@ const COMPUTER_PATH = /^\/computers\/([^/]+)$/;
 /** Routes a linked computer calls with its own token, which authenticates itself. */
 export const computerRoutes: Record<string, (req: Request, env: Env, now: number) => Promise<Response>> = {
   "GET /computer/state": computerState,
+  "PUT /computer/sites": putSites,
 };
 
 async function route(req: Request, env: Env, now: number): Promise<Response> {

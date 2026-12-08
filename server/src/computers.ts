@@ -1,10 +1,34 @@
 import { authenticateComputer } from "./auth";
 import { newToken, sha256Hex } from "./codes";
 import { HttpError, empty, invalidBody, json, readJson } from "./http";
+import { normaliseDomain, sitesForApps } from "./sites";
 import type { ComputerRow, Env, UserRow } from "./types";
+import { parseDesktop } from "./validate";
 
 export const MAX_COMPUTERS = 5;
 export const LINK_CODE_MS = 10 * 60 * 1000;
+export const MAX_EXTRA_SITES = 50;
+/** A check-in younger than this isn't written again, to spare D1 a write every 30 seconds. */
+export const CHECK_IN_WRITE_MS = 60_000;
+
+export interface DesktopRow {
+  user_id: string;
+  active: number;
+  session_started_at: number | null;
+  bypass_ends_at: number | null;
+  apps: string;
+  synced_at: number;
+}
+
+/** Locked in and no bypass running: what keeps the computer's sites closed and its list fixed. */
+export function isEnforcing(row: DesktopRow | null, now: number): boolean {
+  if (!row || row.active !== 1) return false;
+  return !(row.bypass_ends_at !== null && row.bypass_ends_at > now);
+}
+
+function desktopOf(db: D1Database, userId: string): Promise<DesktopRow | null> {
+  return db.prepare("SELECT * FROM desktop WHERE user_id = ?1").bind(userId).first<DesktopRow>();
+}
 
 /** No 0/O, 1/I/L: the code is read off a phone and typed on a computer. */
 const LINK_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -120,14 +144,82 @@ export async function listComputers(_req: Request, env: Env, user: UserRow): Pro
   });
 }
 
-export async function unlinkComputer(_req: Request, env: Env, user: UserRow, _now: number, computerId: string): Promise<Response> {
+export async function unlinkComputer(_req: Request, env: Env, user: UserRow, now: number, computerId: string): Promise<Response> {
   const db = env.monolith_leaderboard;
+  if (isEnforcing(await desktopOf(db, user.id), now)) throw new HttpError(409, "locked_in");
   const res = await db.prepare("DELETE FROM computers WHERE id = ?1 AND user_id = ?2").bind(computerId, user.id).run();
   if (res.meta.changes !== 1) throw new HttpError(404, "not_found");
+  // With no computer left, the phone's state has no reader: keep nothing.
+  if ((await countComputers(db, user.id)) === 0) {
+    await db.prepare("DELETE FROM desktop WHERE user_id = ?1").bind(user.id).run();
+  }
   return empty();
 }
 
-export async function computerState(req: Request, env: Env): Promise<Response> {
-  await authenticateComputer(req, env);
-  return json({});
+export async function putDesktop(req: Request, env: Env, user: UserRow, now: number): Promise<Response> {
+  const db = env.monolith_leaderboard;
+  const body = parseDesktop(await readJson(req), now);
+  if ((await countComputers(db, user.id)) === 0) throw new HttpError(409, "no_computers");
+  await db
+    .prepare(
+      `INSERT INTO desktop (user_id, active, session_started_at, bypass_ends_at, apps, synced_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT (user_id) DO UPDATE SET active = excluded.active, session_started_at = excluded.session_started_at,
+         bypass_ends_at = excluded.bypass_ends_at, apps = excluded.apps, synced_at = excluded.synced_at`,
+    )
+    .bind(user.id, body.active ? 1 : 0, body.sessionStartedAt, body.bypassEndsAt, JSON.stringify(body.apps), now)
+    .run();
+  return empty();
+}
+
+export async function computerState(req: Request, env: Env, now: number): Promise<Response> {
+  const db = env.monolith_leaderboard;
+  const computer = await authenticateComputer(req, env);
+  if (now - computer.last_seen_at >= CHECK_IN_WRITE_MS) {
+    await db.prepare("UPDATE computers SET last_seen_at = ?2 WHERE id = ?1").bind(computer.id, now).run();
+  }
+  const desktop = await desktopOf(db, computer.user_id);
+  const extras = await db
+    .prepare("SELECT domain FROM extra_sites WHERE user_id = ?1 ORDER BY added_at, domain")
+    .bind(computer.user_id)
+    .all<{ domain: string }>();
+  const phone = sitesForApps(desktop ? (JSON.parse(desktop.apps) as string[]) : []).map((s) => ({ ...s, from: "phone" }));
+  const taken = new Set(phone.map((s) => s.domain));
+  const added = extras.results
+    .filter((e) => !taken.has(e.domain))
+    .map((e) => ({ name: e.domain, domain: e.domain, from: "computer" }));
+  return json({
+    active: desktop?.active === 1,
+    sessionStartedAt: desktop?.session_started_at ?? null,
+    bypassEndsAt: desktop?.bypass_ends_at ?? null,
+    phoneSyncedAt: desktop?.synced_at ?? null,
+    sites: [...phone, ...added],
+  });
+}
+
+export async function putSites(req: Request, env: Env, now: number): Promise<Response> {
+  const db = env.monolith_leaderboard;
+  const computer = await authenticateComputer(req, env);
+  const body = await readJson(req);
+  if (!Array.isArray(body.domains) || body.domains.length > MAX_EXTRA_SITES) throw invalidBody();
+  const domains = [
+    ...new Set(
+      body.domains.map((d) => {
+        const domain = typeof d === "string" ? normaliseDomain(d) : null;
+        if (!domain) throw invalidBody();
+        return domain;
+      }),
+    ),
+  ];
+  if (isEnforcing(await desktopOf(db, computer.user_id), now)) throw new HttpError(409, "locked_in");
+  const placeholders = domains.map((_, i) => `?${i + 2}`).join(", ");
+  const statements = [
+    domains.length
+      ? db.prepare(`DELETE FROM extra_sites WHERE user_id = ?1 AND domain NOT IN (${placeholders})`).bind(computer.user_id, ...domains)
+      : db.prepare("DELETE FROM extra_sites WHERE user_id = ?1").bind(computer.user_id),
+    ...domains.map((d) =>
+      db.prepare("INSERT OR IGNORE INTO extra_sites (user_id, domain, added_at) VALUES (?1, ?2, ?3)").bind(computer.user_id, d, now),
+    ),
+  ];
+  await db.batch(statements);
+  return empty();
 }

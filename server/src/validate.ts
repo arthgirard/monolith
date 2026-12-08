@@ -1,6 +1,6 @@
 import { addDays, isIsoDate, utcToday } from "./dates";
 import { HttpError, invalidBody } from "./http";
-import { MAX_BLOCKED_APPS, RETENTION_DAYS, type Share } from "./types";
+import { DAY_MS, MAX_BLOCKED_APPS, RETENTION_DAYS, type Share } from "./types";
 
 /** [apps] is undefined from a client older than the blocked-apps signal, which never shares it. */
 export type ShareInput = Omit<Share, "apps"> & { apps: boolean | undefined };
@@ -133,4 +133,33 @@ export function parseSync(body: Record<string, unknown>, share: Share, now: numb
   if (body.active !== undefined && body.active !== null && typeof body.active !== "boolean") throw invalidBody();
   const active = typeof body.active === "boolean" ? body.active : null;
   return { days, streakStartedAt, apps, accruingSince, utcOffsetMinutes, active };
+}
+
+export interface DesktopBody {
+  active: boolean;
+  sessionStartedAt: number | null;
+  bypassEndsAt: number | null;
+  apps: string[];
+}
+
+const MAX_SESSION_AGE_MS = 30 * DAY_MS;
+/** A bypass lasts 15 minutes; a minute of slack for the phone's own timing. */
+const MAX_BYPASS_IN_MS = 15 * 60_000 + 60_000;
+
+/** The phone's lock state for its computers. Times come relative to the upload, like resumesInMs. */
+export function parseDesktop(body: Record<string, unknown>, now: number): DesktopBody {
+  if (typeof body.active !== "boolean") throw invalidBody();
+  const sessionAgeMs = optionalInt(body.sessionAgeMs, 0, MAX_SESSION_AGE_MS);
+  const bypassEndsInMs = optionalInt(body.bypassEndsInMs, 0, MAX_BYPASS_IN_MS);
+  if (!Array.isArray(body.apps) || body.apps.length > MAX_BLOCKED_APPS) throw invalidBody();
+  const apps = body.apps.map((a) => {
+    if (typeof a !== "string" || a.length > 255 || !PACKAGE_NAME.test(a)) throw invalidBody();
+    return a;
+  });
+  return {
+    active: body.active,
+    sessionStartedAt: sessionAgeMs === null ? null : now - sessionAgeMs,
+    bypassEndsAt: bypassEndsInMs === null ? null : now + bypassEndsInMs,
+    apps: [...new Set(apps)],
+  };
 }
