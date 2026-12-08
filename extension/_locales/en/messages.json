@@ -1,0 +1,149 @@
+{
+  "extName": {
+    "message": "Monolith",
+    "description": "The extension's name"
+  },
+  "extDescription": {
+    "message": "Closes your blocked sites on this computer while your phone is locked in.",
+    "description": "Store and extensions page description"
+  },
+  "linkTitle": {
+    "message": "Link your phone"
+  },
+  "linkBody": {
+    "message": "On your phone, open Settings, then Computers, and type the code it shows."
+  },
+  "linkExpiry": {
+    "message": "The code works for 10 minutes."
+  },
+  "linkButton": {
+    "message": "Link"
+  },
+  "linkBadCode": {
+    "message": "That code didn't work. Make a new one on your phone."
+  },
+  "linkTooMany": {
+    "message": "Your phone already has 5 computers. Unlink one there first."
+  },
+  "offline": {
+    "message": "Can't reach Monolith. Check your connection and try again."
+  },
+  "freeTitle": {
+    "message": "Ready when you are"
+  },
+  "freeBody": {
+    "message": "Lock in on your phone and these close here too."
+  },
+  "fromPhone": {
+    "message": "From your phone"
+  },
+  "addedHere": {
+    "message": "Added here"
+  },
+  "addSite": {
+    "message": "Add a site"
+  },
+  "addSitePlaceholder": {
+    "message": "site.com"
+  },
+  "addSiteInvalid": {
+    "message": "That doesn't look like a site."
+  },
+  "addSiteLimit": {
+    "message": "That's 50 sites, the most there can be."
+  },
+  "noPhoneSites": {
+    "message": "Block an app on your phone and its site shows up here."
+  },
+  "removeSite": {
+    "message": "Remove $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Locked in"
+  },
+  "lockedBody": {
+    "message": "$TIME$ on your phone. These stay closed until you unlock.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Closed now"
+  },
+  "unlockHint": {
+    "message": "Tap your tag to unlock"
+  },
+  "quietPhoneBody": {
+    "message": "Your phone hasn't checked in for $TIME$. Staying locked until it does.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Unlocked on your phone? Open Monolith there so it can catch up."
+  },
+  "phoneGone": {
+    "message": "Your phone hasn't checked in for 2 days."
+  },
+  "hostAccess": {
+    "message": "Monolith needs access to sites to close them."
+  },
+  "hostAccessButton": {
+    "message": "Allow"
+  },
+  "blockCanWait": {
+    "message": "can wait. You're locked in on your phone.",
+    "description": "Follows the site's name, as in: Instagram can wait."
+  },
+  "blockLockedIn": {
+    "message": "Locked in"
+  },
+  "blockHeldOff": {
+    "message": "Held off today"
+  },
+  "blockClose": {
+    "message": "Close tab"
+  },
+  "durationHM": {
+    "message": "$H$h $M$m",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$h",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$m",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Add"
+  }
+}
