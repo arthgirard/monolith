@@ -30,12 +30,14 @@ Thumbs.db
 .env.*
 .dev.vars
 
-# Node (root only; server keeps its own)
+# Node (root only; server and extension keep their own)
 package.json
 package-lock.json
 node_modules/
 !server/package.json
 !server/package-lock.json
+!extension/package.json
+!extension/package-lock.json
 
 # Python
 __pycache__/
