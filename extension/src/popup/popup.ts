@@ -2,7 +2,7 @@ import type { Message, Snapshot } from "../background";
 import { fetchAsDataUrl, iconFor } from "../favicon";
 import { normaliseDomain } from "../sites";
 import { onAdd, onRemove, type Change } from "../sitelist";
-import { isEnforcing, viewFor, type RemoteState, type Site, type View } from "../state";
+import { canEdit, isEnforcing, viewFor, type RemoteState, type Site, type View } from "../state";
 import { h, nodes, svg } from "../ui/dom";
 import { clock, duration, splitMono, t } from "../ui/i18n";
 import { letterTile, markSvg, sceneSvg } from "../ui/scene";
@@ -188,7 +188,10 @@ function unlinkBlock(): HTMLElement {
 function renderFree(state: RemoteState | null, view: View) {
   drawScene(false);
   const sites = state?.sites ?? [];
-  const form = adding
+  const editable = canEdit(view);
+  const form = !editable
+    ? null
+    : adding
     ? h(
         "form",
         { class: "addform", id: "addform" },
@@ -202,11 +205,11 @@ function renderFree(state: RemoteState | null, view: View) {
       h("div", { class: "sub" }, t("freeBody")),
       view === "phone-gone" ? h("div", { class: "sub", style: "margin-top:6px" }, t("phoneGone")) : null,
       h("div", { class: "lbl" }, t("freeList")),
-      h("div", { class: "list" }, ...sites.map((s) => row(s, true)), form),
+      h("div", { class: "list" }, ...sites.map((s) => row(s, editable)), form),
       sites.length ? null : h("div", { class: "sub", style: "font-size:12px;margin-top:8px" }, t("noPhoneSites")),
       error ? h("div", { class: "error" }, error === "limit" ? t("addSiteLimit") : errorText(error)) : null,
       h("div", { id: "access" }),
-      unlinkBlock(),
+      editable ? unlinkBlock() : null,
     ),
   );
   const add = document.getElementById("add");

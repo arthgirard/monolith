@@ -34,8 +34,7 @@ header { position: relative; height: 178px; overflow: hidden; }
 .it small { display: block; font-family: "Geist Mono", monospace; font-size: 10.5px; opacity: .5; margin-top: 2px; }
 .tag { font-size: 10.5px; opacity: .45; margin-left: 6px; font-weight: 400; }
 .fav { width: 20px; height: 20px; border-radius: 5px; flex: none; object-fit: contain; }
-.night .tag { font-size: 10.5px; opacity: .45; margin-left: 6px; font-weight: 400; }
-.fav { filter: grayscale(1) brightness(1.1); opacity: .55; }
+.night .fav { filter: grayscale(1) brightness(1.1); opacity: .55; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .x { opacity: .35; font-size: 16px; width: 28px; height: 28px; border-radius: 8px; }
 .x:hover { opacity: .7; background: rgba(27, 29, 35, .06); }

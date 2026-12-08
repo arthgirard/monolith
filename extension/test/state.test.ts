@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEnforcing, viewFor, type RemoteState } from "../src/state";
+import { canEdit, isEnforcing, viewFor, type RemoteState } from "../src/state";
 
 const now = 1_800_000_000_000;
 const H = 3600_000;
@@ -28,4 +28,11 @@ describe("viewFor", () => {
   it("phone gone after 48 hours", () =>
     expect(viewFor({ ...base, phoneSyncedAt: now - 49 * H }, true, now)).toBe("phone-gone"));
   it("free during a bypass", () => expect(viewFor({ ...base, bypassEndsAt: now + 60_000 }, true, now)).toBe("free"));
+});
+
+describe("canEdit", () => {
+  it("only the free view edits the list or unlinks: the server refuses both while the phone is locked in, even gone quiet", () => {
+    expect(canEdit("free")).toBe(true);
+    for (const view of ["phone-gone", "locked", "locked-quiet-phone", "unlinked"] as const) expect(canEdit(view), view).toBe(false);
+  });
 });

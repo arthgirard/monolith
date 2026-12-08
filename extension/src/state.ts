@@ -41,3 +41,8 @@ export function viewFor(s: RemoteState | null, linked: boolean, now: number): Vi
   if (s.active && s.phoneSyncedAt !== null && phoneSilence(s, now) > PHONE_GONE_MS) return "phone-gone";
   return "free";
 }
+
+/** Whether the popup may change the list or unlink. A phone gone quiet still counts as locked in on the server. */
+export function canEdit(view: View): boolean {
+  return view === "free";
+}
