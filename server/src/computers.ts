@@ -112,6 +112,8 @@ export async function linkComputer(req: Request, env: Env, now: number): Promise
   if (body.forced !== undefined && typeof body.forced !== "boolean") throw invalidBody();
   const code = normalizeLinkCode(body.code);
   if (!code) throw new HttpError(404, "bad_code");
+  const reviewCode = env.REVIEW_CODE ? normalizeLinkCode(env.REVIEW_CODE) : null;
+  if (reviewCode && code === reviewCode) return linkReviewer(db, browser, os, body.forced === true, now);
 
   const row = await db
     .prepare("SELECT user_id, expires_at FROM link_codes WHERE code_hash = ?1")
@@ -133,6 +135,42 @@ export async function linkComputer(req: Request, env: Env, now: number): Promise
     )
     .bind(computerId, row.user_id, await sha256Hex(token), computerName(browser, os), body.forced === true ? 1 : 0, now, await sha256Hex(uninstallSecret))
     .run();
+  return json({ token, computerId, uninstallSecret }, 201);
+}
+
+/** The store reviewers' demo account: nobody holds its token, so no phone can sign in as it. */
+const REVIEW_USER_ID = "review";
+const REVIEW_APPS = ["com.instagram.android", "com.google.android.youtube", "com.zhiliaoapp.musically"];
+const REVIEW_SESSION_MS = 72 * 60_000;
+const REVIEW_KEEP_MS = 7 * 24 * 60 * 60_000;
+
+/**
+ * Links a reviewer's browser to the demo account, locked in with a few sites. The code can be used
+ * any number of times; demo computers silent for a week are cleared so the account doesn't grow.
+ */
+async function linkReviewer(db: D1Database, browser: string, os: string, forced: boolean, now: number): Promise<Response> {
+  const computerId = crypto.randomUUID();
+  const token = newToken();
+  const uninstallSecret = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  await db.batch([
+    db
+      .prepare("INSERT OR IGNORE INTO users (id, token_hash, display_name, created_at) VALUES (?1, ?2, 'Review', ?3)")
+      .bind(REVIEW_USER_ID, await sha256Hex(newToken()), now),
+    db
+      .prepare(
+        `INSERT INTO desktop (user_id, active, session_started_at, bypass_ends_at, apps, synced_at) VALUES (?1, 1, ?2, NULL, ?3, ?4)
+         ON CONFLICT (user_id) DO UPDATE SET active = 1, session_started_at = excluded.session_started_at,
+           bypass_ends_at = NULL, apps = excluded.apps, synced_at = excluded.synced_at`,
+      )
+      .bind(REVIEW_USER_ID, now - REVIEW_SESSION_MS, JSON.stringify(REVIEW_APPS), now),
+    db.prepare("DELETE FROM computers WHERE user_id = ?1 AND last_seen_at < ?2").bind(REVIEW_USER_ID, now - REVIEW_KEEP_MS),
+    db
+      .prepare(
+        `INSERT INTO computers (id, user_id, token_hash, name, forced, created_at, last_seen_at, bye_hash)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)`,
+      )
+      .bind(computerId, REVIEW_USER_ID, await sha256Hex(token), computerName(browser, os), forced ? 1 : 0, now, await sha256Hex(uninstallSecret)),
+  ]);
   return json({ token, computerId, uninstallSecret }, 201);
 }
 
@@ -193,6 +231,10 @@ export async function computerState(req: Request, env: Env, now: number): Promis
   const computer = await authenticateComputer(req, env);
   if (now - computer.last_seen_at >= CHECK_IN_WRITE_MS || computer.asleep_at !== null) {
     await db.prepare("UPDATE computers SET last_seen_at = ?2, asleep_at = NULL WHERE id = ?1").bind(computer.id, now).run();
+  }
+  // The demo phone never goes quiet: a reviewer should see the locked-in popup, not a warning.
+  if (computer.user_id === REVIEW_USER_ID) {
+    await db.prepare("UPDATE desktop SET synced_at = ?2 WHERE user_id = ?1").bind(REVIEW_USER_ID, now).run();
   }
   const desktop = await desktopOf(db, computer.user_id);
   const extras = await db

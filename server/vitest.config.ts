@@ -15,6 +15,7 @@ export default defineWorkersConfig(async () => {
               TEST_MIGRATIONS: migrations,
               CHROME_STORE_URL: "https://chrome.example/monolith",
               FIREFOX_STORE_URL: "https://addons.example/monolith",
+              REVIEW_CODE: "REVW2345",
             },
           },
         },

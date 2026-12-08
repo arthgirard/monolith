@@ -3,6 +3,8 @@ export interface Env {
   /** Store listings for the browser extension; empty until they exist. */
   CHROME_STORE_URL: string;
   FIREFOX_STORE_URL: string;
+  /** A fixed link code for store reviewers, who have no phone: links to a demo account. Unset: none. */
+  REVIEW_CODE?: string;
 }
 
 export interface Share {
