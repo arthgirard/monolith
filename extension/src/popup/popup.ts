@@ -2,7 +2,8 @@ import type { Message, Snapshot } from "../background";
 import { fetchAsDataUrl, iconFor } from "../favicon";
 import { normaliseDomain } from "../sites";
 import { isEnforcing, viewFor, type RemoteState, type Site, type View } from "../state";
-import { clock, duration, escapeHtml, t, withMono } from "../ui/i18n";
+import { h, nodes, svg } from "../ui/dom";
+import { clock, duration, splitMono, t } from "../ui/i18n";
 import { letterTile, markSvg, sceneSvg } from "../ui/scene";
 
 const MAX_EXTRA_SITES = 50;
@@ -41,22 +42,26 @@ function drawScene(night: boolean) {
   if (drawnScene === key) return;
   drawnScene = key;
   pop.className = key;
-  sceneEl.innerHTML = sceneSvg({ sky: key, lit: night, viewBox: "-61.5 2 223 124" });
+  sceneEl.replaceChildren(svg(sceneSvg({ sky: key, lit: night, viewBox: "-61.5 2 223 124" })));
   const ink = night ? "#F3EFE6" : "#1B1D23";
-  lockup.innerHTML = `${markSvg(ink, ink, 12)}<span>monolith</span>`;
+  lockup.replaceChildren(svg(markSvg(ink, ink, 12)), h("span", {}, "monolith"));
 }
 
-function row(site: Site, removable: boolean): string {
-  const name = escapeHtml(site.name);
-  const domain = site.name === site.domain ? "" : `<small>${escapeHtml(site.domain)}</small>`;
-  const remove = removable
-    ? `<button class="x" data-remove="${escapeHtml(site.domain)}" aria-label="${escapeHtml(t("removeSite", site.domain))}">×</button>`
-    : "";
-  return `<div class="it"><div class="w"><img class="fav" data-icon="${escapeHtml(site.domain)}" alt=""><div>${name}${domain}</div></div>${remove}</div>`;
+function row(site: Site, removable: boolean): HTMLElement {
+  const label = h("div", {}, site.name, site.name === site.domain ? null : h("small", {}, site.domain));
+  const icon = h("img", { class: "fav", "data-icon": site.domain, alt: "" });
+  const remove = removable ? h("button", { class: "x", "data-remove": site.domain, "aria-label": t("removeSite", site.domain) }, "×") : null;
+  return h("div", { class: "it" }, h("div", { class: "w" }, icon, label), remove);
 }
 
-function list(sites: Site[], removable: boolean): string {
-  return `<div class="list">${sites.map((s) => row(s, removable)).join("")}</div>`;
+function list(sites: Site[], removable: boolean): HTMLElement {
+  return h("div", { class: "list" }, ...sites.map((s) => row(s, removable)));
+}
+
+/** A translated sentence with its number in mono. */
+function withMono(text: string, part: string): (Node | string)[] {
+  const { before, mono, after } = splitMono(text, part);
+  return mono === null ? [before] : [before, h("span", { class: "mono" }, mono), after];
 }
 
 async function fillIcons(enforcing: boolean) {
@@ -85,25 +90,35 @@ async function fillIcons(enforcing: boolean) {
   }
 }
 
-async function hostAccessLine(): Promise<string> {
-  if (isChrome) return "";
+async function hostAccessLine(): Promise<HTMLElement | null> {
+  if (isChrome) return null;
   const ok = await chrome.permissions.contains({ origins: ["<all_urls>"] });
-  return ok ? "" : `<div class="access"><span>${escapeHtml(t("hostAccess"))}</span><button id="allow">${escapeHtml(t("hostAccessButton"))}</button></div>`;
+  return ok ? null : h("div", { class: "access" }, h("span", {}, t("hostAccess")), h("button", { id: "allow" }, t("hostAccessButton")));
 }
 
 function renderLink(code = "") {
   drawScene(false);
-  const chars = code.padEnd(8).split("");
-  const boxes = chars
-    .map((c, i) => `${i === 4 ? "<i></i>" : ""}<span class="${c === " " ? "e" : ""}${i === code.length ? " at" : ""}">${escapeHtml(c.trim())}</span>`)
-    .join("");
-  body.innerHTML = `
-    <div class="title">${escapeHtml(t("linkTitle"))}</div>
-    <div class="sub">${escapeHtml(t("linkBody"))}</div>
-    <label class="codebox">${boxes}<input id="code" autocomplete="off" spellcheck="false" maxlength="12" value="${escapeHtml(code)}" aria-label="${escapeHtml(t("linkTitle"))}"></label>
-    <div class="quiet" style="margin-top:0">${escapeHtml(t("linkExpiry"))}</div>
-    <button id="link" class="btn dark" style="margin-top:22px" ${code.length === 8 ? "" : "disabled"}>${escapeHtml(t("linkButton"))}</button>
-    ${error ? `<div class="error">${escapeHtml(errorText(error))}</div>` : ""}`;
+  const boxes: Node[] = [];
+  code.padEnd(8).split("").forEach((c, i) => {
+    if (i === 4) boxes.push(h("i"));
+    const cls = [c === " " ? "e" : "", i === code.length ? "at" : ""].filter(Boolean).join(" ");
+    boxes.push(h("span", { class: cls }, c.trim()));
+  });
+  body.replaceChildren(
+    ...nodes(
+      h("div", { class: "title" }, t("linkTitle")),
+      h("div", { class: "sub" }, t("linkBody")),
+      h(
+        "label",
+        { class: "codebox" },
+        ...boxes,
+        h("input", { id: "code", autocomplete: "off", spellcheck: "false", maxlength: "12", value: code, "aria-label": t("linkTitle") }),
+      ),
+      h("div", { class: "quiet", style: "margin-top:0" }, t("linkExpiry")),
+      h("button", { id: "link", class: "btn dark", style: "margin-top:22px", disabled: code.length !== 8 }, t("linkButton")),
+      error ? h("div", { class: "error" }, errorText(error)) : null,
+    ),
+  );
   const input = document.getElementById("code") as HTMLInputElement;
   input.focus();
   input.setSelectionRange(code.length, code.length);
@@ -149,18 +164,26 @@ function renderFree(state: RemoteState | null, view: View) {
   const phone = state?.sites.filter((s) => s.from === "phone") ?? [];
   const extras = extrasOf(state);
   const form = adding
-    ? `<form class="addform" id="addform"><input id="site" placeholder="${escapeHtml(t("addSitePlaceholder"))}" autocomplete="off" spellcheck="false"><button>${escapeHtml(t("addSiteButton"))}</button></form>`
-    : `<button class="add" id="add">+ ${escapeHtml(t("addSite"))}</button>`;
-  body.innerHTML = `
-    <div class="title">${escapeHtml(t("freeTitle"))}</div>
-    <div class="sub">${escapeHtml(t("freeBody"))}</div>
-    ${view === "phone-gone" ? `<div class="sub" style="margin-top:6px">${escapeHtml(t("phoneGone"))}</div>` : ""}
-    <div class="lbl">${escapeHtml(t("fromPhone"))}</div>
-    ${phone.length ? list(phone, false) : `<div class="sub" style="font-size:12px">${escapeHtml(t("noPhoneSites"))}</div>`}
-    <div class="lbl">${escapeHtml(t("addedHere"))}</div>
-    <div class="list">${extras.map((s) => row(s, true)).join("")}${form}</div>
-    ${error ? `<div class="error">${escapeHtml(error === "limit" ? t("addSiteLimit") : errorText(error))}</div>` : ""}
-    <div id="access"></div>`;
+    ? h(
+        "form",
+        { class: "addform", id: "addform" },
+        h("input", { id: "site", placeholder: t("addSitePlaceholder"), autocomplete: "off", spellcheck: "false" }),
+        h("button", {}, t("addSiteButton")),
+      )
+    : h("button", { class: "add", id: "add" }, `+ ${t("addSite")}`);
+  body.replaceChildren(
+    ...nodes(
+      h("div", { class: "title" }, t("freeTitle")),
+      h("div", { class: "sub" }, t("freeBody")),
+      view === "phone-gone" ? h("div", { class: "sub", style: "margin-top:6px" }, t("phoneGone")) : null,
+      h("div", { class: "lbl" }, t("fromPhone")),
+      phone.length ? list(phone, false) : h("div", { class: "sub", style: "font-size:12px" }, t("noPhoneSites")),
+      h("div", { class: "lbl" }, t("addedHere")),
+      h("div", { class: "list" }, ...extras.map((s) => row(s, true)), form),
+      error ? h("div", { class: "error" }, error === "limit" ? t("addSiteLimit") : errorText(error)) : null,
+      h("div", { id: "access" }),
+    ),
+  );
   const add = document.getElementById("add");
   if (add) add.onclick = () => ((adding = true), (error = null), void render());
   const formEl = document.getElementById("addform") as HTMLFormElement | null;
@@ -190,8 +213,8 @@ function renderFree(state: RemoteState | null, view: View) {
   }
 }
 
-function lockedSub(state: RemoteState, view: View, now: number): { sub: string; hint: string } {
-  let sub: string;
+function lockedSub(state: RemoteState, view: View, now: number): { sub: (Node | string)[]; hint: string } {
+  let sub: (Node | string)[];
   let hint: string;
   if (view === "locked-quiet-phone") {
     const silent = duration(now - (state.phoneSyncedAt ?? now));
@@ -208,13 +231,16 @@ function lockedSub(state: RemoteState, view: View, now: number): { sub: string; 
 function renderLocked(state: RemoteState, view: View, now: number) {
   drawScene(true);
   const { sub, hint } = lockedSub(state, view, now);
-  body.innerHTML = `
-    <div class="title">${escapeHtml(t("lockedTitle"))}</div>
-    <div class="sub" id="sub">${sub}</div>
-    <div class="lbl">${escapeHtml(t("closedNow"))}</div>
-    ${list(state.sites, false)}
-    <div class="quiet">${escapeHtml(hint)}</div>
-    <div id="access"></div>`;
+  body.replaceChildren(
+    ...nodes(
+      h("div", { class: "title" }, t("lockedTitle")),
+      h("div", { class: "sub", id: "sub" }, ...sub),
+      h("div", { class: "lbl" }, t("closedNow")),
+      list(state.sites, false),
+      h("div", { class: "quiet" }, hint),
+      h("div", { id: "access" }),
+    ),
+  );
 }
 
 async function render() {
@@ -226,7 +252,8 @@ async function render() {
   else renderFree(state, view);
   const access = document.getElementById("access");
   if (access) {
-    access.innerHTML = await hostAccessLine();
+    const line = await hostAccessLine();
+    access.replaceChildren(...(line ? [line] : []));
     const allow = document.getElementById("allow");
     if (allow) allow.onclick = () => void chrome.permissions.request({ origins: ["<all_urls>"] }).then(() => render());
   }
@@ -244,7 +271,7 @@ async function start() {
     const now = Date.now();
     const view = viewFor(snap.state, snap.linked, now);
     const sub = document.getElementById("sub");
-    if (view === "locked" && snap.state && sub) sub.innerHTML = lockedSub(snap.state, view, now).sub;
+    if (view === "locked" && snap.state && sub) sub.replaceChildren(...lockedSub(snap.state, view, now).sub);
   }, 1000);
 }
 

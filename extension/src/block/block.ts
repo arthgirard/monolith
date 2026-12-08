@@ -1,5 +1,6 @@
 import type { Message, Snapshot } from "../background";
 import { isEnforcing, type RemoteState } from "../state";
+import { h, svg } from "../ui/dom";
 import { duration, t } from "../ui/i18n";
 import { markSvg, sceneSvg } from "../ui/scene";
 
@@ -21,7 +22,7 @@ function layout() {
   document.body.classList.toggle("narrow", narrow);
   // viewBox x0 -20 (wide) or -110 (narrow), y0 -4, 320 x 182, sliced to fill.
   const x0 = narrow ? -110 : -20;
-  el("scene").innerHTML = sceneSvg({ sky: "night", lit: true, viewBox: `${x0} -4 320 182` });
+  el("scene").replaceChildren(svg(sceneSvg({ sky: "night", lit: true, viewBox: `${x0} -4 320 182` })));
   const scale = Math.max(w / 320, h / 182);
   const toX = (x: number) => w / 2 + (x - (x0 + 160)) * scale;
   const toY = (y: number) => h / 2 + (y - 87) * scale;
@@ -55,7 +56,7 @@ function leaveIfOpen() {
 
 async function start() {
   document.documentElement.lang = chrome.i18n.getUILanguage();
-  el("lockup").innerHTML = `${markSvg("#F3EFE6", "#F3EFE6", 12)}<span>monolith</span>`;
+  el("lockup").replaceChildren(svg(markSvg("#F3EFE6", "#F3EFE6", 12)), h("span", {}, "monolith"));
   el("sub").textContent = t("blockCanWait");
   el("lockedLabel").textContent = t("blockLockedIn");
   el("heldLabel").textContent = t("blockHeldOff");

@@ -20,13 +20,9 @@ export function clock(ms: number): string {
   return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
-export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
-
-/** [text] with [part] wrapped in a mono span, for a number inside a translated sentence. */
-export function withMono(text: string, part: string): string {
+/** [text] split around [part], so a number inside a translated sentence can be set in mono. */
+export function splitMono(text: string, part: string): { before: string; mono: string | null; after: string } {
   const i = text.indexOf(part);
-  if (i < 0) return escapeHtml(text);
-  return `${escapeHtml(text.slice(0, i))}<span class="mono">${escapeHtml(part)}</span>${escapeHtml(text.slice(i + part.length))}`;
+  if (i < 0) return { before: text, mono: null, after: "" };
+  return { before: text.slice(0, i), mono: part, after: text.slice(i + part.length) };
 }
