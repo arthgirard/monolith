@@ -34,6 +34,19 @@ import com.monolith.app.ui.components.QuietLink
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import com.monolith.app.ui.components.glass.SceneScaffold
 
+/**
+ * Goes back the first time only. After an unlink, the refresh empties the row and the call
+ * returns; both mean "done", and two pops would skip past the list.
+ */
+class LeaveOnce(private val onBack: () -> Unit) {
+    private var left = false
+    operator fun invoke() {
+        if (left) return
+        left = true
+        onBack()
+    }
+}
+
 /** One computer: how it's doing, and the quiet way to let it go once you're unlocked. */
 @Composable
 fun ComputerDetailScreen(
@@ -46,6 +59,7 @@ fun ComputerDetailScreen(
     var confirming by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val leave = remember(onBack) { LeaveOnce(onBack) }
 
     LaunchedEffect(Unit) {
         viewModel.errors.collect { error ->
@@ -60,13 +74,13 @@ fun ComputerDetailScreen(
 
     // Gone (unlinked elsewhere, or just now): nothing left to show.
     LaunchedEffect(row == null, state.loaded) {
-        if (state.loaded && row == null) onBack()
+        if (state.loaded && row == null) leave()
     }
     if (row == null) return
 
     SceneScaffold(
         title = row.name,
-        onBack = onBack,
+        onBack = { leave() },
         subtitle = statusLine(row, state.now),
         snackbarHost = { MonolithSnackbarHost(snackbarHostState) },
     ) {
@@ -106,7 +120,7 @@ fun ComputerDetailScreen(
             title = { Text(row.name) },
             text = { Text(stringResource(R.string.computer_unlink_confirm, row.name)) },
             confirmButton = {
-                TextButton(onClick = { confirming = false; viewModel.unlink(id, onDone = onBack) }) {
+                TextButton(onClick = { confirming = false; viewModel.unlink(id, onDone = { leave() }) }) {
                     Text(stringResource(R.string.computer_unlink_cta))
                 }
             },

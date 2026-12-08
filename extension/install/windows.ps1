@@ -46,7 +46,9 @@ foreach ($b in $chromium) {
 $ff = "HKLM:\SOFTWARE\Policies\Mozilla\Firefox"
 $settings = @{}
 if ((Test-Path $ff) -and (Get-ItemProperty $ff).ExtensionSettings) {
-  $settings = (Get-ItemProperty $ff).ExtensionSettings | ConvertFrom-Json -AsHashtable
+  # Windows PowerShell 5.1 parses JSON only into objects: copy their entries into the hashtable by hand.
+  $parsed = (Get-ItemProperty $ff).ExtensionSettings | ConvertFrom-Json
+  foreach ($entry in $parsed.PSObject.Properties) { $settings[$entry.Name] = $entry.Value }
 }
 if ($Uninstall) {
   $settings.Remove($GeckoId)
