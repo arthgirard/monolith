@@ -14,6 +14,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 /**
@@ -21,7 +22,8 @@ import java.util.concurrent.TimeUnit
  * on the board. LeaderboardSyncer only uploads on a change, and a coroutine delay can't stand in:
  * its clock stops in deep sleep, where an idle phone spends most of its time, and Doze cuts the
  * network besides. WorkManager runs in Doze's maintenance windows and survives reboots, so even
- * a late run lands well inside the board's 48 h window.
+ * a late run lands well inside the board's 48 h window. Linked computers ride along: while the
+ * phone is locked in, they stop trusting it 48 h after its last upload too.
  */
 class LeaderboardHeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -29,12 +31,17 @@ class LeaderboardHeartbeatWorker(context: Context, params: WorkerParameters) : C
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun leaderboardSyncer(): LeaderboardSyncer
+        fun desktopSyncer(): DesktopSyncer
     }
 
     override suspend fun doWork(): Result {
-        val syncer = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).leaderboardSyncer()
+        val deps = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        val syncer = deps.leaderboardSyncer()
         return try {
-            if (syncer.syncNow()) Result.success() else Result.retry()
+            // Both, even when one fails: a board outage must not leave the computers in doubt.
+            val board = !syncer.observeJoined().first() || syncer.syncNow()
+            val desktop = deps.desktopSyncer().pushNow()
+            if (board && desktop) Result.success() else Result.retry()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -48,10 +55,10 @@ class LeaderboardHeartbeatWorker(context: Context, params: WorkerParameters) : C
         private const val WORK_NAME = "leaderboard_heartbeat"
         private const val INTERVAL_HOURS = 6L
 
-        /** Runs the heartbeat while [joined], and stops it otherwise. Both are idempotent. */
-        fun apply(context: Context, joined: Boolean) {
+        /** Runs the heartbeat while [needed], and stops it otherwise. Both are idempotent. */
+        fun apply(context: Context, needed: Boolean) {
             val workManager = WorkManager.getInstance(context)
-            if (!joined) {
+            if (!needed) {
                 workManager.cancelUniqueWork(WORK_NAME)
                 return
             }
