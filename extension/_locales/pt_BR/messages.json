@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Fecha seus sites bloqueados neste computador enquanto o celular está bloqueado."
+  },
+  "linkTitle": {
+    "message": "Conecte seu celular"
+  },
+  "linkBody": {
+    "message": "No celular, abra Configurações, depois Computadores, e digite o código que aparece."
+  },
+  "linkExpiry": {
+    "message": "O código vale por 10 minutos."
+  },
+  "linkButton": {
+    "message": "Conectar"
+  },
+  "linkBadCode": {
+    "message": "Esse código não funcionou. Gere um novo no celular."
+  },
+  "linkTooMany": {
+    "message": "Seu celular já tem 5 computadores. Desconecte um lá primeiro."
+  },
+  "offline": {
+    "message": "Não foi possível falar com o Monolith. Confira sua conexão e tente de novo."
+  },
+  "freeTitle": {
+    "message": "Quando você quiser"
+  },
+  "freeBody": {
+    "message": "Bloqueie o celular e estes sites fecham aqui também."
+  },
+  "fromPhone": {
+    "message": "Do seu celular"
+  },
+  "addedHere": {
+    "message": "Adicionados aqui"
+  },
+  "addSite": {
+    "message": "Adicionar um site"
+  },
+  "addSitePlaceholder": {
+    "message": "site.com.br"
+  },
+  "addSiteInvalid": {
+    "message": "Isso não parece um site."
+  },
+  "addSiteLimit": {
+    "message": "São 50 sites, o máximo."
+  },
+  "noPhoneSites": {
+    "message": "Bloqueie um app no celular e o site dele aparece aqui."
+  },
+  "removeSite": {
+    "message": "Remover $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Focado"
+  },
+  "lockedBody": {
+    "message": "$TIME$ no celular. Estes sites ficam fechados até você desbloquear.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Fechados agora"
+  },
+  "unlockHint": {
+    "message": "Aproxime a tag para desbloquear"
+  },
+  "quietPhoneBody": {
+    "message": "Seu celular não dá sinal há $TIME$. Tudo continua fechado até ele dar.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Desbloqueou no celular? Abra o Monolith lá para ele atualizar."
+  },
+  "phoneGone": {
+    "message": "Seu celular não dá sinal há 2 dias."
+  },
+  "hostAccess": {
+    "message": "O Monolith precisa de acesso aos sites para fechá-los."
+  },
+  "hostAccessButton": {
+    "message": "Permitir"
+  },
+  "blockCanWait": {
+    "message": "pode esperar. Seu celular está bloqueado."
+  },
+  "blockLockedIn": {
+    "message": "Focado"
+  },
+  "blockHeldOff": {
+    "message": "Evitado hoje"
+  },
+  "blockClose": {
+    "message": "Fechar aba"
+  },
+  "durationHM": {
+    "message": "$H$ h $M$ min",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ h",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ min",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Adicionar"
+  }
+}

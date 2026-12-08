@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Sluit uw geblokkeerde sites op deze computer zolang uw telefoon vergrendeld is."
+  },
+  "linkTitle": {
+    "message": "Koppel uw telefoon"
+  },
+  "linkBody": {
+    "message": "Open op uw telefoon Instellingen, dan Computers, en typ de code die verschijnt."
+  },
+  "linkExpiry": {
+    "message": "De code werkt 10 minuten."
+  },
+  "linkButton": {
+    "message": "Koppelen"
+  },
+  "linkBadCode": {
+    "message": "Die code werkte niet. Maak een nieuwe op uw telefoon."
+  },
+  "linkTooMany": {
+    "message": "Uw telefoon heeft al 5 computers. Ontkoppel er daar eerst een."
+  },
+  "offline": {
+    "message": "Monolith is niet bereikbaar. Controleer uw verbinding en probeer het opnieuw."
+  },
+  "freeTitle": {
+    "message": "Klaar wanneer u het bent"
+  },
+  "freeBody": {
+    "message": "Vergrendel uw telefoon en deze sites sluiten hier ook."
+  },
+  "fromPhone": {
+    "message": "Van uw telefoon"
+  },
+  "addedHere": {
+    "message": "Hier toegevoegd"
+  },
+  "addSite": {
+    "message": "Site toevoegen"
+  },
+  "addSitePlaceholder": {
+    "message": "site.nl"
+  },
+  "addSiteInvalid": {
+    "message": "Dat lijkt geen site."
+  },
+  "addSiteLimit": {
+    "message": "Dat zijn 50 sites, het maximum."
+  },
+  "noPhoneSites": {
+    "message": "Blokkeer een app op uw telefoon en de site verschijnt hier."
+  },
+  "removeSite": {
+    "message": "$SITE$ verwijderen",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Gefocust"
+  },
+  "lockedBody": {
+    "message": "$TIME$ op uw telefoon. Deze sites blijven dicht tot u ontgrendelt.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Nu gesloten"
+  },
+  "unlockHint": {
+    "message": "Houd uw tag ertegen om te ontgrendelen"
+  },
+  "quietPhoneBody": {
+    "message": "Uw telefoon heeft al $TIME$ niets laten horen. Alles blijft dicht tot dat wel gebeurt.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Ontgrendeld op uw telefoon? Open Monolith daar zodat hij bijwerkt."
+  },
+  "phoneGone": {
+    "message": "Uw telefoon heeft al 2 dagen niets laten horen."
+  },
+  "hostAccess": {
+    "message": "Monolith heeft toegang tot sites nodig om ze te sluiten."
+  },
+  "hostAccessButton": {
+    "message": "Toestaan"
+  },
+  "blockCanWait": {
+    "message": "kan wachten. Uw telefoon is vergrendeld."
+  },
+  "blockLockedIn": {
+    "message": "Gefocust"
+  },
+  "blockHeldOff": {
+    "message": "Vandaag weerstaan"
+  },
+  "blockClose": {
+    "message": "Tabblad sluiten"
+  },
+  "durationHM": {
+    "message": "$H$ u $M$ min",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ u",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ min",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Toevoegen"
+  }
+}

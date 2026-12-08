@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Cierra sus sitios bloqueados en este ordenador mientras su teléfono está bloqueado."
+  },
+  "linkTitle": {
+    "message": "Vincule su teléfono"
+  },
+  "linkBody": {
+    "message": "En su teléfono, abra Ajustes, luego Ordenadores, y escriba el código que aparece."
+  },
+  "linkExpiry": {
+    "message": "El código vale 10 minutos."
+  },
+  "linkButton": {
+    "message": "Vincular"
+  },
+  "linkBadCode": {
+    "message": "Ese código no ha funcionado. Cree uno nuevo en su teléfono."
+  },
+  "linkTooMany": {
+    "message": "Su teléfono ya tiene 5 ordenadores. Desvincule uno allí primero."
+  },
+  "offline": {
+    "message": "No se puede contactar con Monolith. Revise su conexión e inténtelo de nuevo."
+  },
+  "freeTitle": {
+    "message": "Cuando quieras"
+  },
+  "freeBody": {
+    "message": "Bloquee su teléfono y estos sitios se cerrarán aquí también."
+  },
+  "fromPhone": {
+    "message": "De su teléfono"
+  },
+  "addedHere": {
+    "message": "Añadidos aquí"
+  },
+  "addSite": {
+    "message": "Añadir un sitio"
+  },
+  "addSitePlaceholder": {
+    "message": "sitio.com"
+  },
+  "addSiteInvalid": {
+    "message": "Eso no parece un sitio."
+  },
+  "addSiteLimit": {
+    "message": "Son 50 sitios, el máximo."
+  },
+  "noPhoneSites": {
+    "message": "Bloquee una app en su teléfono y su sitio aparecerá aquí."
+  },
+  "removeSite": {
+    "message": "Quitar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Concentrado"
+  },
+  "lockedBody": {
+    "message": "$TIME$ en su teléfono. Estos sitios siguen cerrados hasta que desbloquee.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Cerrados ahora"
+  },
+  "unlockHint": {
+    "message": "Toque su etiqueta para desbloquear"
+  },
+  "quietPhoneBody": {
+    "message": "Su teléfono no da señales desde hace $TIME$. Todo sigue cerrado hasta que lo haga.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "¿Desbloqueó en su teléfono? Abra Monolith allí para que se ponga al día."
+  },
+  "phoneGone": {
+    "message": "Su teléfono no da señales desde hace 2 días."
+  },
+  "hostAccess": {
+    "message": "Monolith necesita acceso a los sitios para cerrarlos."
+  },
+  "hostAccessButton": {
+    "message": "Permitir"
+  },
+  "blockCanWait": {
+    "message": "puede esperar. Su teléfono está bloqueado."
+  },
+  "blockLockedIn": {
+    "message": "Concentrado"
+  },
+  "blockHeldOff": {
+    "message": "Evitado hoy"
+  },
+  "blockClose": {
+    "message": "Cerrar pestaña"
+  },
+  "durationHM": {
+    "message": "$H$ h $M$ min",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ h",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ min",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Añadir"
+  }
+}

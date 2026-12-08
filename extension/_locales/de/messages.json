@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Schließt deine gesperrten Seiten auf diesem Computer, solange dein Handy gesperrt ist."
+  },
+  "linkTitle": {
+    "message": "Handy verbinden"
+  },
+  "linkBody": {
+    "message": "Öffne auf dem Handy Einstellungen, dann Computer, und gib den angezeigten Code ein."
+  },
+  "linkExpiry": {
+    "message": "Der Code gilt 10 Minuten."
+  },
+  "linkButton": {
+    "message": "Verbinden"
+  },
+  "linkBadCode": {
+    "message": "Dieser Code hat nicht funktioniert. Erstelle auf dem Handy einen neuen."
+  },
+  "linkTooMany": {
+    "message": "Dein Handy hat schon 5 Computer. Entferne dort zuerst einen."
+  },
+  "offline": {
+    "message": "Monolith ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "freeTitle": {
+    "message": "Bereit, wenn du es bist"
+  },
+  "freeBody": {
+    "message": "Sperre dein Handy, dann schließen sich diese Seiten auch hier."
+  },
+  "fromPhone": {
+    "message": "Von deinem Handy"
+  },
+  "addedHere": {
+    "message": "Hier hinzugefügt"
+  },
+  "addSite": {
+    "message": "Seite hinzufügen"
+  },
+  "addSitePlaceholder": {
+    "message": "seite.de"
+  },
+  "addSiteInvalid": {
+    "message": "Das sieht nicht wie eine Seite aus."
+  },
+  "addSiteLimit": {
+    "message": "Das sind 50 Seiten, mehr geht nicht."
+  },
+  "noPhoneSites": {
+    "message": "Sperre eine App auf dem Handy, dann erscheint ihre Seite hier."
+  },
+  "removeSite": {
+    "message": "$SITE$ entfernen",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Fokussiert"
+  },
+  "lockedBody": {
+    "message": "$TIME$ auf deinem Handy. Diese Seiten bleiben zu, bis du entsperrst.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Gerade geschlossen"
+  },
+  "unlockHint": {
+    "message": "Tag antippen zum Entsperren"
+  },
+  "quietPhoneBody": {
+    "message": "Dein Handy hat sich seit $TIME$ nicht gemeldet. Alles bleibt zu, bis es das tut.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Auf dem Handy entsperrt? Öffne dort Monolith, damit es nachzieht."
+  },
+  "phoneGone": {
+    "message": "Dein Handy hat sich seit 2 Tagen nicht gemeldet."
+  },
+  "hostAccess": {
+    "message": "Monolith braucht Zugriff auf Seiten, um sie zu schließen."
+  },
+  "hostAccessButton": {
+    "message": "Erlauben"
+  },
+  "blockCanWait": {
+    "message": "kann warten. Dein Handy ist gesperrt."
+  },
+  "blockLockedIn": {
+    "message": "Fokussiert seit"
+  },
+  "blockHeldOff": {
+    "message": "Heute widerstanden"
+  },
+  "blockClose": {
+    "message": "Tab schließen"
+  },
+  "durationHM": {
+    "message": "$H$ Std. $M$ Min.",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ Std.",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ Min.",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Hinzufügen"
+  }
+}

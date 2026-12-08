@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Ferme vos sites bloqués sur cet ordinateur tant que votre téléphone est verrouillé."
+  },
+  "linkTitle": {
+    "message": "Reliez votre téléphone"
+  },
+  "linkBody": {
+    "message": "Sur votre téléphone, ouvrez Paramètres, puis Ordinateurs, et saisissez le code affiché."
+  },
+  "linkExpiry": {
+    "message": "Le code est valable 10 minutes."
+  },
+  "linkButton": {
+    "message": "Relier"
+  },
+  "linkBadCode": {
+    "message": "Ce code n'a pas marché. Créez-en un nouveau sur votre téléphone."
+  },
+  "linkTooMany": {
+    "message": "Votre téléphone a déjà 5 ordinateurs. Retirez-en un d'abord."
+  },
+  "offline": {
+    "message": "Impossible de joindre Monolith. Vérifiez votre connexion et réessayez."
+  },
+  "freeTitle": {
+    "message": "Quand vous voulez"
+  },
+  "freeBody": {
+    "message": "Verrouillez votre téléphone et ces sites se ferment ici aussi."
+  },
+  "fromPhone": {
+    "message": "Depuis votre téléphone"
+  },
+  "addedHere": {
+    "message": "Ajoutés ici"
+  },
+  "addSite": {
+    "message": "Ajouter un site"
+  },
+  "addSitePlaceholder": {
+    "message": "site.com"
+  },
+  "addSiteInvalid": {
+    "message": "Ce n'est pas une adresse de site."
+  },
+  "addSiteLimit": {
+    "message": "C'est 50 sites, le maximum."
+  },
+  "noPhoneSites": {
+    "message": "Bloquez une app sur votre téléphone et son site apparaîtra ici."
+  },
+  "removeSite": {
+    "message": "Retirer $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Concentré"
+  },
+  "lockedBody": {
+    "message": "$TIME$ sur votre téléphone. Ces sites restent fermés jusqu'au déverrouillage.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Fermés pour l'instant"
+  },
+  "unlockHint": {
+    "message": "Approchez votre tag pour déverrouiller"
+  },
+  "quietPhoneBody": {
+    "message": "Votre téléphone ne s'est pas manifesté depuis $TIME$. Tout reste fermé en attendant.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Déverrouillé sur votre téléphone ? Ouvrez Monolith dessus pour qu'il se mette à jour."
+  },
+  "phoneGone": {
+    "message": "Votre téléphone ne s'est pas manifesté depuis 2 jours."
+  },
+  "hostAccess": {
+    "message": "Monolith a besoin d'accéder aux sites pour les fermer."
+  },
+  "hostAccessButton": {
+    "message": "Autoriser"
+  },
+  "blockCanWait": {
+    "message": "peut attendre. Votre téléphone est verrouillé."
+  },
+  "blockLockedIn": {
+    "message": "Concentré depuis"
+  },
+  "blockHeldOff": {
+    "message": "Évités aujourd'hui"
+  },
+  "blockClose": {
+    "message": "Fermer l'onglet"
+  },
+  "durationHM": {
+    "message": "$H$ h $M$ min",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ h",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ min",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Ajouter"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "extName": {
+    "message": "Monolith"
+  },
+  "extDescription": {
+    "message": "Chiude i siti bloccati su questo computer mentre il telefono è bloccato."
+  },
+  "linkTitle": {
+    "message": "Colleghi il telefono"
+  },
+  "linkBody": {
+    "message": "Sul telefono apra Impostazioni, poi Computer, e scriva il codice mostrato."
+  },
+  "linkExpiry": {
+    "message": "Il codice vale 10 minuti."
+  },
+  "linkButton": {
+    "message": "Collega"
+  },
+  "linkBadCode": {
+    "message": "Quel codice non ha funzionato. Ne crei uno nuovo sul telefono."
+  },
+  "linkTooMany": {
+    "message": "Il telefono ha già 5 computer. Ne scolleghi uno prima."
+  },
+  "offline": {
+    "message": "Impossibile raggiungere Monolith. Controlli la connessione e riprovi."
+  },
+  "freeTitle": {
+    "message": "Quando vuole"
+  },
+  "freeBody": {
+    "message": "Blocchi il telefono e questi siti si chiudono anche qui."
+  },
+  "fromPhone": {
+    "message": "Dal telefono"
+  },
+  "addedHere": {
+    "message": "Aggiunti qui"
+  },
+  "addSite": {
+    "message": "Aggiungi un sito"
+  },
+  "addSitePlaceholder": {
+    "message": "sito.it"
+  },
+  "addSiteInvalid": {
+    "message": "Non sembra un sito."
+  },
+  "addSiteLimit": {
+    "message": "Sono 50 siti, il massimo."
+  },
+  "noPhoneSites": {
+    "message": "Blocchi un'app sul telefono e il suo sito comparirà qui."
+  },
+  "removeSite": {
+    "message": "Rimuovi $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "reddit.com"
+      }
+    }
+  },
+  "lockedTitle": {
+    "message": "Concentrato"
+  },
+  "lockedBody": {
+    "message": "$TIME$ sul telefono. Questi siti restano chiusi finché non sblocca.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:12:40"
+      }
+    }
+  },
+  "closedNow": {
+    "message": "Chiusi ora"
+  },
+  "unlockHint": {
+    "message": "Avvicini il tag per sbloccare"
+  },
+  "quietPhoneBody": {
+    "message": "Il telefono non si fa sentire da $TIME$. Resta tutto chiuso finché non lo fa.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "13h"
+      }
+    }
+  },
+  "quietPhoneHint": {
+    "message": "Ha sbloccato sul telefono? Apra Monolith lì per aggiornarlo."
+  },
+  "phoneGone": {
+    "message": "Il telefono non si fa sentire da 2 giorni."
+  },
+  "hostAccess": {
+    "message": "Monolith ha bisogno di accedere ai siti per chiuderli."
+  },
+  "hostAccessButton": {
+    "message": "Consenti"
+  },
+  "blockCanWait": {
+    "message": "può aspettare. Il telefono è bloccato."
+  },
+  "blockLockedIn": {
+    "message": "Concentrato"
+  },
+  "blockHeldOff": {
+    "message": "Evitato oggi"
+  },
+  "blockClose": {
+    "message": "Chiudi scheda"
+  },
+  "durationHM": {
+    "message": "$H$ h $M$ min",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      },
+      "m": {
+        "content": "$2"
+      }
+    }
+  },
+  "durationH": {
+    "message": "$H$ h",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "durationM": {
+    "message": "$M$ min",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "addSiteButton": {
+    "message": "Aggiungi"
+  }
+}

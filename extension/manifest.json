@@ -7,17 +7,58 @@
   "minimum_chrome_version": "121",
   "background": {
     "service_worker": "background.js",
-    "scripts": ["background.js"],
+    "scripts": [
+      "background.js"
+    ],
     "type": "module"
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Monolith"
+    "default_title": "Monolith",
+    "default_icon": {
+      "16": "icons/mark-unlit-16.png",
+      "32": "icons/mark-unlit-32.png",
+      "48": "icons/mark-unlit-48.png",
+      "128": "icons/mark-unlit-128.png"
+    }
   },
-  "permissions": ["declarativeNetRequestWithHostAccess", "storage", "alarms", "tabs", "idle", "favicon"],
-  "host_permissions": ["<all_urls>"],
-  "web_accessible_resources": [{ "resources": ["block/*", "fonts/*"], "matches": ["<all_urls>"] }],
+  "permissions": [
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "alarms",
+    "tabs",
+    "idle",
+    "favicon"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "block/*",
+        "fonts/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
   "browser_specific_settings": {
-    "gecko": { "id": "monolith-browser@monolith", "strict_min_version": "128.0" }
+    "gecko": {
+      "id": "monolith-browser@monolith",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/mark-lit-16.png",
+    "32": "icons/mark-lit-32.png",
+    "48": "icons/mark-lit-48.png",
+    "128": "icons/mark-lit-128.png"
   }
 }
