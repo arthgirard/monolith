@@ -23,8 +23,15 @@ internal class FakeComputersRepository(linked: Boolean) : ComputersRepository {
     override val anyLinked = MutableStateFlow(linked)
     val pushes = mutableListOf<DesktopRequest>()
     var pushResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
-    override suspend fun refresh(): LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
-    override suspend fun newCode(): LeaderboardResult<LinkCode> = LeaderboardResult.Ok(LinkCode("ABCDEFGH", 0))
+    var newCodeResult: LeaderboardResult<LinkCode> = LeaderboardResult.Ok(LinkCode("ABCDEFGH", 0))
+    var refreshCount = 0
+    var onRefresh: () -> Unit = {}
+    override suspend fun refresh(): LeaderboardResult<Unit> {
+        refreshCount++
+        onRefresh()
+        return LeaderboardResult.Ok(Unit)
+    }
+    override suspend fun newCode(): LeaderboardResult<LinkCode> = newCodeResult
     override suspend fun unlink(id: String): LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
     override suspend fun pushDesktop(request: DesktopRequest): LeaderboardResult<Unit> {
         pushes += request

@@ -18,6 +18,7 @@ import com.monolith.app.ui.appselector.AppSelectorScreen
 import com.monolith.app.ui.computers.ComputerDetailScreen
 import com.monolith.app.ui.computers.ComputersScreen
 import com.monolith.app.ui.computers.InstallForGoodScreen
+import com.monolith.app.ui.computers.LinkComputerScreen
 import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
 import com.monolith.app.ui.nfclink.NfcLinkPurpose
@@ -199,6 +200,9 @@ fun MonolithNavHost(
                 id = entry.arguments?.getString("id").orEmpty(),
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(MonolithDestination.LinkComputer.route) {
+            LinkComputerScreen(onBack = { navController.popBackStack() })
         }
         composable(MonolithDestination.InstallForGood.route) {
             InstallForGoodScreen(onBack = { navController.popBackStack() })
