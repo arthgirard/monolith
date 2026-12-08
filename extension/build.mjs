@@ -60,4 +60,15 @@ for (const [name, m] of Object.entries(targets)) {
   execFileSync("zip", ["-qr", join(out, `${name}.zip`), "."], { cwd: dir });
 }
 rmSync(staging, { recursive: true, force: true });
+
+// The install-for-good scripts, with the store ids filled in once ids.json has them.
+const ids = JSON.parse(readFileSync(join(root, "ids.json"), "utf8"));
+mkdirSync(join(out, "install"), { recursive: true });
+for (const file of ["linux.sh", "windows.ps1", "macos.mobileconfig", "README.md"]) {
+  let text = readFileSync(join(root, "install", file), "utf8");
+  if (ids.chromeId) text = text.replaceAll("__CHROME_ID__", ids.chromeId);
+  if (ids.firefoxXpiUrl) text = text.replaceAll("__FIREFOX_XPI_URL__", ids.firefoxXpiUrl);
+  writeFileSync(join(out, "install", file), text);
+}
+if (!ids.chromeId || !ids.firefoxXpiUrl) console.log("note: ids.json is empty; dist/install keeps its placeholders");
 console.log(`built dist/chrome.zip and dist/firefox.zip for ${worker}`);
