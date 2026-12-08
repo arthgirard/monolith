@@ -1,6 +1,7 @@
 import { authenticate } from "./auth";
 import { deleteBackup, getBackup, putBackup } from "./backup";
 import { board } from "./board";
+import { computerState, linkComputer, listComputers, newCode, unlinkComputer } from "./computers";
 import { createGroup, createUser, getMe, joinGroup, leaveGroup, rotateToken, updateGroup, updateMe } from "./groups";
 import { HttpError, json } from "./http";
 import { sync } from "./sync";
@@ -17,6 +18,8 @@ export const authedRoutes: Record<string, AuthedHandler> = {
   "PUT /backup": putBackup,
   "GET /backup": getBackup,
   "DELETE /backup": deleteBackup,
+  "POST /computers/code": newCode,
+  "GET /computers": listComputers,
 };
 
 /** Keyed by method plus "" for /groups/:id or "/board" for /groups/:id/board. */
@@ -27,6 +30,12 @@ export const groupRoutes: Record<string, GroupHandler> = {
 };
 
 const GROUP_PATH = /^\/groups\/([^/]+)(\/board)?$/;
+const COMPUTER_PATH = /^\/computers\/([^/]+)$/;
+
+/** Routes a linked computer calls with its own token, which authenticates itself. */
+export const computerRoutes: Record<string, (req: Request, env: Env, now: number) => Promise<Response>> = {
+  "GET /computer/state": computerState,
+};
 
 async function route(req: Request, env: Env, now: number): Promise<Response> {
   const path = new URL(req.url).pathname;
@@ -34,6 +43,20 @@ async function route(req: Request, env: Env, now: number): Promise<Response> {
   if (key === "POST /users") return createUser(req, env, now);
   if (key === "POST /groups") return createGroup(req, env, now);
   if (key === "POST /join") return joinGroup(req, env, now);
+  if (key === "POST /link") return linkComputer(req, env, now);
+  const computerRoute = computerRoutes[key];
+  if (computerRoute) return computerRoute(req, env, now);
+
+  const computerMatch = path.match(COMPUTER_PATH);
+  if (computerMatch && req.method === "DELETE") {
+    let id: string;
+    try {
+      id = decodeURIComponent(computerMatch[1]);
+    } catch {
+      throw new HttpError(404, "not_found");
+    }
+    return unlinkComputer(req, env, await authenticate(req, env), now, id);
+  }
 
   const groupMatch = path.match(GROUP_PATH);
   if (groupMatch) {

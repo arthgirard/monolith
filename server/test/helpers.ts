@@ -74,3 +74,18 @@ export async function callBytes(method: string, path: string, token: string, bod
   const bytes = new Uint8Array(await res.arrayBuffer());
   return { status: res.status, bytes, json: () => JSON.parse(new TextDecoder().decode(bytes)) };
 }
+
+export interface LinkedComputer {
+  token: string;
+  computerId: string;
+  uninstallSecret: string;
+}
+
+/** Makes a link code as the phone behind [userToken] and links a computer with it. */
+export async function linkComputer(userToken: string, browser = "Chrome", os = "Linux", forced = false): Promise<LinkedComputer> {
+  const code = await call("POST", "/computers/code", {}, userToken);
+  if (code.status !== 200) throw new Error(`code ${code.status} ${JSON.stringify(code.body)}`);
+  const res = await call("POST", "/link", { code: code.body.code, browser, os, forced });
+  if (res.status !== 201) throw new Error(`link ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body as LinkedComputer;
+}

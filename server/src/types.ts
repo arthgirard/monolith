@@ -14,6 +14,17 @@ export interface UserRow {
   display_name: string;
 }
 
+export interface ComputerRow {
+  id: string;
+  user_id: string;
+  name: string;
+  forced: number;
+  created_at: number;
+  last_seen_at: number;
+  asleep_at: number | null;
+  removed_at: number | null;
+}
+
 export interface ShareColumns {
   share_saved: number;
   share_streak: number;
