@@ -1,6 +1,6 @@
 import { api, ApiError, Unlinked } from "./api";
 import { WORKER_URL } from "./config";
-import { KEYS, link, onIdle, refresh, type Deps } from "./engine";
+import { KEYS, link, onIdle, refresh, unlink, type Deps } from "./engine";
 import { hitsToday, localDate, recordHit, type Hits } from "./hits";
 import { detectBrowser, linkOs } from "./platform";
 import { BLOCK_PAGE } from "./rules";
@@ -67,6 +67,7 @@ export type Message =
   | { type: "refresh" }
   | { type: "link"; code: string }
   | { type: "sites"; domains: string[] }
+  | { type: "unlink" }
   | { type: "hit"; domain: string };
 
 export interface Snapshot {
@@ -110,6 +111,16 @@ async function handle(message: Message): Promise<unknown> {
         if (!token) return { ok: false, error: "unlinked" };
         await api.putSites(token, message.domains);
         await queueRefresh();
+        return { ok: true, ...(await snapshot()) };
+      } catch (e) {
+        return { ok: false, error: errorCode(e) };
+      }
+    case "unlink":
+      try {
+        // On the refresh chain, so a poll already in flight can't store state after the unlink.
+        const run = chain.then(() => unlink(deps, api.unlink));
+        chain = run.catch(() => undefined);
+        await run;
         return { ok: true, ...(await snapshot()) };
       } catch (e) {
         return { ok: false, error: errorCode(e) };

@@ -200,15 +200,25 @@ export async function listComputers(_req: Request, env: Env, user: UserRow, now:
   });
 }
 
-export async function unlinkComputer(_req: Request, env: Env, user: UserRow, now: number, computerId: string): Promise<Response> {
-  const db = env.monolith_leaderboard;
-  if (isEnforcing(await desktopOf(db, user.id), now)) throw new HttpError(409, "locked_in");
-  const res = await db.prepare("DELETE FROM computers WHERE id = ?1 AND user_id = ?2").bind(computerId, user.id).run();
+/** Forgets a computer of [userId]; refused while locked in. With none left, the phone's state has no reader. */
+async function removeComputer(db: D1Database, userId: string, computerId: string, now: number): Promise<void> {
+  if (isEnforcing(await desktopOf(db, userId), now)) throw new HttpError(409, "locked_in");
+  const res = await db.prepare("DELETE FROM computers WHERE id = ?1 AND user_id = ?2").bind(computerId, userId).run();
   if (res.meta.changes !== 1) throw new HttpError(404, "not_found");
-  // With no computer left, the phone's state has no reader: keep nothing.
-  if ((await countComputers(db, user.id)) === 0) {
-    await db.prepare("DELETE FROM desktop WHERE user_id = ?1").bind(user.id).run();
+  if ((await countComputers(db, userId)) === 0) {
+    await db.prepare("DELETE FROM desktop WHERE user_id = ?1").bind(userId).run();
   }
+}
+
+export async function unlinkComputer(_req: Request, env: Env, user: UserRow, now: number, computerId: string): Promise<Response> {
+  await removeComputer(env.monolith_leaderboard, user.id, computerId, now);
+  return empty();
+}
+
+/** The computer unlinks itself from its own popup. */
+export async function unlinkSelf(req: Request, env: Env, now: number): Promise<Response> {
+  const computer = await authenticateComputer(req, env);
+  await removeComputer(env.monolith_leaderboard, computer.user_id, computer.id, now);
   return empty();
 }
 

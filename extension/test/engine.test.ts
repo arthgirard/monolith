@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { link, onIdle, refresh } from "../src/engine";
+import { ApiError } from "../src/api";
+import { link, onIdle, refresh, unlink } from "../src/engine";
 import { fakeDeps, lockedState, NOW, unlinked } from "./fakes";
 
 describe("refresh", () => {
@@ -119,5 +120,44 @@ describe("link", () => {
     expect(fake.store.computerId).toBe("c1");
     expect(fake.uninstallUrl).toBe("https://worker.test/bye?c=c1&s=s1");
     expect(fake.rules).toHaveLength(1);
+  });
+});
+
+describe("unlink", () => {
+  const linkedFree = () => {
+    const { fake, deps } = fakeDeps({ token: "t", computerId: "c", state: lockedState(["instagram.com"], { active: false }), fetchedAt: NOW, applied: ["instagram.com"] });
+    fake.rules = [{ id: 1 } as chrome.declarativeNetRequest.Rule];
+    fake.uninstallUrl = "https://worker.test/bye?c=c&s=s";
+    return { fake, deps };
+  };
+
+  it("tells the server, then clears token, state and every rule", async () => {
+    const { fake, deps } = linkedFree();
+    const told: string[] = [];
+    await unlink(deps, async (token) => void told.push(token));
+    expect(told).toEqual(["t"]);
+    for (const key of ["token", "computerId", "state", "fetchedAt"]) expect(fake.store[key], key).toBeUndefined();
+    expect(fake.rules).toEqual([]);
+    expect(fake.uninstallUrl).toBe("");
+  });
+
+  it("clears itself when the server already forgot this computer", async () => {
+    const { fake, deps } = linkedFree();
+    await unlink(deps, async () => {
+      throw unlinked();
+    });
+    expect(fake.store.token).toBeUndefined();
+    expect(fake.rules).toEqual([]);
+  });
+
+  it("keeps everything when the server refuses", async () => {
+    const { fake, deps } = linkedFree();
+    await expect(
+      unlink(deps, async () => {
+        throw new ApiError("locked_in");
+      }),
+    ).rejects.toThrow("locked_in");
+    expect(fake.store.token).toBe("t");
+    expect(fake.uninstallUrl).toBe("https://worker.test/bye?c=c&s=s");
   });
 });

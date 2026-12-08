@@ -39,4 +39,5 @@ export const api = {
   state: (token: string) => call<RemoteState>("GET", "/computer/state", token),
   putSites: (token: string, domains: string[]) => call<void>("PUT", "/computer/sites", token, { domains }),
   goodbye: (token: string) => call<void>("POST", "/computer/goodbye", token, {}),
+  unlink: (token: string) => call<void>("DELETE", "/computer", token),
 };

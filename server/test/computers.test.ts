@@ -105,6 +105,30 @@ describe("unlinking", () => {
     await call("DELETE", `/computers/${two.computerId}`, undefined, user);
     expect(await rows()).toBe(0);
   });
+
+  it("a computer can unlink itself, and its token stops working", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    expect((await call("DELETE", "/computer", undefined, computer.token)).status).toBe(204);
+    expect((await call("GET", "/computers", undefined, user)).body.computers).toEqual([]);
+    expect((await call("GET", "/computer/state", undefined, computer.token)).status).toBe(401);
+  });
+
+  it("a computer can't unlink itself while locked in", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", { active: true, sessionAgeMs: 0, bypassEndsInMs: null, apps: [] }, user);
+    expect(await call("DELETE", "/computer", undefined, computer.token)).toEqual({ status: 409, body: { error: "locked_in" } });
+    expect((await call("GET", "/computer/state", undefined, computer.token)).status).toBe(200);
+  });
+
+  it("the last computer unlinking itself drops the desktop row", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    await call("PUT", "/desktop", { active: false, sessionAgeMs: null, bypassEndsInMs: null, apps: [] }, user);
+    await call("DELETE", "/computer", undefined, computer.token);
+    expect((await env.monolith_leaderboard.prepare("SELECT COUNT(*) AS n FROM desktop").first<{ n: number }>())!.n).toBe(0);
+  });
 });
 
 describe("a computer that keeps its system to itself", () => {

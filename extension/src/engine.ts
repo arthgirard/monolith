@@ -42,6 +42,11 @@ export async function apply(deps: Deps, state: RemoteState | null, now: number):
   await deps.setIcon(domains.length > 0);
 }
 
+/** Drops everything that tied this browser to a phone. */
+async function forget(deps: Deps): Promise<void> {
+  await deps.storage.remove([KEYS.token, KEYS.computerId, KEYS.state, KEYS.fetchedAt]);
+}
+
 /** Asks the server, keeps the answer, applies it. Offline, the last answer is applied against the clock. */
 export async function refresh(deps: Deps): Promise<void> {
   const stored = await deps.storage.get([KEYS.token, KEYS.state]);
@@ -56,7 +61,7 @@ export async function refresh(deps: Deps): Promise<void> {
     await deps.storage.set({ [KEYS.state]: state, [KEYS.fetchedAt]: deps.now() });
   } catch (e) {
     if (e instanceof Unlinked) {
-      await deps.storage.remove([KEYS.token, KEYS.computerId, KEYS.state, KEYS.fetchedAt]);
+      await forget(deps);
       state = null;
     }
   }
@@ -88,4 +93,19 @@ export async function link(
   const params = new URLSearchParams({ c: linked.computerId, s: linked.uninstallSecret });
   await deps.setUninstallUrl(`${workerUrl}/bye?${params}`);
   await refresh(deps);
+}
+
+/** Unlinked from the popup: the server agrees first (it refuses while locked in), then nothing stays closed. */
+export async function unlink(deps: Deps, unlinkWithServer: (token: string) => Promise<void>): Promise<void> {
+  const token = (await deps.storage.get([KEYS.token]))[KEYS.token] as string | undefined;
+  if (token) {
+    try {
+      await unlinkWithServer(token);
+    } catch (e) {
+      if (!(e instanceof Unlinked)) throw e;
+    }
+  }
+  await forget(deps);
+  await apply(deps, null, deps.now());
+  await deps.setUninstallUrl("");
 }
