@@ -90,6 +90,10 @@ enum class LeaderboardError {
     TOKEN_TAKEN,
     NO_BACKUP,
     TOO_LARGE,
+    BAD_CODE,
+    TOO_MANY_COMPUTERS,
+    LOCKED_IN,
+    NO_COMPUTERS,
     SERVER,
 }
 

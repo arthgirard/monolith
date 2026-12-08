@@ -37,6 +37,16 @@ interface LeaderboardApi {
     /** NO_BACKUP when the server holds none. */
     suspend fun getBackup(token: String): LeaderboardResult<ByteArray>
     suspend fun deleteBackup(token: String): LeaderboardResult<Unit>
+
+    /** A one-time code for a computer to link with; replaces any unused one. */
+    suspend fun linkCode(token: String): LeaderboardResult<LinkCodeResponse>
+    suspend fun computers(token: String): LeaderboardResult<ComputersResponse>
+
+    /** LOCKED_IN while the phone's lock holds: a computer can't be let go mid-session. */
+    suspend fun unlink(token: String, id: String): LeaderboardResult<Unit>
+
+    /** NO_COMPUTERS once none is linked. */
+    suspend fun putDesktop(token: String, request: DesktopRequest): LeaderboardResult<Unit>
 }
 
 /** Plain HttpURLConnection, like UpdateRepositoryImpl: a dozen small calls need no HTTP library. */
@@ -87,6 +97,18 @@ class HttpLeaderboardApi @Inject constructor() : LeaderboardApi {
 
     override suspend fun deleteBackup(token: String) =
         callBytes("DELETE", "/backup", token, null) { }
+
+    override suspend fun linkCode(token: String) =
+        call("POST", "/computers/code", token, "{}") { LeaderboardJson.decodeFromString<LinkCodeResponse>(it) }
+
+    override suspend fun computers(token: String) =
+        call("GET", "/computers", token, null) { LeaderboardJson.decodeFromString<ComputersResponse>(it) }
+
+    override suspend fun unlink(token: String, id: String) =
+        call("DELETE", "/computers/${encode(id)}", token, null) { }
+
+    override suspend fun putDesktop(token: String, request: DesktopRequest) =
+        call("PUT", "/desktop", token, LeaderboardJson.encodeToString(request)) { }
 
     private fun encode(groupId: String): String = URLEncoder.encode(groupId, "UTF-8")
 

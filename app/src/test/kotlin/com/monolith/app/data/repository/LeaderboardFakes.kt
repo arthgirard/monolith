@@ -1,6 +1,9 @@
 package com.monolith.app.data.repository
 
 import com.monolith.app.data.leaderboard.BoardResponse
+import com.monolith.app.data.leaderboard.ComputersResponse
+import com.monolith.app.data.leaderboard.DesktopRequest
+import com.monolith.app.data.leaderboard.LinkCodeResponse
 import com.monolith.app.data.leaderboard.CreateGroupRequest
 import com.monolith.app.data.leaderboard.DisplayNameStore
 import com.monolith.app.data.leaderboard.GroupDto
@@ -73,6 +76,14 @@ internal class FakeLeaderboardApi : LeaderboardApi {
     var putBackupResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
     var getBackupResult: LeaderboardResult<ByteArray> = LeaderboardResult.Err(LeaderboardError.NO_BACKUP)
     var deleteBackupResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
+    var linkCodeResult: LeaderboardResult<LinkCodeResponse> = LeaderboardResult.Ok(LinkCodeResponse("ABCDEFGH", 0))
+    var computersResult: LeaderboardResult<ComputersResponse> = LeaderboardResult.Ok(ComputersResponse(emptyList(), emptyList()))
+    var unlinkResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
+    var putDesktopResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
+    val linkCodeTokens = mutableListOf<String>()
+    val computersTokens = mutableListOf<String>()
+    val unlinked = mutableListOf<String>()
+    val desktopRequests = mutableListOf<DesktopRequest>()
     var duringBoard: suspend () -> Unit = {}
     var duringRegister: suspend () -> Unit = {}
     /** Tokens the server no longer knows (deleted user, or pre-migration): every call is a 401. */
@@ -143,6 +154,26 @@ internal class FakeLeaderboardApi : LeaderboardApi {
     override suspend fun getBackup(token: String): LeaderboardResult<ByteArray> {
         getBackupTokens += token
         return getBackupResult
+    }
+    override suspend fun linkCode(token: String): LeaderboardResult<LinkCodeResponse> {
+        linkCodeTokens += token
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        return linkCodeResult
+    }
+    override suspend fun computers(token: String): LeaderboardResult<ComputersResponse> {
+        computersTokens += token
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        return computersResult
+    }
+    override suspend fun unlink(token: String, id: String): LeaderboardResult<Unit> {
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        unlinked += id
+        return unlinkResult
+    }
+    override suspend fun putDesktop(token: String, request: DesktopRequest): LeaderboardResult<Unit> {
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        desktopRequests += request
+        return putDesktopResult
     }
     override suspend fun deleteBackup(token: String): LeaderboardResult<Unit> {
         deleteBackupTokens += token

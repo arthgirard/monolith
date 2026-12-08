@@ -2,6 +2,7 @@ package com.monolith.app.data.leaderboard
 
 import com.monolith.app.domain.model.Accrual
 import com.monolith.app.domain.model.BoardRow
+import com.monolith.app.domain.model.Computer
 import com.monolith.app.domain.model.DayAggregate
 import com.monolith.app.domain.model.GroupInfo
 import com.monolith.app.domain.model.LeaderboardError
@@ -82,6 +83,35 @@ data class BoardRowDto(
 )
 
 @Serializable data class BoardResponse(val rows: List<BoardRowDto>)
+
+@Serializable data class LinkCodeResponse(val code: String, val expiresAt: Long)
+
+@Serializable
+data class ComputerDto(
+    val id: String,
+    val name: String,
+    val lastSeenAt: Long,
+    val asleepAt: Long? = null,
+    val removedAt: Long? = null,
+    val forced: Boolean = false,
+    val quiet: Boolean = false,
+)
+
+/** [sites] are the ones added on the computers. */
+@Serializable data class ComputersResponse(val computers: List<ComputerDto>, val sites: List<String> = emptyList())
+
+/**
+ * The phone's lock for its computers. Times travel relative to the upload, so a phone clock that
+ * is off by minutes still gives the computer the right state.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class DesktopRequest(
+    @EncodeDefault val active: Boolean,
+    val sessionAgeMs: Long? = null,
+    val bypassEndsInMs: Long? = null,
+    val apps: List<String>,
+)
 @Serializable data class ErrorResponse(val error: String)
 
 fun ShareSettings.toDto() = ShareDto(saved, streak, pauses, apps)
@@ -90,6 +120,9 @@ fun SharedAppDto.toDomain() = SharedApp(packageName, label)
 fun SharedApp.toDto() = SharedAppDto(packageName, label)
 fun GroupDto.toDomain() = GroupInfo(id, inviteCode, name, memberCount, otherMembers, share.toDomain())
 fun GroupInfo.toDto() = GroupDto(id, inviteCode, name, memberCount, otherMembers, share.toDto())
+
+fun ComputerDto.toDomain() = Computer(id, name, lastSeenAt, asleepAt, removedAt, forced, quiet)
+fun Computer.toDto() = ComputerDto(id, name, lastSeenAt, asleepAt, removedAt, forced, quiet)
 
 fun BoardRowDto.toDomain() = BoardRow(
     name = name,
@@ -146,5 +179,9 @@ fun errorOf(code: String?): LeaderboardError = when (code) {
     "token_taken" -> LeaderboardError.TOKEN_TAKEN
     "no_backup" -> LeaderboardError.NO_BACKUP
     "too_large" -> LeaderboardError.TOO_LARGE
+    "bad_code" -> LeaderboardError.BAD_CODE
+    "too_many_computers" -> LeaderboardError.TOO_MANY_COMPUTERS
+    "locked_in" -> LeaderboardError.LOCKED_IN
+    "no_computers" -> LeaderboardError.NO_COMPUTERS
     else -> LeaderboardError.SERVER
 }
