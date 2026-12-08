@@ -1,6 +1,6 @@
 import { addDays, isIsoDate, windowRange, type BoardWindow } from "./dates";
 import { HttpError, json } from "./http";
-import { invariantStatements } from "./invariants";
+import { invariantStatements, lastActiveSql } from "./invariants";
 import { DAY_MS, INACTIVE_DAYS, shareOf, type Env, type Share, type ShareColumns, type UserRow } from "./types";
 import type { BlockedApp } from "./validate";
 
@@ -104,7 +104,7 @@ async function removeStaleMembers(db: D1Database, groupId: string, viewerId: str
       `SELECT u.id FROM memberships m JOIN users u ON u.id = m.user_id
        LEFT JOIN backups b ON b.user_id = u.id
        WHERE m.group_id = ?1 AND u.id != ?2
-         AND MAX(COALESCE(u.last_sync_at, u.created_at), COALESCE(b.updated_at, 0)) < ?3`,
+         AND ${lastActiveSql("u", "b")} < ?3`,
     )
     .bind(groupId, viewerId, staleBefore)
     .all<{ id: string }>();

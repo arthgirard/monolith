@@ -27,10 +27,20 @@ export function invariantStatements(db: D1Database, userIds: string[], groupIds:
         .prepare(
           `DELETE FROM users WHERE id = ?1
              AND NOT EXISTS (SELECT 1 FROM memberships WHERE user_id = ?1)
-             AND NOT EXISTS (SELECT 1 FROM backups WHERE user_id = ?1)`,
+             AND NOT EXISTS (SELECT 1 FROM backups WHERE user_id = ?1)
+             AND NOT EXISTS (SELECT 1 FROM computers WHERE user_id = ?1)`,
         )
         .bind(u),
     );
   }
   return statements;
 }
+
+/**
+ * When user [u] (joined to their backup as [b]) was last heard from: a board sync, a backup, or,
+ * for an account that only links computers, a computer's check-in or the phone's lock state.
+ */
+export const lastActiveSql = (u: string, b: string) =>
+  `MAX(COALESCE(${u}.last_sync_at, ${u}.created_at), COALESCE(${b}.updated_at, 0),
+       COALESCE((SELECT MAX(c.last_seen_at) FROM computers c WHERE c.user_id = ${u}.id), 0),
+       COALESCE((SELECT d.synced_at FROM desktop d WHERE d.user_id = ${u}.id), 0))`;

@@ -1,5 +1,5 @@
 import { empty, HttpError } from "./http";
-import { invariantStatements } from "./invariants";
+import { invariantStatements, lastActiveSql } from "./invariants";
 import { DAY_MS, INACTIVE_DAYS, type Env, type UserRow } from "./types";
 
 const MAX_BACKUP_BYTES = 1_048_576;
@@ -11,7 +11,7 @@ async function removeStaleBackupOnlyUsers(db: D1Database, now: number) {
     .prepare(
       `SELECT u.id FROM users u LEFT JOIN backups b ON b.user_id = u.id
        WHERE NOT EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id)
-         AND MAX(COALESCE(u.last_sync_at, u.created_at), COALESCE(b.updated_at, 0)) < ?1
+         AND ${lastActiveSql("u", "b")} < ?1
        LIMIT 50`,
     )
     .bind(staleBefore)
