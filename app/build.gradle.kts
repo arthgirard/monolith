@@ -31,7 +31,7 @@ android {
         versionName = "1.15.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "LEADERBOARD_URL", "\"https://monolith-leaderboard.maude-ferguson.workers.dev\"")
+        buildConfigField("String", "LEADERBOARD_URL", "\"https://monolith-leaderboard.arthgirard.workers.dev\"")
     }
 
     signingConfigs {

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const workerFlag = args.indexOf("--worker");
-const worker = workerFlag >= 0 ? args[workerFlag + 1] : "https://monolith-leaderboard.maude-ferguson.workers.dev";
+const worker = workerFlag >= 0 ? args[workerFlag + 1] : "https://monolith-leaderboard.arthgirard.workers.dev";
 
 const entries = {
   background: "src/background.ts",
