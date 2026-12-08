@@ -27,4 +27,10 @@ sealed class MonolithDestination(val route: String) {
     data object Schedules : MonolithDestination("schedules")
     data object Settings : MonolithDestination("settings")
     data object Strictness : MonolithDestination("strictness")
+    data object Computers : MonolithDestination("computers")
+    data object ComputerDetail : MonolithDestination("computer/{id}") {
+        fun to(id: String): String = "computer/$id"
+    }
+    data object LinkComputer : MonolithDestination("link_computer")
+    data object InstallForGood : MonolithDestination("install_for_good")
 }

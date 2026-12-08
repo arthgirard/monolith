@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -87,6 +88,7 @@ fun SettingsScreen(
     onOpenApps: () -> Unit,
     onOpenPeople: () -> Unit,
     onOpenSchedules: () -> Unit,
+    onOpenComputers: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -94,6 +96,7 @@ fun SettingsScreen(
     val backupState by viewModel.backupState.collectAsState()
     val displayName by viewModel.displayName.collectAsState()
     val nameBusy by viewModel.nameBusy.collectAsState()
+    val computerCount by viewModel.computerCount.collectAsState()
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showRestore by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -145,6 +148,14 @@ fun SettingsScreen(
                 value = summary?.let { pluralStringResource(R.plurals.settings_apps_count, it.blockedCount, it.blockedCount) },
                 locked = summary?.showsLock(SettingsEntry.BLOCKED_APPS) == true,
                 onClick = onOpenApps,
+            )
+            SettingsDivider()
+            // Beside the apps: it's about what closes, on the computer too.
+            SettingsRow(
+                icon = Icons.Outlined.Computer,
+                label = stringResource(R.string.settings_computers),
+                value = computerCount.takeIf { it > 0 }?.toString(),
+                onClick = onOpenComputers,
             )
             SettingsDivider()
             SettingsRow(

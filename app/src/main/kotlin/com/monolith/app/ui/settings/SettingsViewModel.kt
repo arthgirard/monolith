@@ -8,6 +8,7 @@ import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.repository.BackupRepository
+import com.monolith.app.domain.repository.ComputersRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
 import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -60,7 +62,11 @@ class SettingsViewModel @Inject constructor(
     observeBlockedPackages: ObserveBlockedPackagesUseCase,
     observeImportantPeople: ObserveImportantPeopleUseCase,
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
+    computersRepository: ComputersRepository,
 ) : ViewModel() {
+
+    val computerCount: StateFlow<Int> = computersRepository.computers.map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private val counts = combine(
         observeBlockedPackages(),

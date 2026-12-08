@@ -15,6 +15,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.monolith.app.R
 import com.monolith.app.ui.appselector.AppSelectorScreen
+import com.monolith.app.ui.computers.ComputerDetailScreen
+import com.monolith.app.ui.computers.ComputersScreen
+import com.monolith.app.ui.computers.InstallForGoodScreen
 import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
 import com.monolith.app.ui.nfclink.NfcLinkPurpose
@@ -177,7 +180,28 @@ fun MonolithNavHost(
                 onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
+                onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
             )
+        }
+        composable(MonolithDestination.Computers.route) {
+            ComputersScreen(
+                onBack = { navController.popBackStack() },
+                onOpenComputer = { navController.navigate(MonolithDestination.ComputerDetail.to(it)) },
+                onLink = { navController.navigate(MonolithDestination.LinkComputer.route) },
+                onInstallForGood = { navController.navigate(MonolithDestination.InstallForGood.route) },
+            )
+        }
+        composable(
+            MonolithDestination.ComputerDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { entry ->
+            ComputerDetailScreen(
+                id = entry.arguments?.getString("id").orEmpty(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(MonolithDestination.InstallForGood.route) {
+            InstallForGoodScreen(onBack = { navController.popBackStack() })
         }
         composable(MonolithDestination.Tags.route) {
             TagListScreen(
