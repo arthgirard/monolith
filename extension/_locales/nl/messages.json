@@ -32,11 +32,12 @@
   "freeBody": {
     "message": "Vergrendel uw telefoon en deze sites sluiten hier ook."
   },
-  "fromPhone": {
-    "message": "Van uw telefoon"
+  "freeList": {
+    "message": "Gesloten terwijl u gefocust bent"
   },
-  "addedHere": {
-    "message": "Hier toegevoegd"
+  "fromPhoneTag": {
+    "message": "telefoon",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Site toevoegen"
@@ -142,5 +143,17 @@
   },
   "addSiteButton": {
     "message": "Toevoegen"
+  },
+  "unlink": {
+    "message": "Deze computer ontkoppelen"
+  },
+  "unlinkConfirm": {
+    "message": "Deze computer volgt uw vergrendeling niet meer."
+  },
+  "unlinkButton": {
+    "message": "Ontkoppelen"
+  },
+  "cancel": {
+    "message": "Annuleren"
   }
 }

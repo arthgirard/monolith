@@ -11,6 +11,8 @@ export interface RemoteState {
   bypassEndsAt: number | null;
   phoneSyncedAt: number | null;
   sites: Site[];
+  /** Phone sites turned off on the computers. Absent in a state stored by 0.1.0. */
+  off?: string[];
 }
 
 export type View = "unlinked" | "free" | "locked" | "locked-quiet-phone" | "phone-gone";

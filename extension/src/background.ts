@@ -67,6 +67,7 @@ export type Message =
   | { type: "refresh" }
   | { type: "link"; code: string }
   | { type: "sites"; domains: string[] }
+  | { type: "off"; domains: string[] }
   | { type: "unlink" }
   | { type: "hit"; domain: string };
 
@@ -106,10 +107,11 @@ async function handle(message: Message): Promise<unknown> {
         return { ok: false, error: errorCode(e) };
       }
     case "sites":
+    case "off":
       try {
         const token = (await chrome.storage.local.get(KEYS.token))[KEYS.token] as string | undefined;
         if (!token) return { ok: false, error: "unlinked" };
-        await api.putSites(token, message.domains);
+        await (message.type === "sites" ? api.putSites : api.putOff)(token, message.domains);
         await queueRefresh();
         return { ok: true, ...(await snapshot()) };
       } catch (e) {

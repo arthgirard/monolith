@@ -32,11 +32,12 @@
   "freeBody": {
     "message": "Bloquee su teléfono y estos sitios se cerrarán aquí también."
   },
-  "fromPhone": {
-    "message": "De su teléfono"
+  "freeList": {
+    "message": "Cerrados mientras está concentrado"
   },
-  "addedHere": {
-    "message": "Añadidos aquí"
+  "fromPhoneTag": {
+    "message": "teléfono",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Añadir un sitio"
@@ -142,5 +143,17 @@
   },
   "addSiteButton": {
     "message": "Añadir"
+  },
+  "unlink": {
+    "message": "Desvincular este ordenador"
+  },
+  "unlinkConfirm": {
+    "message": "Este ordenador deja de seguir su bloqueo."
+  },
+  "unlinkButton": {
+    "message": "Desvincular"
+  },
+  "cancel": {
+    "message": "Cancelar"
   }
 }

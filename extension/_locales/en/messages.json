@@ -34,11 +34,12 @@
   "freeBody": {
     "message": "Lock in on your phone and these close here too."
   },
-  "fromPhone": {
-    "message": "From your phone"
+  "freeList": {
+    "message": "Closed while you're locked in"
   },
-  "addedHere": {
-    "message": "Added here"
+  "fromPhoneTag": {
+    "message": "phone",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Add a site"
@@ -145,5 +146,17 @@
   },
   "addSiteButton": {
     "message": "Add"
+  },
+  "unlink": {
+    "message": "Unlink this computer"
+  },
+  "unlinkConfirm": {
+    "message": "This computer stops following your lock."
+  },
+  "unlinkButton": {
+    "message": "Unlink"
+  },
+  "cancel": {
+    "message": "Cancel"
   }
 }

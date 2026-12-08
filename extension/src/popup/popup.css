@@ -32,8 +32,10 @@ header { position: relative; height: 178px; overflow: hidden; }
 .w { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .w > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .it small { display: block; font-family: "Geist Mono", monospace; font-size: 10.5px; opacity: .5; margin-top: 2px; }
+.tag { font-size: 10.5px; opacity: .45; margin-left: 6px; font-weight: 400; }
 .fav { width: 20px; height: 20px; border-radius: 5px; flex: none; object-fit: contain; }
-.night .fav { filter: grayscale(1) brightness(1.1); opacity: .55; }
+.night .tag { font-size: 10.5px; opacity: .45; margin-left: 6px; font-weight: 400; }
+.fav { filter: grayscale(1) brightness(1.1); opacity: .55; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .x { opacity: .35; font-size: 16px; width: 28px; height: 28px; border-radius: 8px; }
 .x:hover { opacity: .7; background: rgba(27, 29, 35, .06); }
@@ -53,4 +55,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dark:disabled { opacity: .35; cursor: default; }
 .access { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; opacity: .85; }
 .access button { color: #4058C8; font-weight: 500; }
+.unlink { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 22px; font-size: 11.5px; }
+.unlink > button { opacity: .5; text-decoration: underline dotted; text-underline-offset: 3px; }
+.unlink > button:hover { opacity: .8; }
+.unlink.confirm span { opacity: .62; width: 100%; text-align: center; }
 .night .access button { color: #8FA2F0; }

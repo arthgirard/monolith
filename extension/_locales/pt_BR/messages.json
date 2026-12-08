@@ -32,11 +32,12 @@
   "freeBody": {
     "message": "Bloqueie o celular e estes sites fecham aqui também."
   },
-  "fromPhone": {
-    "message": "Do seu celular"
+  "freeList": {
+    "message": "Fechados enquanto você está focado"
   },
-  "addedHere": {
-    "message": "Adicionados aqui"
+  "fromPhoneTag": {
+    "message": "celular",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Adicionar um site"
@@ -142,5 +143,17 @@
   },
   "addSiteButton": {
     "message": "Adicionar"
+  },
+  "unlink": {
+    "message": "Desconectar este computador"
+  },
+  "unlinkConfirm": {
+    "message": "Este computador deixa de seguir seu bloqueio."
+  },
+  "unlinkButton": {
+    "message": "Desconectar"
+  },
+  "cancel": {
+    "message": "Cancelar"
   }
 }

@@ -32,11 +32,12 @@
   "freeBody": {
     "message": "Sperre dein Handy, dann schließen sich diese Seiten auch hier."
   },
-  "fromPhone": {
-    "message": "Von deinem Handy"
+  "freeList": {
+    "message": "Geschlossen, solange du fokussiert bist"
   },
-  "addedHere": {
-    "message": "Hier hinzugefügt"
+  "fromPhoneTag": {
+    "message": "Handy",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Seite hinzufügen"
@@ -142,5 +143,17 @@
   },
   "addSiteButton": {
     "message": "Hinzufügen"
+  },
+  "unlink": {
+    "message": "Diesen Computer entfernen"
+  },
+  "unlinkConfirm": {
+    "message": "Dieser Computer folgt deiner Sperre nicht mehr."
+  },
+  "unlinkButton": {
+    "message": "Entfernen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
   }
 }

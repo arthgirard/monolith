@@ -32,11 +32,12 @@
   "freeBody": {
     "message": "Verrouillez votre téléphone et ces sites se ferment ici aussi."
   },
-  "fromPhone": {
-    "message": "Depuis votre téléphone"
+  "freeList": {
+    "message": "Fermés pendant votre concentration"
   },
-  "addedHere": {
-    "message": "Ajoutés ici"
+  "fromPhoneTag": {
+    "message": "téléphone",
+    "description": "Small tag on a site that came from the phone's blocked apps"
   },
   "addSite": {
     "message": "Ajouter un site"
@@ -142,5 +143,17 @@
   },
   "addSiteButton": {
     "message": "Ajouter"
+  },
+  "unlink": {
+    "message": "Dissocier cet ordinateur"
+  },
+  "unlinkConfirm": {
+    "message": "Cet ordinateur ne suivra plus votre verrouillage."
+  },
+  "unlinkButton": {
+    "message": "Dissocier"
+  },
+  "cancel": {
+    "message": "Annuler"
   }
 }

@@ -1,12 +1,12 @@
 import type { Message, Snapshot } from "../background";
 import { fetchAsDataUrl, iconFor } from "../favicon";
 import { normaliseDomain } from "../sites";
+import { onAdd, onRemove, type Change } from "../sitelist";
 import { isEnforcing, viewFor, type RemoteState, type Site, type View } from "../state";
 import { h, nodes, svg } from "../ui/dom";
 import { clock, duration, splitMono, t } from "../ui/i18n";
 import { letterTile, markSvg, sceneSvg } from "../ui/scene";
 
-const MAX_EXTRA_SITES = 50;
 const isChrome = typeof (globalThis as { browser?: unknown }).browser === "undefined";
 
 const pop = document.getElementById("pop")!;
@@ -17,6 +17,7 @@ const body = document.getElementById("body")!;
 let snap: Snapshot = { linked: false, state: null, now: Date.now() };
 let error: string | null = null;
 let adding = false;
+let confirmingUnlink = false;
 let drawnScene = "";
 let timer: number | undefined;
 
@@ -48,7 +49,8 @@ function drawScene(night: boolean) {
 }
 
 function row(site: Site, removable: boolean): HTMLElement {
-  const label = h("div", {}, site.name, site.name === site.domain ? null : h("small", {}, site.domain));
+  const tag = site.from === "phone" ? h("span", { class: "tag" }, t("fromPhoneTag")) : null;
+  const label = h("div", {}, site.name, tag, site.name === site.domain ? null : h("small", {}, site.domain));
   const icon = h("img", { class: "fav", "data-icon": site.domain, alt: "" });
   const remove = removable ? h("button", { class: "x", "data-remove": site.domain, "aria-label": t("removeSite", site.domain) }, "×") : null;
   return h("div", { class: "it" }, h("div", { class: "w" }, icon, label), remove);
@@ -144,8 +146,13 @@ async function doLink(code: string) {
   void render();
 }
 
-async function saveExtras(domains: string[]) {
-  const res = await send<{ ok: boolean; error?: string } & Snapshot>({ type: "sites", domains });
+async function save(change: Change) {
+  if (change.type === "none") return void render();
+  if (change.type === "limit") {
+    error = "limit";
+    return void render();
+  }
+  const res = await send<{ ok: boolean; error?: string } & Snapshot>(change);
   if (res.ok) {
     snap = res;
     error = null;
@@ -155,14 +162,32 @@ async function saveExtras(domains: string[]) {
   void render();
 }
 
-function extrasOf(state: RemoteState | null): Site[] {
-  return state?.sites.filter((s) => s.from === "computer") ?? [];
+async function doUnlink() {
+  const res = await send<{ ok: boolean; error?: string } & Snapshot>({ type: "unlink" });
+  confirmingUnlink = false;
+  if (res.ok) {
+    snap = res;
+    error = null;
+  } else if (res.error !== "locked_in") {
+    error = res.error ?? "network";
+  }
+  void render();
+}
+
+function unlinkBlock(): HTMLElement {
+  if (!confirmingUnlink) return h("div", { class: "unlink" }, h("button", { id: "unlink" }, t("unlink")));
+  return h(
+    "div",
+    { class: "unlink confirm" },
+    h("span", {}, t("unlinkConfirm")),
+    h("button", { id: "unlink-yes" }, t("unlinkButton")),
+    h("button", { id: "unlink-no" }, t("cancel")),
+  );
 }
 
 function renderFree(state: RemoteState | null, view: View) {
   drawScene(false);
-  const phone = state?.sites.filter((s) => s.from === "phone") ?? [];
-  const extras = extrasOf(state);
+  const sites = state?.sites ?? [];
   const form = adding
     ? h(
         "form",
@@ -176,12 +201,12 @@ function renderFree(state: RemoteState | null, view: View) {
       h("div", { class: "title" }, t("freeTitle")),
       h("div", { class: "sub" }, t("freeBody")),
       view === "phone-gone" ? h("div", { class: "sub", style: "margin-top:6px" }, t("phoneGone")) : null,
-      h("div", { class: "lbl" }, t("fromPhone")),
-      phone.length ? list(phone, false) : h("div", { class: "sub", style: "font-size:12px" }, t("noPhoneSites")),
-      h("div", { class: "lbl" }, t("addedHere")),
-      h("div", { class: "list" }, ...extras.map((s) => row(s, true)), form),
+      h("div", { class: "lbl" }, t("freeList")),
+      h("div", { class: "list" }, ...sites.map((s) => row(s, true)), form),
+      sites.length ? null : h("div", { class: "sub", style: "font-size:12px;margin-top:8px" }, t("noPhoneSites")),
       error ? h("div", { class: "error" }, error === "limit" ? t("addSiteLimit") : errorText(error)) : null,
       h("div", { id: "access" }),
+      unlinkBlock(),
     ),
   );
   const add = document.getElementById("add");
@@ -198,19 +223,19 @@ function renderFree(state: RemoteState | null, view: View) {
         void render();
         return;
       }
-      const current = extras.map((s) => s.domain);
-      if (!current.includes(domain) && current.length >= MAX_EXTRA_SITES) {
-        error = "limit";
-        void render();
-        return;
-      }
       adding = false;
-      void saveExtras([...new Set([...current, domain])]);
+      void save(onAdd(state, domain));
     };
   }
   for (const btn of body.querySelectorAll<HTMLButtonElement>("button[data-remove]")) {
-    btn.onclick = () => void saveExtras(extras.map((s) => s.domain).filter((d) => d !== btn.dataset.remove));
+    btn.onclick = () => state && void save(onRemove(state, btn.dataset.remove!));
   }
+  const unlink = document.getElementById("unlink");
+  if (unlink) unlink.onclick = () => ((confirmingUnlink = true), void render());
+  const yes = document.getElementById("unlink-yes");
+  if (yes) yes.onclick = () => void doUnlink();
+  const no = document.getElementById("unlink-no");
+  if (no) no.onclick = () => ((confirmingUnlink = false), void render());
 }
 
 function lockedSub(state: RemoteState, view: View, now: number): { sub: (Node | string)[]; hint: string } {
