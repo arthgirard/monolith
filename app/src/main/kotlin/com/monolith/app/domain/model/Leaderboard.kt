@@ -97,6 +97,10 @@ enum class LeaderboardError {
     SERVER,
 }
 
+/** The upload never got an answer from the server: worth sending again once the phone is online. */
+val LeaderboardError.unreached: Boolean
+    get() = this == LeaderboardError.NETWORK || this == LeaderboardError.SERVER
+
 sealed interface LeaderboardResult<out T> {
     data class Ok<T>(val value: T) : LeaderboardResult<T>
     data class Err(val error: LeaderboardError) : LeaderboardResult<Nothing>

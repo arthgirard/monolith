@@ -3,6 +3,7 @@ package com.monolith.app.domain.usecase
 import com.monolith.app.domain.model.Accrual
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.unreached
 import com.monolith.app.domain.repository.AppRepository
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
@@ -12,10 +13,11 @@ import java.time.ZoneId
 import javax.inject.Inject
 
 /**
- * What one upload did: whether the server took it, and when the running pause ends, so the
- * caller can upload the resumed streak then.
+ * What one upload did: whether the server took it, whether it never got there (offline or a
+ * server fault, worth sending again once online), and when the running pause ends, so the caller
+ * can upload the resumed streak then.
  */
-data class SyncOutcome(val synced: Boolean, val pauseEndsAt: Long?)
+data class SyncOutcome(val synced: Boolean, val pauseEndsAt: Long?, val unreached: Boolean = false)
 
 /**
  * Uploads the last 35 days. Always the whole window, so a failed sync needs no retry: the next
@@ -47,6 +49,7 @@ class SyncLeaderboardUseCase @Inject constructor(
         )
         return SyncOutcome(
             synced = result is LeaderboardResult.Ok,
+            unreached = result is LeaderboardResult.Err && result.error.unreached,
             pauseEndsAt = DailyAggregates.pauseEndsAt(blockState, activeSessionStart, now),
         )
     }

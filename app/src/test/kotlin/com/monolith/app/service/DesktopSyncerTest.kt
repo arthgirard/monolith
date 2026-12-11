@@ -2,6 +2,7 @@ package com.monolith.app.service
 
 import com.monolith.app.data.leaderboard.DesktopRequest
 import com.monolith.app.domain.model.Computer
+import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.repository.ComputersRepository
 import com.monolith.app.domain.repository.LinkCode
@@ -45,9 +46,11 @@ class DesktopSyncerTest {
     private val blocks = FakeBlockRepository(initiallyActive = false)
     private val apps = FakeAppRepository(blocked = setOf("com.instagram.android"))
 
+    private var retries = 0
+
     private fun TestScope.started(linked: Boolean): FakeComputersRepository {
         val computers = FakeComputersRepository(linked)
-        DesktopSyncer(blocks, apps, computers, BuildDesktopRequestUseCase(blocks, apps)) { testScheduler.currentTime }
+        DesktopSyncer(blocks, apps, computers, BuildDesktopRequestUseCase(blocks, apps), { retries++ }) { testScheduler.currentTime }
             .start(backgroundScope)
         runCurrent()
         return computers
@@ -115,9 +118,33 @@ class DesktopSyncerTest {
     @Test
     fun `pushNow does nothing and succeeds with no computer`() = runTest {
         val computers = FakeComputersRepository(linked = false)
-        val syncer = DesktopSyncer(blocks, apps, computers, BuildDesktopRequestUseCase(blocks, apps)) { 0L }
+        val syncer = DesktopSyncer(blocks, apps, computers, BuildDesktopRequestUseCase(blocks, apps), { retries++ }) { 0L }
 
         assertEquals(true, syncer.pushNow())
         assertEquals(0, computers.pushes.size)
+    }
+
+    @Test
+    fun `an unlock sent offline is sent again once online`() = runTest {
+        blocks.setBlockModeActive(true)
+        val computers = started(linked = true)
+        computers.pushResult = LeaderboardResult.Err(LeaderboardError.NETWORK)
+
+        blocks.setBlockModeActive(false)
+        runCurrent()
+
+        assertEquals(false, computers.pushes.last().active)
+        assertEquals(1, retries)
+    }
+
+    @Test
+    fun `a refused push is not sent again`() = runTest {
+        val computers = started(linked = true)
+        computers.pushResult = LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+
+        blocks.setBlockModeActive(true)
+        runCurrent()
+
+        assertEquals(0, retries)
     }
 }

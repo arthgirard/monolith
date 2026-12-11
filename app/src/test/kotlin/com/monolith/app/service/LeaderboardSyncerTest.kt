@@ -16,9 +16,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
 
 class LeaderboardSyncerTest {
 
@@ -28,10 +31,32 @@ class LeaderboardSyncerTest {
         listOf(GroupInfo("g1", "ABCDEFGH", null, 2, listOf("Sam"), ShareSettings(saved = true, streak = true, pauses = true, apps = true))),
     )
 
+    private val retries = AtomicInteger()
+
     private fun syncerFor(leaderboard: FakeLeaderboardRepository): LeaderboardSyncer {
         val blocks = FakeBlockRepository()
         val apps = FakeAppRepository()
-        return LeaderboardSyncer(blocks, apps, leaderboard, SyncLeaderboardUseCase(blocks, leaderboard, apps))
+        return LeaderboardSyncer(blocks, apps, leaderboard, SyncLeaderboardUseCase(blocks, leaderboard, apps)) {
+            retries.incrementAndGet()
+        }
+    }
+
+    private fun uploadOnce(leaderboard: FakeLeaderboardRepository): LeaderboardSyncer = runBlocking {
+        val syncer = syncerFor(leaderboard)
+        val scope = CoroutineScope(Dispatchers.Default + Job())
+        try {
+            syncer.start(scope)
+            withTimeout(2_000) {
+                while (leaderboard.syncCalls.isEmpty()) {
+                    syncer.requestSync(immediate = true)
+                    delay(20)
+                }
+            }
+            delay(200) // Let the upload's outcome land.
+        } finally {
+            scope.cancel()
+        }
+        syncer
     }
 
     @Test
@@ -56,22 +81,24 @@ class LeaderboardSyncerTest {
     }
 
     @Test
-    fun `a refused upload leaves the sync time alone`() = runBlocking {
+    fun `a refused upload leaves the sync time alone`() {
+        val leaderboard = FakeLeaderboardRepository(member).apply { syncResult = LeaderboardResult.Err(LeaderboardError.NOT_MEMBER) }
+        val syncer = uploadOnce(leaderboard)
+        assertNull(syncer.lastSyncedAt.value)
+        assertEquals(0, retries.get())
+    }
+
+    @Test
+    fun `an upload made offline is sent again once online`() {
         val leaderboard = FakeLeaderboardRepository(member).apply { syncResult = LeaderboardResult.Err(LeaderboardError.NETWORK) }
-        val syncer = syncerFor(leaderboard)
-        val scope = CoroutineScope(Dispatchers.Default + Job())
-        try {
-            syncer.start(scope)
-            withTimeout(2_000) {
-                while (leaderboard.syncCalls.isEmpty()) {
-                    syncer.requestSync(immediate = true)
-                    delay(20)
-                }
-            }
-            delay(200) // Let the upload's outcome land.
-            assertNull(syncer.lastSyncedAt.value)
-        } finally {
-            scope.cancel()
-        }
+        val syncer = uploadOnce(leaderboard)
+        assertNull(syncer.lastSyncedAt.value)
+        assertTrue(retries.get() >= 1)
+    }
+
+    @Test
+    fun `a landed upload needs no retry`() {
+        uploadOnce(FakeLeaderboardRepository(member))
+        assertEquals(0, retries.get())
     }
 }

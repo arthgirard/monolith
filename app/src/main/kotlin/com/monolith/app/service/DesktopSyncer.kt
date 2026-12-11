@@ -3,6 +3,7 @@ package com.monolith.app.service
 import android.util.Log
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
+import com.monolith.app.domain.model.unreached
 import com.monolith.app.domain.repository.AppRepository
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.repository.ComputersRepository
@@ -39,6 +40,7 @@ class DesktopSyncer internal constructor(
     private val appRepository: AppRepository,
     private val computers: ComputersRepository,
     private val buildRequest: BuildDesktopRequestUseCase,
+    private val retry: UploadRetry,
     private val clock: () -> Long,
 ) {
     @Inject constructor(
@@ -46,7 +48,8 @@ class DesktopSyncer internal constructor(
         appRepository: AppRepository,
         computers: ComputersRepository,
         buildRequest: BuildDesktopRequestUseCase,
-    ) : this(blockRepository, appRepository, computers, buildRequest, System::currentTimeMillis)
+        retry: UploadRetry,
+    ) : this(blockRepository, appRepository, computers, buildRequest, retry, System::currentTimeMillis)
 
     /** Whether anything needs telling, so the heartbeat knows to run. */
     fun observeLinked(): Flow<Boolean> = computers.anyLinked.distinctUntilChanged()
@@ -70,7 +73,10 @@ class DesktopSyncer internal constructor(
         scope.launch {
             triggers.collectLatest {
                 try {
-                    computers.pushDesktop(buildRequest(clock()))
+                    val result = computers.pushDesktop(buildRequest(clock()))
+                    // Offline: a computer would stay locked until the phone next changes state,
+                    // or for good while unlocked (no heartbeat runs then).
+                    if (result is LeaderboardResult.Err && result.error.unreached) retry.schedule()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

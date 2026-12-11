@@ -41,6 +41,7 @@ class LeaderboardSyncer @Inject constructor(
     private val appRepository: AppRepository,
     private val leaderboardRepository: LeaderboardRepository,
     private val syncLeaderboard: SyncLeaderboardUseCase,
+    private val retry: UploadRetry,
 ) {
     private val requests = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val immediateRequests =
@@ -93,6 +94,8 @@ class LeaderboardSyncer @Inject constructor(
                     return@collectLatest
                 }
                 if (outcome.synced) lastSynced.value = System.currentTimeMillis()
+                // Offline: the board would keep the old state until the heartbeat, hours away.
+                if (outcome.unreached) retry.schedule()
                 val pauseEndsAt = outcome.pauseEndsAt ?: return@collectLatest
                 delay(pauseEndsAt - System.currentTimeMillis() + PAUSE_END_SLACK_MILLIS)
                 requestSync()
