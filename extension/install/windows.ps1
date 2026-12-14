@@ -7,7 +7,7 @@
 param([switch]$Uninstall)
 $ErrorActionPreference = "Stop"
 
-$ChromeId = "__CHROME_ID__"
+$ChromeId = "hakholjedemainjbegadmkgjkobfhncj"
 $GeckoId = "monolith-browser@monolith"
 $FirefoxXpiUrl = "https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi"
 $Entry = "$ChromeId;https://clients2.google.com/service/update2/crx"

@@ -24,4 +24,12 @@ describe("install scripts", () => {
       expect(text, name).not.toContain("__FIREFOX_XPI_URL__");
     }
   });
+
+  it("install Chrome's extension by its Chrome Web Store id", () => {
+    for (const name of ["linux.sh", "windows.ps1", "macos.mobileconfig"]) {
+      const text = readFileSync(join(__dirname, "..", "install", name), "utf8");
+      expect(text, name).toContain("hakholjedemainjbegadmkgjkobfhncj");
+      expect(text, name).not.toContain("__CHROME_ID__");
+    }
+  });
 });

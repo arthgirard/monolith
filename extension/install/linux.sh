@@ -10,7 +10,7 @@
 # Options for testing: --root DIR writes under DIR instead of /; --browsers a,b,c skips detection.
 set -euo pipefail
 
-CHROME_ID="__CHROME_ID__"
+CHROME_ID="hakholjedemainjbegadmkgjkobfhncj"
 GECKO_ID="monolith-browser@monolith"
 FIREFOX_XPI_URL="https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi"
 CWS_UPDATE="https://clients2.google.com/service/update2/crx"

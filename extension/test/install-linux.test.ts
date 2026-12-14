@@ -18,7 +18,7 @@ describe("install/linux.sh", () => {
     run(root);
     for (const file of chromium) {
       const policy = JSON.parse(readFileSync(join(root, file), "utf8"));
-      expect(policy.ExtensionInstallForcelist).toEqual(["__CHROME_ID__;https://clients2.google.com/service/update2/crx"]);
+      expect(policy.ExtensionInstallForcelist).toEqual(["hakholjedemainjbegadmkgjkobfhncj;https://clients2.google.com/service/update2/crx"]);
     }
     expect(JSON.parse(readFileSync(join(root, chromium[0]), "utf8")).IncognitoModeAvailability).toBe(1);
     expect(JSON.parse(readFileSync(join(root, chromium[3]), "utf8")).InPrivateModeAvailability).toBe(1);
