@@ -1,7 +1,5 @@
 package com.monolith.app.ui.bypass
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -9,6 +7,7 @@ import com.monolith.app.R
 import com.monolith.app.ui.components.MIN_REPORTABLE_STREAK_MILLIS
 import com.monolith.app.ui.components.FlashStone
 import com.monolith.app.ui.components.MonolithFlash
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.util.formatDuration
 
 /**
@@ -22,7 +21,7 @@ import com.monolith.app.util.formatDuration
 @Composable
 fun TagDisabledFeedback(bankedStreakMillis: Long, newLongest: Boolean, modifier: Modifier = Modifier) {
     MonolithFlash(
-        icon = Icons.Filled.LockOpen,
+        icon = MonolithIcons.Unlock,
         headline = stringResource(R.string.tap_overlay_unlocked),
         supporting = stringResource(R.string.tap_overlay_unlocked_body),
         statCaption = stringResource(if (newLongest) R.string.time_saved_new_longest else R.string.overlay_stat_held)
@@ -42,7 +41,7 @@ fun TagDisabledFeedback(bankedStreakMillis: Long, newLongest: Boolean, modifier:
 @Composable
 fun UnlockGrantedFeedback(appLabel: String?, modifier: Modifier = Modifier) {
     MonolithFlash(
-        icon = Icons.Filled.LockOpen,
+        icon = MonolithIcons.Unlock,
         headline = stringResource(R.string.overlay_unlocked_granted),
         supporting = appLabel?.let { stringResource(R.string.overlay_unlocked_granted_body, it) },
         modifier = modifier,

@@ -9,8 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +21,7 @@ import com.monolith.app.BuildConfig
 import com.monolith.app.R
 import com.monolith.app.service.BlockOverlayGuard
 import com.monolith.app.ui.components.MonolithFlash
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.theme.MonolithMotion
 import com.monolith.app.ui.theme.MonolithTheme
 import com.monolith.app.util.AppLocale
@@ -80,7 +79,7 @@ class TamperGuardActivity : ComponentActivity() {
                 }
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     MonolithFlash(
-                        icon = Icons.Filled.Lock,
+                        icon = MonolithIcons.Lock,
                         headline = stringResource(R.string.tamper_guard_headline),
                         supporting = stringResource(R.string.tamper_guard_body),
                     )

@@ -1,5 +1,6 @@
 package com.monolith.app.ui.home
 
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.Canvas
@@ -36,9 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -181,7 +179,7 @@ fun HomeScreen(
                         )
                     }
                     PlainIconButton(
-                        icon = Icons.Outlined.Settings,
+                        icon = MonolithIcons.Settings,
                         contentDescription = stringResource(R.string.settings_title),
                         onClick = onOpenSettings,
                     )
@@ -457,7 +455,7 @@ private fun PauseRow(pause: EnforcementStatus, nowMillis: Long, onResume: () -> 
                 color = contentColor,
             )
             Icon(
-                Icons.Filled.ChevronRight,
+                MonolithIcons.ChevronRight,
                 contentDescription = null,
                 tint = contentColor,
                 modifier = Modifier.size(20.dp),

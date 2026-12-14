@@ -1,5 +1,6 @@
 package com.monolith.app.ui.settings
 
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.widget.TimeSavedWidgetRefresher
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import java.time.ZonedDateTime
@@ -9,9 +10,6 @@ import com.monolith.app.domain.model.earliestNextFire
 import com.monolith.app.BuildConfig
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.foundation.layout.height
 import android.app.Activity
 import android.content.Context
@@ -27,15 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -143,7 +132,7 @@ fun SettingsScreen(
         GroupLabel(stringResource(R.string.settings_group_lock), first = true)
         SettingsGroup {
             SettingsRow(
-                icon = Icons.Filled.Apps,
+                icon = MonolithIcons.Apps,
                 label = stringResource(R.string.manage_apps_cta),
                 value = summary?.let { pluralStringResource(R.plurals.settings_apps_count, it.blockedCount, it.blockedCount) },
                 locked = summary?.showsLock(SettingsEntry.BLOCKED_APPS) == true,
@@ -152,21 +141,21 @@ fun SettingsScreen(
             SettingsDivider()
             // Beside the apps: it's about what closes, on the computer too.
             SettingsRow(
-                icon = Icons.Outlined.Computer,
+                icon = MonolithIcons.Computer,
                 label = stringResource(R.string.settings_computers),
                 value = computerCount.takeIf { it > 0 }?.toString(),
                 onClick = onOpenComputers,
             )
             SettingsDivider()
             SettingsRow(
-                icon = Icons.Filled.People,
+                icon = MonolithIcons.People,
                 label = stringResource(R.string.manage_important_people_cta),
                 value = summary?.peopleCount?.toString(),
                 onClick = onOpenPeople,
             )
             SettingsDivider()
             SettingsRow(
-                icon = Icons.Filled.Schedule,
+                icon = MonolithIcons.Schedule,
                 label = stringResource(R.string.schedules_cta),
                 value = summary?.let { scheduleValue(it, locale) },
                 // A schedule is a lock that arrives on its own; without a tag it would
@@ -176,7 +165,7 @@ fun SettingsScreen(
             )
             SettingsDivider()
             SettingsRow(
-                icon = Icons.Filled.Lock,
+                icon = MonolithIcons.Lock,
                 label = stringResource(R.string.strictness_title),
                 value = stringResource(uiState.strictness.labelRes),
                 enabled = !uiState.isLocked,
@@ -197,7 +186,7 @@ fun SettingsScreen(
                 // Open while Monolith is on, like the block list: the list can be read, and every
                 // change inside it is what stays locked.
                 SettingsRow(
-                    icon = Icons.Filled.Nfc,
+                    icon = MonolithIcons.Tag,
                     label = stringResource(R.string.settings_tags),
                     value = uiState.linkedTags.size.takeIf { it > 0 }?.toString()
                         ?: stringResource(R.string.settings_tag_not_linked),
@@ -211,21 +200,21 @@ fun SettingsScreen(
         SettingsGroup {
             // Not behind the tag: it only changes what friends see.
             SettingsRow(
-                icon = Icons.Filled.Person,
+                icon = MonolithIcons.Person,
                 label = stringResource(R.string.settings_name),
                 value = displayName.ifEmpty { stringResource(R.string.settings_name_unset) },
                 onClick = { showNameDialog = true },
             )
             SettingsDivider()
             SettingsRow(
-                icon = Icons.Filled.Language,
+                icon = MonolithIcons.Language,
                 label = stringResource(R.string.settings_language),
                 value = language?.displayName ?: stringResource(R.string.settings_language_system),
                 onClick = { showLanguagePicker = true },
             )
             SettingsDivider()
             SettingsRow(
-                icon = Icons.Filled.SystemUpdate,
+                icon = MonolithIcons.Update,
                 label = stringResource(R.string.update_check_cta),
                 value = BuildConfig.VERSION_NAME,
                 onClick = viewModel::checkForUpdates,
@@ -375,7 +364,7 @@ private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            if (selected) MonolithIcons.Selected else MonolithIcons.Unselected,
             contentDescription = null,
             tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),

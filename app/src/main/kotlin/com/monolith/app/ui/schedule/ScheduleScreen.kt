@@ -2,6 +2,7 @@ package com.monolith.app.ui.schedule
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassFab
 import com.monolith.app.ui.components.EmptyState
 import com.monolith.app.ui.components.glass.GlassAlertDialog
@@ -19,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -80,7 +78,7 @@ fun ScheduleScreen(
         floatingActionButton = {
             if (uiState.schedules.isNotEmpty()) {
                 GlassFab(
-                    icon = Icons.Filled.Add,
+                    icon = MonolithIcons.Add,
                     contentDescription = stringResource(R.string.schedules_add_cta),
                     onClick = { editing = EditorTarget(null) },
                 )
@@ -204,7 +202,7 @@ private fun ScheduleRow(
             ),
         )
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.schedules_delete_cta))
+            Icon(MonolithIcons.Delete, contentDescription = stringResource(R.string.schedules_delete_cta))
         }
     }
 }

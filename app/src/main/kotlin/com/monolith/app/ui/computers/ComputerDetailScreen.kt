@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
 import com.monolith.app.domain.model.LeaderboardError
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.QuietLink
 import com.monolith.app.ui.components.glass.GlassAlertDialog
@@ -99,7 +98,7 @@ fun ComputerDetailScreen(
             // Exits stay muted, and wait for the tag like every other way out.
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)) {
                 Icon(
-                    Icons.Outlined.Lock,
+                    MonolithIcons.Lock,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
                     modifier = Modifier.size(14.dp),

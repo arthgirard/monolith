@@ -2,6 +2,7 @@ package com.monolith.app.ui.importantpeople
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassFab
 import com.monolith.app.ui.components.EmptyState
 import com.monolith.app.ui.components.glass.GlassAlertDialog
@@ -25,10 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -88,7 +85,7 @@ fun ImportantPeopleScreen(
             // Held back until the apps resolve: opened any sooner, the dialog's picker would be empty.
             AnimatedVisibility(visible = !uiState.isLoading && uiState.people.isNotEmpty(), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 GlassFab(
-                    icon = Icons.Filled.Add,
+                    icon = MonolithIcons.Add,
                     contentDescription = stringResource(R.string.important_people_add_cta),
                     onClick = { showAddDialog = true },
                 )
@@ -203,10 +200,10 @@ private fun PersonRow(
         val actionTint = MaterialTheme.colorScheme.onSurfaceVariant
         Row {
             IconButton(onClick = onEdit) {
-                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.important_people_edit_cta), tint = actionTint)
+                Icon(MonolithIcons.Edit, contentDescription = stringResource(R.string.important_people_edit_cta), tint = actionTint)
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.important_people_remove_cta), tint = actionTint)
+                Icon(MonolithIcons.Delete, contentDescription = stringResource(R.string.important_people_remove_cta), tint = actionTint)
             }
         }
     }

@@ -16,6 +16,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.HairlineAlpha
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabPillReservedHeight
@@ -38,9 +39,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -128,11 +126,11 @@ fun TimeSavedScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = viewModel::goToPrevious) {
-                    Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.time_saved_previous))
+                    Icon(MonolithIcons.ChevronLeft, contentDescription = stringResource(R.string.time_saved_previous))
                 }
                 Text(periodLabel(uiState.periodType, uiState.anchorDate), style = MaterialTheme.typography.titleSmall)
                 IconButton(onClick = viewModel::goToNext, enabled = uiState.canGoNext) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.time_saved_next))
+                    Icon(MonolithIcons.ChevronRight, contentDescription = stringResource(R.string.time_saved_next))
                 }
             }
 

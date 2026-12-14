@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.SettingsDivider
 import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.glass.SceneScaffold
@@ -67,7 +63,7 @@ fun ComputersScreen(
                     .padding(vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
+                Icon(MonolithIcons.Add, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(16.dp))
                 Text(
                     stringResource(R.string.computers_link),
@@ -100,7 +96,7 @@ fun ComputersScreen(
         if (state.computers.isNotEmpty()) {
             Label(stringResource(R.string.computers_harder))
             TwoLineRow(
-                icon = { Icon(Icons.Outlined.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
+                icon = { Icon(MonolithIcons.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
                 title = stringResource(R.string.computers_install),
                 line = stringResource(R.string.computers_install_hint),
                 onClick = onInstallForGood,
@@ -112,7 +108,7 @@ fun ComputersScreen(
 @Composable
 private fun ComputerItem(row: ComputerRow, now: Long, onClick: () -> Unit) {
     TwoLineRow(
-        icon = { Icon(Icons.Outlined.Computer, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
+        icon = { Icon(MonolithIcons.Computer, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
         title = row.name,
         line = listLine(row, now),
         onClick = onClick,
@@ -136,7 +132,7 @@ internal fun TwoLineRow(icon: @Composable () -> Unit, title: String, line: Strin
         }
         Spacer(Modifier.width(8.dp))
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            MonolithIcons.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),

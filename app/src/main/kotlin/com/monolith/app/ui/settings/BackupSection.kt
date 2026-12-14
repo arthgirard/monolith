@@ -6,12 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Contactless
-import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.SettingsDivider
 import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.SettingsRow
@@ -59,7 +54,7 @@ fun BackupSection(
                 checked = state.enabled,
                 onCheckedChange = onToggle,
                 enabled = !state.busy,
-                icon = Icons.Filled.CloudUpload,
+                icon = MonolithIcons.Backup,
                 // Under the label, where a toggle row keeps its explanation, so the caption lines
                 // up with the label instead of hanging off the icon column on its own.
                 supporting = if (state.enabled) backupCaption(state.lastBackupAt) else null,
@@ -67,7 +62,7 @@ fun BackupSection(
             state.recoveryCode?.let { code ->
                 SettingsDivider()
                 if (showCode) RecoveryCode(code) else SettingsRow(
-                    icon = Icons.Filled.Key,
+                    icon = MonolithIcons.Key,
                     label = stringResource(R.string.backup_show_code),
                     onClick = { showCode = true },
                 )
@@ -75,7 +70,7 @@ fun BackupSection(
             SettingsDivider()
             // Disabled the way Settings' other tag-only rows are: dimmed, with the lock.
             SettingsRow(
-                icon = Icons.Filled.Restore,
+                icon = MonolithIcons.Restore,
                 label = stringResource(R.string.backup_restore),
                 enabled = !isLocked,
                 locked = isLocked,
@@ -126,7 +121,7 @@ private fun RecoveryCode(code: String) {
                 Text(code, style = MaterialTheme.typography.bodyMedium.mono())
             }
             IconButton(onClick = { copySensitive(context, label, code) }) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.friends_copy))
+                Icon(MonolithIcons.Copy, contentDescription = stringResource(R.string.friends_copy))
             }
         }
     }

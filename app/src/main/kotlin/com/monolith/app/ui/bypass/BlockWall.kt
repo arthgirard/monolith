@@ -1,5 +1,6 @@
 package com.monolith.app.ui.bypass
 
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.util.formatClock
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.mutableFloatStateOf
@@ -29,8 +30,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -215,7 +214,7 @@ fun BlockWall(
                 GlassButton(
                     text = stringResource(R.string.overlay_go_home),
                     onClick = onGoHome,
-                    leadingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                    leadingIcon = MonolithIcons.Forward,
                     modifier = Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.navigationBars)

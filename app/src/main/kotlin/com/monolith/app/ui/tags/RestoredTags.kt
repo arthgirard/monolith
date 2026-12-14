@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
 import com.monolith.app.domain.model.NfcTagLink
+import com.monolith.app.ui.components.MonolithIcons
 
 /**
  * The tags a restore brought back, each with a way to drop it. Shown once, right after the
@@ -30,7 +29,7 @@ fun RestoredTagsList(tags: List<NfcTagLink>, onRemove: (uid: String) -> Unit, mo
         tags.forEach { link ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Filled.Nfc,
+                    MonolithIcons.Tag,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),

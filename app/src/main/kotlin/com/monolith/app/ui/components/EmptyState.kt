@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +31,6 @@ fun EmptyState(text: String, action: String, onAction: () -> Unit, modifier: Mod
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        GlassButton(text = action, onClick = onAction, leadingIcon = Icons.Filled.Add)
+        GlassButton(text = action, onClick = onAction, leadingIcon = MonolithIcons.Add)
     }
 }

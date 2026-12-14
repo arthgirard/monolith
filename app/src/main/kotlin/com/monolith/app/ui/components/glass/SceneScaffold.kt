@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.stone.drawSceneSky
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 
@@ -155,7 +154,7 @@ private fun SceneHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 PlainIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    icon = MonolithIcons.Back,
                     contentDescription = stringResource(R.string.navigate_back),
                     onClick = onBack,
                 )

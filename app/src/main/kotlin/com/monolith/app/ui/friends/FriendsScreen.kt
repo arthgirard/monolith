@@ -10,8 +10,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +25,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.OutlinedPillButton
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassButton
@@ -43,8 +42,6 @@ import com.monolith.app.ui.components.stone.drawStoneAt
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import android.os.SystemClock
@@ -66,13 +63,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -381,7 +371,7 @@ private fun GroupMenu(
         OutlinedPillButton(
             text = label.text,
             onClick = { open = true },
-            trailingIcon = Icons.Filled.ArrowDropDown,
+            trailingIcon = MonolithIcons.ChevronDown,
             mono = label.isCode,
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -390,7 +380,7 @@ private fun GroupMenu(
                 DropdownMenuItem(
                     text = { Text(label.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     trailingIcon = if (group.id == selected.id) {
-                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                        { Icon(MonolithIcons.Check, contentDescription = null) }
                     } else {
                         null
                     },
@@ -403,7 +393,7 @@ private fun GroupMenu(
             HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.friends_add_group)) },
-                leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                leadingIcon = { Icon(MonolithIcons.Add, contentDescription = null) },
                 onClick = {
                     open = false
                     onAdd()
@@ -548,9 +538,9 @@ private fun BoardContent(
     // The group's actions, under the board. Adding another group lives in the group menu.
     val context = LocalContext.current
     SettingsGroup {
-        SettingsRow(Icons.Outlined.Share, stringResource(R.string.friends_invite_share), { shareInvite(context, group.inviteCode) })
+        SettingsRow(MonolithIcons.Share, stringResource(R.string.friends_invite_share), { shareInvite(context, group.inviteCode) })
         SettingsDivider()
-        SettingsRow(Icons.Outlined.Tune, stringResource(R.string.friends_group_settings), { viewModel.openSheet(FriendsSheet.SETTINGS) })
+        SettingsRow(MonolithIcons.Tune, stringResource(R.string.friends_group_settings), { viewModel.openSheet(FriendsSheet.SETTINGS) })
     }
 }
 
@@ -582,13 +572,13 @@ private fun AloneCard(inviteCode: String) {
                 GlassButton(
                     text = stringResource(if (copier.copied) R.string.friends_copied else R.string.friends_copy),
                     onClick = { copier.copy(inviteCode) },
-                    leadingIcon = if (copier.copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                    leadingIcon = if (copier.copied) MonolithIcons.Check else MonolithIcons.Copy,
                     modifier = Modifier.weight(1f),
                 )
                 GlassButton(
                     text = stringResource(R.string.friends_share),
                     onClick = { shareInvite(context, inviteCode) },
-                    leadingIcon = Icons.Outlined.Share,
+                    leadingIcon = MonolithIcons.Share,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -666,7 +656,7 @@ private fun BoardRowItem(
             }
             if (expands) {
                 Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    if (expanded) MonolithIcons.ChevronUp else MonolithIcons.ChevronDown,
                     contentDescription = null,
                     tint = muted,
                     modifier = Modifier.padding(start = 4.dp).size(20.dp),
@@ -701,7 +691,7 @@ private fun BoardRowItem(
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.weight(1f),
                         )
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                        Icon(MonolithIcons.ChevronRight, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                     }
                 }
             }

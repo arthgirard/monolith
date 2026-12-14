@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.BuildConfig
 import com.monolith.app.R
 import com.monolith.app.domain.model.LeaderboardError
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.SceneScaffold
 import com.monolith.app.ui.theme.MonolithMonoFamily
@@ -65,7 +64,7 @@ fun LinkComputerScreen(onBack: () -> Unit, viewModel: LinkComputerViewModel = hi
             if (state.linkedName == null) {
                 GlassButton(
                     text = stringResource(R.string.link_send),
-                    leadingIcon = Icons.Outlined.Share,
+                    leadingIcon = MonolithIcons.Share,
                     onClick = {
                         val send = Intent(Intent.ACTION_SEND)
                             .setType("text/plain")

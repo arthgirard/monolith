@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.MonolithMark
 import com.monolith.app.ui.components.SettingsDivider
 import com.monolith.app.ui.components.glass.GlassBottomSheet
@@ -44,7 +43,7 @@ private val DarkMark = Color(0xFF3A4054)
 @Composable
 fun ComputerButton(showDot: Boolean, onClick: () -> Unit) {
     Box {
-        PlainIconButton(icon = Icons.Outlined.Computer, contentDescription = stringResource(R.string.home_computers), onClick = onClick)
+        PlainIconButton(icon = MonolithIcons.Computer, contentDescription = stringResource(R.string.home_computers), onClick = onClick)
         if (showDot) {
             // Not red: a heads-up, not an error. Pearl with its glow at night, the data colour by day.
             val night = isLockedInTheme()

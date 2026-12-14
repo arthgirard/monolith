@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.monolith.app.R
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.QuietLink
 import com.monolith.app.ui.components.glass.GlassAlertDialog
 import com.monolith.app.ui.components.glass.GlassButton
@@ -211,7 +210,7 @@ fun NfcLinkScreen(
 
 @Composable
 private fun HoldTag(text: String) {
-    Icon(Icons.Filled.Nfc, contentDescription = null, modifier = Modifier.size(96.dp), tint = MaterialTheme.colorScheme.secondary)
+    Icon(MonolithIcons.Tag, contentDescription = null, modifier = Modifier.size(96.dp), tint = MaterialTheme.colorScheme.secondary)
     Spacer(Modifier.height(24.dp))
     Body(text)
 }

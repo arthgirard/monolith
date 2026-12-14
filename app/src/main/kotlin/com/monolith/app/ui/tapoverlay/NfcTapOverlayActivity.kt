@@ -9,10 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -32,6 +28,7 @@ import com.monolith.app.BuildConfig
 import com.monolith.app.R
 import com.monolith.app.domain.model.NfcTapResult
 import com.monolith.app.nfc.NfcManager
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.util.AppLocale
 import com.monolith.app.util.formatDuration
 import com.monolith.app.ui.components.MIN_REPORTABLE_STREAK_MILLIS
@@ -208,13 +205,13 @@ private data class FlashCopy(val icon: ImageVector, val headline: Int, val body:
 private fun NfcTapResult.flashCopy(): FlashCopy? = when (this) {
     is NfcTapResult.Toggled -> if (nowActive) {
         FlashCopy(
-            Icons.Filled.Lock,
+            MonolithIcons.Lock,
             R.string.tap_overlay_locked,
             R.string.tap_overlay_locked_body,
         )
     } else {
         FlashCopy(
-            Icons.Filled.LockOpen,
+            MonolithIcons.Unlock,
             R.string.tap_overlay_unlocked,
             R.string.tap_overlay_unlocked_body,
         )
@@ -222,7 +219,7 @@ private fun NfcTapResult.flashCopy(): FlashCopy? = when (this) {
     // No copy: an unrecognised tag is dismissed without ever being drawn.
     NfcTapResult.UnknownTag -> null
     NfcTapResult.NoTagLinked -> FlashCopy(
-        Icons.Filled.LinkOff,
+        MonolithIcons.Unlink,
         R.string.tap_overlay_no_tag_linked,
         R.string.tap_overlay_no_tag_linked_body,
     )

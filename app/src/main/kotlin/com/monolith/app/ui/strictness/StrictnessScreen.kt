@@ -1,6 +1,7 @@
 package com.monolith.app.ui.strictness
 
 import androidx.compose.runtime.getValue
+import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -136,7 +134,7 @@ private fun LevelCard(
             .padding(vertical = 16.dp),
     ) {
         Icon(
-            if (selected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            if (selected) MonolithIcons.Selected else MonolithIcons.Unselected,
             contentDescription = null,
             tint = if (selected) {
                 MaterialTheme.colorScheme.secondary.copy(alpha = alpha)
