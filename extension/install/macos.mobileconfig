@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Monolith for your browser, installed for good on a Mac. Open this file, then approve it in
      System Settings > Privacy & Security > Profiles. Removing the profile there removes the
-     policy. Chrome's incognito is turned off; Firefox runs the extension in private windows. -->
+     policy. Chrome-family incognito is turned off; Firefox-family browsers run the extension in
+     private windows. Each browser reads its own payload, by the id of its app: Chrome, Brave,
+     Chromium, Firefox (Developer Edition and Nightly too), Zen, LibreWolf and Waterfox. Edge
+     isn't here: on a Mac outside MDM it takes no extension from the Chrome Web Store. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>PayloadDisplayName</key><string>Monolith for your browser</string>
-  <key>PayloadDescription</key><string>Keeps Monolith installed in Chrome and Firefox.</string>
+  <key>PayloadDescription</key><string>Keeps Monolith installed in your browsers.</string>
   <key>PayloadIdentifier</key><string>app.monolith.browser</string>
   <key>PayloadUUID</key><string>5B0E3C1A-7F2D-4C61-9B8E-0D3A6F1C2E41</string>
   <key>PayloadType</key><string>Configuration</string>
@@ -24,9 +27,155 @@
       <key>IncognitoModeAvailability</key><integer>1</integer>
     </dict>
     <dict>
+      <key>PayloadType</key><string>com.brave.Browser</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.brave</string>
+      <key>PayloadUUID</key><string>A17E4B77-FB4E-5563-81F5-8D19244A5004</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>ExtensionInstallForcelist</key>
+      <array><string>hakholjedemainjbegadmkgjkobfhncj;https://clients2.google.com/service/update2/crx</string></array>
+      <key>IncognitoModeAvailability</key><integer>1</integer>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>org.chromium.Chromium</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.chromium</string>
+      <key>PayloadUUID</key><string>5AFAF5B5-E1A2-5B6D-BB1C-07BB9B952A3C</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>ExtensionInstallForcelist</key>
+      <array><string>hakholjedemainjbegadmkgjkobfhncj;https://clients2.google.com/service/update2/crx</string></array>
+      <key>IncognitoModeAvailability</key><integer>1</integer>
+    </dict>
+    <dict>
       <key>PayloadType</key><string>org.mozilla.firefox</string>
       <key>PayloadIdentifier</key><string>app.monolith.browser.firefox</string>
       <key>PayloadUUID</key><string>3E5F7A9B-2C4D-4E6F-8A0B-1C3E5A7C9E24</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>org.mozilla.firefoxdeveloperedition</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.firefox-developer-edition</string>
+      <key>PayloadUUID</key><string>F4D9E54C-B291-5443-B61B-601EA7A9813D</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>org.mozilla.nightly</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.firefox-nightly</string>
+      <key>PayloadUUID</key><string>0E6D08B2-1045-5E1D-A448-7587D37DDEEE</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>app.zen-browser.zen</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.zen</string>
+      <key>PayloadUUID</key><string>1B643160-984A-580B-83DF-9853152ABC48</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>org.mozilla.com.zen.browser</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.zen-legacy</string>
+      <key>PayloadUUID</key><string>CCAD8160-AAB2-53C0-A98D-CE623A879C79</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>io.gitlab.librewolf-community.librewolf</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.librewolf</string>
+      <key>PayloadUUID</key><string>642B5497-5976-5ECC-B13C-0996F4A0B7E6</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>net.librewolf.librewolf</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.librewolf-net</string>
+      <key>PayloadUUID</key><string>D0929118-DE11-59EF-8596-B736C2D2B484</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>net.waterfox.waterfox</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.waterfox</string>
+      <key>PayloadUUID</key><string>39D0FC01-3D30-593B-82BD-6306AB509460</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>EnterprisePoliciesEnabled</key><true/>
+      <key>ExtensionSettings</key>
+      <dict>
+        <key>monolith-browser@monolith</key>
+        <dict>
+          <key>installation_mode</key><string>force_installed</string>
+          <key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/monolith-browser/latest.xpi</string>
+          <key>private_browsing</key><true/>
+        </dict>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>org.waterfoxproject.waterfox</string>
+      <key>PayloadIdentifier</key><string>app.monolith.browser.waterfox-legacy</string>
+      <key>PayloadUUID</key><string>8C894F8A-8A19-5B00-8B87-43D582EFC183</string>
       <key>PayloadVersion</key><integer>1</integer>
       <key>EnterprisePoliciesEnabled</key><true/>
       <key>ExtensionSettings</key>
