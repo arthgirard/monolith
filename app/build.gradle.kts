@@ -27,8 +27,8 @@ android {
         applicationId = "com.monolith.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 38
-        versionName = "1.16.0"
+        versionCode = 39
+        versionName = "1.17.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "LEADERBOARD_URL", "\"https://monolith-leaderboard.arthgirard.workers.dev\"")
