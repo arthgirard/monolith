@@ -38,8 +38,8 @@ object MonolithIcons {
     val Hourglass by groove("Hourglass", P("M5 3H19M5 21H19M7 3V7L12 12L7 17V21M17 3V7L12 12L17 17V21"))
     val SafeMode by groove("SafeMode", R(6, 2, 12, 20), P("M9 8H15V12L12 15L9 12Z"))
     val Mail by groove("Mail", R(3, 5, 18, 14), P("M3 5L12 14L21 5"))
-    /** A lost tag: the tag's waves with a cross where the tag sat. */
-    val LostTag by groove("LostTag", P("M4 11H13V20M4 6H18V20M4 16L8 20M8 16L4 20"))
+    /** A life ring, by the grooves' rules: an octagon round a square, held by four bands. */
+    val LifeRing by groove("LifeRing", P("M8 3H16L21 8V16L16 21H8L3 16V8Z"), R(9, 9, 6, 6), P("M9 9L5.5 5.5M15 9L18.5 5.5M9 15L5.5 18.5M15 15L18.5 18.5"))
 
     /** No tag linked: two halves of a link, apart, struck through. */
     val Unlink by groove("Unlink", P("M9 7H3V17H9M15 7H21V17H15M4 4L20 20"))
