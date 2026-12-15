@@ -47,4 +47,13 @@ class BuildDesktopRequestUseCaseTest {
 
         assertEquals(DesktopRequest(active = false, sessionAgeMs = null, bypassEndsInMs = null, apps = listOf("com.discord")), request)
     }
+
+    @Test
+    fun `a session start still ahead goes out as a negative age`() = runBlocking {
+        val blocks = FakeBlockRepository(initiallyActive = true).apply { setActiveSessionStart(10_000) }
+
+        val request = BuildDesktopRequestUseCase(blocks, FakeAppRepository(blocked = emptySet()))(now = 4_000)
+
+        assertEquals(-6_000L, request.sessionAgeMs)
+    }
 }

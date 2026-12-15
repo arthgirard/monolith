@@ -17,14 +17,26 @@ describe("PUT /desktop and GET /computer/state", () => {
   it("stores the phone's state with times made absolute from the upload", async () => {
     const user = await register("Ana");
     const computer = await linkComputer(user);
-    expect((await call("PUT", "/desktop", desktop(true, { bypassEndsInMs: 300_000 }), user)).status).toBe(204);
+    expect((await call("PUT", "/desktop", desktop(true, { sessionAgeMs: -300_000, bypassEndsInMs: 300_000 }), user)).status).toBe(204);
     const s = await state(computer.token);
     const now = Date.now();
     expect(s.active).toBe(true);
-    expect(Math.abs(s.sessionStartedAt - (now - 600_000))).toBeLessThan(2000);
+    expect(Math.abs(s.sessionStartedAt - (now + 300_000))).toBeLessThan(2000);
     expect(Math.abs(s.bypassEndsAt - (now + 300_000))).toBeLessThan(2000);
     expect(Math.abs(s.phoneSyncedAt - now)).toBeLessThan(2000);
     expect(s.sites).toEqual([{ name: "Instagram", domain: "instagram.com", from: "phone" }]);
+  });
+
+  it("restarts the session when a bypass or an app unlock ends", async () => {
+    const user = await register("Ana");
+    const computer = await linkComputer(user);
+    // An app unlock: the phone's clock starts again in 5 minutes.
+    await call("PUT", "/desktop", desktop(true, { sessionAgeMs: -300_000 }), user);
+    expect(Math.abs((await state(computer.token)).sessionStartedAt - (Date.now() + 300_000))).toBeLessThan(2000);
+    // A bypass from a phone that sends 0 for a start still ahead: it restarts at the bypass's end.
+    await call("PUT", "/desktop", desktop(true, { sessionAgeMs: 0, bypassEndsInMs: 900_000 }), user);
+    const s = await state(computer.token);
+    expect(s.sessionStartedAt).toBe(s.bypassEndsAt);
   });
 
   it("is free with nothing from the phone yet", async () => {
@@ -45,7 +57,7 @@ describe("PUT /desktop and GET /computer/state", () => {
     for (const bad of [
       { ...desktop(true), active: "yes" },
       { ...desktop(true), apps: "com.instagram.android" },
-      { ...desktop(true), sessionAgeMs: -1 },
+      { ...desktop(true), sessionAgeMs: -960_001 },
       { ...desktop(true), bypassEndsInMs: 960_001 },
     ]) {
       expect((await call("PUT", "/desktop", bad, user)).status).toBe(400);

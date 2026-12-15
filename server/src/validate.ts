@@ -146,20 +146,23 @@ const MAX_SESSION_AGE_MS = 30 * DAY_MS;
 /** A bypass lasts 15 minutes; a minute of slack for the phone's own timing. */
 const MAX_BYPASS_IN_MS = 15 * 60_000 + 60_000;
 
-/** The phone's lock state for its computers. Times come relative to the upload, like resumesInMs. */
+/**
+ * The phone's lock state for its computers. Times come relative to the upload, like resumesInMs.
+ * A bypass or an app unlock moves the phone's session start past its window, so the age can be
+ * negative: the session restarts when the pause ends.
+ */
 export function parseDesktop(body: Record<string, unknown>, now: number): DesktopBody {
   if (typeof body.active !== "boolean") throw invalidBody();
-  const sessionAgeMs = optionalInt(body.sessionAgeMs, 0, MAX_SESSION_AGE_MS);
+  const sessionAgeMs = optionalInt(body.sessionAgeMs, -MAX_BYPASS_IN_MS, MAX_SESSION_AGE_MS);
   const bypassEndsInMs = optionalInt(body.bypassEndsInMs, 0, MAX_BYPASS_IN_MS);
   if (!Array.isArray(body.apps) || body.apps.length > MAX_BLOCKED_APPS) throw invalidBody();
   const apps = body.apps.map((a) => {
     if (typeof a !== "string" || a.length > 255 || !PACKAGE_NAME.test(a)) throw invalidBody();
     return a;
   });
-  return {
-    active: body.active,
-    sessionStartedAt: sessionAgeMs === null ? null : now - sessionAgeMs,
-    bypassEndsAt: bypassEndsInMs === null ? null : now + bypassEndsInMs,
-    apps: [...new Set(apps)],
-  };
+  const bypassEndsAt = bypassEndsInMs === null ? null : now + bypassEndsInMs;
+  let sessionStartedAt = sessionAgeMs === null ? null : now - sessionAgeMs;
+  // Phones up to 1.16.0 send 0 for a start still ahead: during a bypass it is the bypass's end.
+  if (sessionStartedAt !== null && bypassEndsAt !== null) sessionStartedAt = Math.max(sessionStartedAt, bypassEndsAt);
+  return { active: body.active, sessionStartedAt, bypassEndsAt, apps: [...new Set(apps)] };
 }
