@@ -21,6 +21,8 @@ import com.monolith.app.ui.computers.InstallForGoodScreen
 import com.monolith.app.ui.computers.LinkComputerScreen
 import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
+import com.monolith.app.ui.losttag.LostTagScreen
+import com.monolith.app.ui.losttag.SafeModeScreen
 import com.monolith.app.ui.nfclink.NfcLinkPurpose
 import com.monolith.app.ui.nfclink.NfcLinkScreen
 import com.monolith.app.ui.tags.TagListScreen
@@ -184,6 +186,15 @@ fun MonolithNavHost(
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
                 onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
             )
+        }
+        composable(MonolithDestination.LostTag.route) {
+            LostTagScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSafeMode = { navController.navigate(MonolithDestination.SafeMode.route) },
+            )
+        }
+        composable(MonolithDestination.SafeMode.route) {
+            SafeModeScreen(onBack = { navController.popBackStack() })
         }
         composable(MonolithDestination.Computers.route) {
             ComputersScreen(

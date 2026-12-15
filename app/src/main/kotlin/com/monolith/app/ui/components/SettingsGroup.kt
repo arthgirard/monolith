@@ -52,6 +52,8 @@ fun SettingsRow(
     value: String? = null,
     /** While Monolith is on and this row is the tag's to change: a lock instead of the arrow. */
     locked: Boolean = false,
+    /** A line under the label, for a destination whose name needs a word of context. */
+    supporting: String? = null,
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     Row(
@@ -70,12 +72,21 @@ fun SettingsRow(
         Spacer(Modifier.width(IconGap))
         // The label takes the room and wraps; the value stays on one line. Long labels
         // ("Rechercher des mises à jour") otherwise squeezed the value into a vertical stack.
-        Text(
-            label,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
+            )
+            if (supporting != null) {
+                Text(
+                    supporting,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
         Spacer(Modifier.width(8.dp))
         if (value != null) {
             Text(
@@ -165,3 +176,14 @@ fun SettingsDivider(startInset: Dp = IconColumn) {
 
 /** Hairlines everywhere: rows, the stat block's top rule. */
 const val HairlineAlpha = 0.10f
+
+/** A small label over each group of rows. */
+@Composable
+fun GroupLabel(text: String, first: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = if (first) 12.dp else 20.dp, bottom = 4.dp),
+    )
+}

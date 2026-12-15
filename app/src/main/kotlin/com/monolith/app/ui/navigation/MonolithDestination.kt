@@ -33,4 +33,6 @@ sealed class MonolithDestination(val route: String) {
     }
     data object LinkComputer : MonolithDestination("link_computer")
     data object InstallForGood : MonolithDestination("install_for_good")
+    data object LostTag : MonolithDestination("lost_tag")
+    data object SafeMode : MonolithDestination("safe_mode")
 }

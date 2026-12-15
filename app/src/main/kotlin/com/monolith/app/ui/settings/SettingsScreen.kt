@@ -55,6 +55,7 @@ import com.monolith.app.domain.model.isValidDisplayName
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.SettingsDivider
+import com.monolith.app.ui.components.GroupLabel
 import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.SettingsRow
 import com.monolith.app.ui.strictness.labelRes
@@ -378,17 +379,6 @@ private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit
 private fun Context.findActivity(): Activity? = generateSequence(this) {
     (it as? ContextWrapper)?.baseContext
 }.filterIsInstance<Activity>().firstOrNull()
-
-/** A small label over each group of rows. */
-@Composable
-private fun GroupLabel(text: String, first: Boolean = false) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = if (first) 12.dp else 20.dp, bottom = 4.dp),
-    )
-}
 
 /** The next time a schedule locks in, else how many there are, else none. */
 @Composable
