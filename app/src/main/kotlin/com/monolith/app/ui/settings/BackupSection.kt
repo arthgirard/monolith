@@ -63,7 +63,7 @@ fun BackupSection(
             )
             state.recoveryCode?.let { code ->
                 SettingsDivider()
-                if (showCode) RecoveryCode(code) else SettingsRow(
+                if (showCode) RecoveryCode(code, state.tagsCarryingCode) else SettingsRow(
                     icon = MonolithIcons.Key,
                     label = stringResource(R.string.backup_show_code),
                     onClick = { showCode = true },
@@ -80,17 +80,6 @@ fun BackupSection(
             )
             trailing()
         }
-        Text(
-            stringResource(
-                when (state.tagsCarryingCode) {
-                    0 -> R.string.backup_code_warning
-                    1 -> R.string.backup_code_warning_tag
-                    else -> R.string.backup_code_warning_tags
-                },
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -105,8 +94,9 @@ private fun backupCaption(lastBackupAt: Long?): String {
     return stringResource(R.string.backup_last, age)
 }
 
+/** The code, and with it who else holds it: the warning only means something once the code is out. */
 @Composable
-private fun RecoveryCode(code: String) {
+private fun RecoveryCode(code: String, tagsCarryingCode: Int) {
     val context = LocalContext.current
     val label = stringResource(R.string.friends_recovery_label)
     Column(
@@ -127,5 +117,17 @@ private fun RecoveryCode(code: String) {
                 Icon(MonolithIcons.Copy, contentDescription = stringResource(R.string.friends_copy))
             }
         }
+        Text(
+            stringResource(
+                when (tagsCarryingCode) {
+                    0 -> R.string.backup_code_warning
+                    1 -> R.string.backup_code_warning_tag
+                    else -> R.string.backup_code_warning_tags
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = 12.dp),
+        )
     }
 }
