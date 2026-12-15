@@ -502,8 +502,8 @@
     <string name="computers_manage">Computers beheren</string>
     <string name="home_released_title">Vrijgegeven</string>
     <string name="home_released_line">Koppel een nieuwe tag in Instellingen om weer te focussen.</string>
-    <string name="settings_lost_tag">Verloren tag</string>
-    <string name="lost_tag_title">Verloren tag</string>
+    <string name="settings_lost_tag">Tag voorgoed kwijt</string>
+    <string name="lost_tag_title">Tag voorgoed kwijt</string>
     <string name="lost_tag_lede">Uw tag ontgrendelt Monolith. Een andere tag van u, of een gedeelde, werkt ook.</string>
     <string name="lost_tag_group">Als u er geen vindt</string>
     <string name="lost_tag_bypass">15 minuten ontgrendelen</string>
@@ -542,4 +542,8 @@
     <string name="safe_mode_computer_1">USB-foutopsporing aanzetten</string>
     <string name="safe_mode_computer_1_sub">Instellingen › Over de telefoon, tik 7 keer op Buildnummer, dan Ontwikkelaarsopties › USB-foutopsporing</string>
     <string name="safe_mode_computer_2">Verbind de telefoon en voer uit</string>
+    <string name="lost_tag_confirm_title">Niet voorgoed kwijt?</string>
+    <string name="lost_tag_confirm_body">Als uw tag alleen buiten bereik is, geeft het ontgrendelen op Home u 15 minuten en blijft Monolith. De volgende pagina is om het uit te zetten.</string>
+    <string name="lost_tag_confirm_keep">Monolith houden</string>
+    <string name="lost_tag_confirm_continue">Doorgaan</string>
 </resources>

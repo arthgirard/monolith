@@ -505,8 +505,8 @@
     <string name="computers_manage">Gestionar ordenadores</string>
     <string name="home_released_title">Liberado</string>
     <string name="home_released_line">Vincule una etiqueta nueva en Ajustes para volver a concentrarse.</string>
-    <string name="settings_lost_tag">Etiqueta perdida</string>
-    <string name="lost_tag_title">Etiqueta perdida</string>
+    <string name="settings_lost_tag">Etiqueta perdida para siempre</string>
+    <string name="lost_tag_title">Etiqueta perdida para siempre</string>
     <string name="lost_tag_lede">Su etiqueta desbloquea Monolith. Otra de sus etiquetas, o una compartida, también sirve.</string>
     <string name="lost_tag_group">Si no encuentra ninguna</string>
     <string name="lost_tag_bypass">Desbloquear 15 minutos</string>
@@ -545,4 +545,8 @@
     <string name="safe_mode_computer_1">Activar la depuración USB</string>
     <string name="safe_mode_computer_1_sub">Ajustes › Información del teléfono, toque Número de compilación 7 veces, luego Opciones para desarrolladores › Depuración por USB</string>
     <string name="safe_mode_computer_2">Conecte el teléfono y ejecute</string>
+    <string name="lost_tag_confirm_title">¿No la perdió para siempre?</string>
+    <string name="lost_tag_confirm_body">Si su etiqueta solo está fuera de alcance, el desbloqueo en Inicio le da 15 minutos y conserva Monolith. La siguiente página es para desactivarlo.</string>
+    <string name="lost_tag_confirm_keep">Conservar Monolith</string>
+    <string name="lost_tag_confirm_continue">Continuar</string>
 </resources>

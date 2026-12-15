@@ -505,8 +505,8 @@
     <string name="computers_manage">Gerenciar computadores</string>
     <string name="home_released_title">Liberado</string>
     <string name="home_released_line">Vincule uma nova tag em Configurações para focar de novo.</string>
-    <string name="settings_lost_tag">Tag perdida</string>
-    <string name="lost_tag_title">Tag perdida</string>
+    <string name="settings_lost_tag">Tag perdida de vez</string>
+    <string name="lost_tag_title">Tag perdida de vez</string>
     <string name="lost_tag_lede">Sua tag desbloqueia o Monolith. Outra tag sua, ou uma compartilhada, também funciona.</string>
     <string name="lost_tag_group">Se não encontrar nenhuma</string>
     <string name="lost_tag_bypass">Desbloquear 15 minutos</string>
@@ -545,4 +545,8 @@
     <string name="safe_mode_computer_1">Ative a depuração USB</string>
     <string name="safe_mode_computer_1_sub">Configurações › Sobre o telefone, toque 7 vezes em Número da versão, depois Opções do desenvolvedor › Depuração USB</string>
     <string name="safe_mode_computer_2">Conecte o celular e execute</string>
+    <string name="lost_tag_confirm_title">Não perdeu de vez?</string>
+    <string name="lost_tag_confirm_body">Se sua tag só está fora de alcance, o desbloqueio na tela inicial dá 15 minutos e mantém o Monolith. A próxima página é para desativá-lo.</string>
+    <string name="lost_tag_confirm_keep">Manter o Monolith</string>
+    <string name="lost_tag_confirm_continue">Continuar</string>
 </resources>

@@ -505,8 +505,8 @@
     <string name="computers_manage">Gérer les ordinateurs</string>
     <string name="home_released_title">Libéré</string>
     <string name="home_released_line">Associez un nouveau tag dans les Paramètres pour vous reconcentrer.</string>
-    <string name="settings_lost_tag">Tag perdu</string>
-    <string name="lost_tag_title">Tag perdu</string>
+    <string name="settings_lost_tag">Tag perdu pour de bon</string>
+    <string name="lost_tag_title">Tag perdu pour de bon</string>
     <string name="lost_tag_lede">Votre tag déverrouille Monolith. Un autre de vos tags, ou un tag partagé, fonctionne aussi.</string>
     <string name="lost_tag_group">Si vous n\'en trouvez aucun</string>
     <string name="lost_tag_bypass">Débloquer 15 minutes</string>
@@ -545,4 +545,8 @@
     <string name="safe_mode_computer_1">Activer le débogage USB</string>
     <string name="safe_mode_computer_1_sub">Paramètres › À propos du téléphone, touchez Numéro de build 7 fois, puis Options pour les développeurs › Débogage USB</string>
     <string name="safe_mode_computer_2">Branchez le téléphone et lancez</string>
+    <string name="lost_tag_confirm_title">Pas perdu pour de bon ?</string>
+    <string name="lost_tag_confirm_body">Si votre tag est seulement hors de portée, le déblocage sur l\'accueil vous donne 15 minutes et garde Monolith. La page suivante sert à le désactiver.</string>
+    <string name="lost_tag_confirm_keep">Garder Monolith</string>
+    <string name="lost_tag_confirm_continue">Continuer</string>
 </resources>

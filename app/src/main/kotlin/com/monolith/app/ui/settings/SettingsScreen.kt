@@ -59,6 +59,8 @@ import com.monolith.app.ui.components.GroupLabel
 import com.monolith.app.ui.components.SettingsGroup
 import com.monolith.app.ui.components.SettingsRow
 import com.monolith.app.ui.strictness.labelRes
+import com.monolith.app.ui.losttag.LostTagConfirmDialog
+import com.monolith.app.ui.losttag.asksBeforeLostTag
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.ui.update.UpdateUiState
 import com.monolith.app.util.AppLocale
@@ -90,6 +92,7 @@ fun SettingsScreen(
     val computerCount by viewModel.computerCount.collectAsState()
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showRestore by rememberSaveable { mutableStateOf(false) }
+    var showLostTagConfirm by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -202,7 +205,9 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = MonolithIcons.LifeRing,
                     label = stringResource(R.string.settings_lost_tag),
-                    onClick = onOpenLostTag,
+                    onClick = {
+                        if (asksBeforeLostTag(uiState.strictness)) showLostTagConfirm = true else onOpenLostTag()
+                    },
                 )
             },
         )
@@ -242,6 +247,15 @@ fun SettingsScreen(
         )
     }
 
+    if (showLostTagConfirm) {
+        LostTagConfirmDialog(
+            onKeep = { showLostTagConfirm = false },
+            onContinue = {
+                showLostTagConfirm = false
+                onOpenLostTag()
+            },
+        )
+    }
     if (showRestore) {
         RestoreDialog(onDismiss = { showRestore = false })
     }
