@@ -4,6 +4,7 @@ import { board } from "./board";
 import { bye, computerState, getExtension, goodbye, linkComputer, listComputers, newCode, putDesktop, putOff, putSites, unlinkComputer, unlinkSelf } from "./computers";
 import { createGroup, createUser, getMe, joinGroup, leaveGroup, rotateToken, updateGroup, updateMe } from "./groups";
 import { HttpError, json } from "./http";
+import { getRescue, postRescue, releaseRescue } from "./rescue";
 import { sync } from "./sync";
 import type { Env, UserRow } from "./types";
 
@@ -21,6 +22,8 @@ export const authedRoutes: Record<string, AuthedHandler> = {
   "POST /computers/code": newCode,
   "GET /computers": listComputers,
   "PUT /desktop": putDesktop,
+  "POST /rescue": postRescue,
+  "GET /rescue": getRescue,
 };
 
 /** Keyed by method plus "" for /groups/:id or "/board" for /groups/:id/board. */
@@ -32,6 +35,7 @@ export const groupRoutes: Record<string, GroupHandler> = {
 
 const GROUP_PATH = /^\/groups\/([^/]+)(\/board)?$/;
 const COMPUTER_PATH = /^\/computers\/([^/]+)$/;
+const RESCUE_RELEASE_PATH = /^\/admin\/rescues\/([^/]+)\/release$/;
 
 /** Routes a linked computer calls with its own token, which authenticates itself. */
 export const computerRoutes: Record<string, (req: Request, env: Env, now: number) => Promise<Response>> = {
@@ -53,6 +57,9 @@ async function route(req: Request, env: Env, now: number): Promise<Response> {
   if (key === "POST /link") return linkComputer(req, env, now);
   const computerRoute = computerRoutes[key];
   if (computerRoute) return computerRoute(req, env, now);
+
+  const rescueMatch = path.match(RESCUE_RELEASE_PATH);
+  if (rescueMatch && req.method === "POST") return releaseRescue(req, env, now, rescueMatch[1]);
 
   const computerMatch = path.match(COMPUTER_PATH);
   if (computerMatch && req.method === "DELETE") {

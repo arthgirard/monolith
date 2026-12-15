@@ -16,6 +16,7 @@ export default defineWorkersConfig(async () => {
               CHROME_STORE_URL: "https://chrome.example/monolith",
               FIREFOX_STORE_URL: "https://addons.example/monolith",
               REVIEW_CODE: "REVW2345",
+              ADMIN_SECRET: "admin-test-secret",
             },
           },
         },

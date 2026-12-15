@@ -5,6 +5,8 @@ export interface Env {
   FIREFOX_STORE_URL: string;
   /** A fixed link code for store reviewers, who have no phone: links to a demo account. Unset: none. */
   REVIEW_CODE?: string;
+  /** The developer's key for releasing rescue codes. Unset: no release is possible. */
+  ADMIN_SECRET?: string;
 }
 
 export interface Share {
