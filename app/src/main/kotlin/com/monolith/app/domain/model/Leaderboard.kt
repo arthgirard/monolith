@@ -94,6 +94,7 @@ enum class LeaderboardError {
     TOO_MANY_COMPUTERS,
     LOCKED_IN,
     NO_COMPUTERS,
+    NOT_FOUND,
     SERVER,
 }
 

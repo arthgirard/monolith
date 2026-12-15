@@ -112,6 +112,9 @@ data class DesktopRequest(
     val bypassEndsInMs: Long? = null,
     val apps: List<String>,
 )
+/** A stuck phone's code for the developer, raw (no dash), and whether it was released. */
+@Serializable data class RescueResponse(val code: String, val released: Boolean = false)
+
 @Serializable data class ErrorResponse(val error: String)
 
 fun ShareSettings.toDto() = ShareDto(saved, streak, pauses, apps)
@@ -183,5 +186,6 @@ fun errorOf(code: String?): LeaderboardError = when (code) {
     "too_many_computers" -> LeaderboardError.TOO_MANY_COMPUTERS
     "locked_in" -> LeaderboardError.LOCKED_IN
     "no_computers" -> LeaderboardError.NO_COMPUTERS
+    "not_found" -> LeaderboardError.NOT_FOUND
     else -> LeaderboardError.SERVER
 }

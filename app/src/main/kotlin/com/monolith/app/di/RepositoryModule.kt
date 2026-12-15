@@ -2,6 +2,8 @@ package com.monolith.app.di
 
 import com.monolith.app.data.computers.ComputersStore
 import com.monolith.app.data.computers.DataStoreComputersStore
+import com.monolith.app.data.rescue.DataStoreRescueStore
+import com.monolith.app.data.rescue.RescueStore
 import com.monolith.app.data.computers.DataStoreSeenQuietStore
 import com.monolith.app.data.computers.SeenQuietStore
 import com.monolith.app.data.datastore.MonolithPreferences
@@ -15,6 +17,7 @@ import com.monolith.app.data.repository.AppUnlockRepositoryImpl
 import com.monolith.app.data.repository.BackupRepositoryImpl
 import com.monolith.app.data.repository.BlockRepositoryImpl
 import com.monolith.app.data.repository.ComputersRepositoryImpl
+import com.monolith.app.data.repository.RescueRepositoryImpl
 import com.monolith.app.data.repository.ImportantPersonRepositoryImpl
 import com.monolith.app.data.repository.LeaderboardRepositoryImpl
 import com.monolith.app.data.repository.ScheduleRepositoryImpl
@@ -25,6 +28,7 @@ import com.monolith.app.domain.repository.AppUnlockRepository
 import com.monolith.app.domain.repository.BackupRepository
 import com.monolith.app.domain.repository.BlockRepository
 import com.monolith.app.domain.repository.ComputersRepository
+import com.monolith.app.domain.repository.RescueRepository
 import com.monolith.app.domain.repository.ImportantPersonRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
 import com.monolith.app.domain.repository.ScheduleRepository
@@ -85,6 +89,12 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindComputersRepository(impl: ComputersRepositoryImpl): ComputersRepository
+
+    @Binds
+    abstract fun bindRescueStore(impl: DataStoreRescueStore): RescueStore
+
+    @Binds
+    abstract fun bindRescueRepository(impl: RescueRepositoryImpl): RescueRepository
 
     @Binds
     abstract fun bindSeenQuietStore(impl: DataStoreSeenQuietStore): SeenQuietStore

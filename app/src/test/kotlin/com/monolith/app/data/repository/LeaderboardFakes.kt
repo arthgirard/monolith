@@ -13,6 +13,7 @@ import com.monolith.app.data.leaderboard.JoinRequest
 import com.monolith.app.data.leaderboard.LeaderboardApi
 import com.monolith.app.data.leaderboard.MeResponse
 import com.monolith.app.data.leaderboard.RegisterRequest
+import com.monolith.app.data.leaderboard.RescueResponse
 import com.monolith.app.data.leaderboard.RotateTokenRequest
 import com.monolith.app.data.leaderboard.ShareDto
 import com.monolith.app.data.leaderboard.SyncRequest
@@ -84,6 +85,10 @@ internal class FakeLeaderboardApi : LeaderboardApi {
     val computersTokens = mutableListOf<String>()
     val unlinked = mutableListOf<String>()
     val desktopRequests = mutableListOf<DesktopRequest>()
+    var startRescueResult: LeaderboardResult<RescueResponse> = LeaderboardResult.Ok(RescueResponse("K7QX29MD"))
+    var rescueResult: LeaderboardResult<RescueResponse> = LeaderboardResult.Err(LeaderboardError.NOT_FOUND)
+    val startRescueTokens = mutableListOf<String>()
+    val rescueTokens = mutableListOf<String>()
     var duringBoard: suspend () -> Unit = {}
     var duringRegister: suspend () -> Unit = {}
     /** Tokens the server no longer knows (deleted user, or pre-migration): every call is a 401. */
@@ -174,6 +179,16 @@ internal class FakeLeaderboardApi : LeaderboardApi {
         if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
         desktopRequests += request
         return putDesktopResult
+    }
+    override suspend fun startRescue(token: String): LeaderboardResult<RescueResponse> {
+        startRescueTokens += token
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        return startRescueResult
+    }
+    override suspend fun rescue(token: String): LeaderboardResult<RescueResponse> {
+        rescueTokens += token
+        if (token in deadTokens) return LeaderboardResult.Err(LeaderboardError.UNAUTHORIZED)
+        return rescueResult
     }
     override suspend fun deleteBackup(token: String): LeaderboardResult<Unit> {
         deleteBackupTokens += token

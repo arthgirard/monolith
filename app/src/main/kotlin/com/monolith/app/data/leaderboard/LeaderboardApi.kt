@@ -47,6 +47,12 @@ interface LeaderboardApi {
 
     /** NO_COMPUTERS once none is linked. */
     suspend fun putDesktop(token: String, request: DesktopRequest): LeaderboardResult<Unit>
+
+    /** The open rescue code, made if there is none. */
+    suspend fun startRescue(token: String): LeaderboardResult<RescueResponse>
+
+    /** NOT_FOUND when the phone has no code on the server. */
+    suspend fun rescue(token: String): LeaderboardResult<RescueResponse>
 }
 
 /** Plain HttpURLConnection, like UpdateRepositoryImpl: a dozen small calls need no HTTP library. */
@@ -109,6 +115,12 @@ class HttpLeaderboardApi @Inject constructor() : LeaderboardApi {
 
     override suspend fun putDesktop(token: String, request: DesktopRequest) =
         call("PUT", "/desktop", token, LeaderboardJson.encodeToString(request)) { }
+
+    override suspend fun startRescue(token: String) =
+        call("POST", "/rescue", token, "{}") { LeaderboardJson.decodeFromString<RescueResponse>(it) }
+
+    override suspend fun rescue(token: String) =
+        call("GET", "/rescue", token, null) { LeaderboardJson.decodeFromString<RescueResponse>(it) }
 
     private fun encode(groupId: String): String = URLEncoder.encode(groupId, "UTF-8")
 
