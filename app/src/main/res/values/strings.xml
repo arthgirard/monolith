@@ -400,7 +400,7 @@
     <string name="home_emergency_action">Emergency bypass</string>
     <string name="home_released_title">Released</string>
     <string name="home_released_line">Link a new tag in Settings to lock in again.</string>
-    <string name="settings_lost_tag">Lost your tag</string>
+    <string name="settings_lost_tag">Lost tag</string>
     <string name="home_lock_in_cta">Lock in</string>
     <string name="settings_group_lock">Your lock</string>
     <string name="settings_group_tag">Tag and backup</string>
@@ -508,7 +508,7 @@
     <string name="home_computers">Your computers</string>
     <string name="computers_manage">Manage computers</string>
     <!-- Lost your tag: the way out, kept quiet -->
-    <string name="lost_tag_title">Lost your tag</string>
+    <string name="lost_tag_title">Lost tag</string>
     <string name="lost_tag_lede">Your tag unlocks Monolith. Another of your tags, or a shared one, works too.</string>
     <string name="lost_tag_group">If you can\'t find one</string>
     <string name="lost_tag_bypass">Bypass 15 minutes</string>

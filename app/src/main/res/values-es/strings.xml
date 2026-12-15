@@ -505,8 +505,8 @@
     <string name="computers_manage">Gestionar ordenadores</string>
     <string name="home_released_title">Liberado</string>
     <string name="home_released_line">Vincule una etiqueta nueva en Ajustes para volver a concentrarse.</string>
-    <string name="settings_lost_tag">Perdió su etiqueta</string>
-    <string name="lost_tag_title">Perdió su etiqueta</string>
+    <string name="settings_lost_tag">Etiqueta perdida</string>
+    <string name="lost_tag_title">Etiqueta perdida</string>
     <string name="lost_tag_lede">Su etiqueta desbloquea Monolith. Otra de sus etiquetas, o una compartida, también sirve.</string>
     <string name="lost_tag_group">Si no encuentra ninguna</string>
     <string name="lost_tag_bypass">Desbloquear 15 minutos</string>
