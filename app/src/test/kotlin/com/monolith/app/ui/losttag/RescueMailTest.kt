@@ -27,4 +27,15 @@ class RescueMailTest {
     fun `the mode is named as the app names it`() {
         assertEquals(true, rescueMail("K7QX29MD", StrictnessLevel.STANDARD, "1").body.endsWith("Mode: Standard · App 1"))
     }
+
+    @Test
+    fun `the mailto carries everything, for mail apps that ignore the extras`() {
+        val uri = rescueMail("K7QX29MD", StrictnessLevel.STANDARD, "1.17.0").mailto()
+
+        assertEquals(
+            "mailto:arthgira@gmail.com?subject=Lost%20my%20tag%20%C2%B7%20K7QX-29MD" +
+                "&body=Hi%2C%20I%20lost%20my%20tag%20and%20can%27t%20turn%20Monolith%20off.%0A%0ACode%3A%20K7QX-29MD%0AMode%3A%20Standard%20%C2%B7%20App%201.17.0",
+            uri,
+        )
+    }
 }

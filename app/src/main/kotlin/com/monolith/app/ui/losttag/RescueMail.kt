@@ -3,6 +3,7 @@ package com.monolith.app.ui.losttag
 import android.content.Intent
 import android.net.Uri
 import com.monolith.app.domain.model.StrictnessLevel
+import java.net.URLEncoder
 
 /** Where a stuck person writes. */
 const val SUPPORT_ADDRESS = "arthgira@gmail.com"
@@ -24,8 +25,14 @@ fun rescueMail(code: String, strictness: StrictnessLevel, versionName: String): 
     )
 }
 
+/** RFC 6068 wants %20 for a space; URLEncoder writes form encoding, with "+". */
+private fun mailEncode(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+
+/** The whole email in the mailto itself: some mail apps read only the URI, others only the extras. */
+fun RescueMail.mailto(): String = "mailto:$to?subject=${mailEncode(subject)}&body=${mailEncode(body)}"
+
 /** Opens a mail app on the written email; only mail apps answer a mailto. */
-fun RescueMail.intent(): Intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+fun RescueMail.intent(): Intent = Intent(Intent.ACTION_SENDTO, Uri.parse(mailto()))
     .putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
     .putExtra(Intent.EXTRA_SUBJECT, subject)
     .putExtra(Intent.EXTRA_TEXT, body)

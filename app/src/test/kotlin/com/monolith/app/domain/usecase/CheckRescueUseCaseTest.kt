@@ -34,6 +34,11 @@ class FakeRescueRepository(var next: RescueCheck = RescueCheck.None, code: Strin
         clearReleasedCount++
         releasedAt.value = null
     }
+
+    override suspend fun close() {
+        code.value = null
+        checkedAt.value = null
+    }
 }
 
 class CheckRescueUseCaseTest {
@@ -41,7 +46,7 @@ class CheckRescueUseCaseTest {
     private val unlocks = FakeAppUnlockRepository()
 
     private fun useCase(blocks: FakeBlockRepository, rescues: FakeRescueRepository) =
-        CheckRescueUseCase(rescues, blocks, EndLockUseCase(blocks, unlocks))
+        CheckRescueUseCase(rescues, blocks, EndLockUseCase(blocks, unlocks, rescues))
 
     @Test
     fun `release while locked ends the lock`() = runBlocking {

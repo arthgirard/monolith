@@ -15,9 +15,24 @@ class ToggleBlockModeFromTagUseCaseTest {
     private val code = "a".repeat(43)
     private val smart = NfcTagLink(uid = "tag", mode = TagLinkMode.SMART_NDEF, ndefUri = "monolith://tag/tag", linkedAtMillis = 0L)
 
-    private fun toggle(provisioner: FakeTagProvisioner, blocks: FakeBlockRepository): ToggleBlockModeFromTagUseCase {
+    private fun toggle(
+        provisioner: FakeTagProvisioner,
+        blocks: FakeBlockRepository,
+        rescues: FakeRescueRepository = FakeRescueRepository(code = null),
+    ): ToggleBlockModeFromTagUseCase {
         val unlocks = FakeAppUnlockRepository()
-        return ToggleBlockModeFromTagUseCase(provisioner, blocks, unlocks, EndLockUseCase(blocks, unlocks))
+        return ToggleBlockModeFromTagUseCase(provisioner, blocks, unlocks, EndLockUseCase(blocks, unlocks, rescues))
+    }
+
+    @Test
+    fun `unlocking with a found tag closes the open rescue`() = runBlocking {
+        // Otherwise the phone keeps asking, and a release mailed for this lock ends a later one.
+        val blocks = FakeBlockRepository(initiallyActive = true, linkedTag = smart)
+        val rescues = FakeRescueRepository(code = "K7QX29MD")
+
+        toggle(FakeTagProvisioner(codeOnTag = null), blocks, rescues)(tag)
+
+        assertEquals(null, rescues.code.value)
     }
 
     @Test

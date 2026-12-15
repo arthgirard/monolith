@@ -56,4 +56,6 @@ class RescueRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearReleased() = store.clearReleased()
+
+    override suspend fun close() = store.forget()
 }

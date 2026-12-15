@@ -23,4 +23,7 @@ interface RescueRepository {
     suspend fun start(): LeaderboardResult<String>
     suspend fun check(now: Long): RescueCheck
     suspend fun clearReleased()
+
+    /** The lock ended some other way: stop asking about the open code. */
+    suspend fun close()
 }
