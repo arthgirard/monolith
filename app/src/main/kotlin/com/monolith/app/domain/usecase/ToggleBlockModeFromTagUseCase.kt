@@ -14,6 +14,7 @@ class ToggleBlockModeFromTagUseCase @Inject constructor(
     private val tagProvisioner: TagProvisioner,
     private val blockRepository: BlockRepository,
     private val appUnlockRepository: AppUnlockRepository,
+    private val endLock: EndLockUseCase,
 ) {
     suspend operator fun invoke(tag: Tag): NfcTapResult {
         val tags = blockRepository.observeLinkedTags().first()
@@ -44,17 +45,15 @@ class ToggleBlockModeFromTagUseCase @Inject constructor(
 
         val current = blockRepository.observeBlockState().first()
         val nowActive = !current.isActive
-        blockRepository.setBlockModeActive(nowActive)
-        // Any tap, on or off, starts a fresh cycle: clears a running/expired bypass so its
-        // countdown can't linger on screen after the tap turned Monolith off, and frees up the
-        // one-bypass-per-cycle allowance for next time Monolith comes on.
-        blockRepository.clearBypass()
-        // Same reasoning for per-app unlocks and their code-breakers: a five-minute unlock bought
-        // in the old cycle must not still be running when Monolith comes back on -- that app
-        // blocks again like any other, and its next attempt starts from a new puzzle. The session
-        // clock resets itself alongside this, since setBlockModeActive drops SESSION_STARTED_AT on
-        // the way off (fast-forwarded unlock window included) and restamps it on the way on.
-        appUnlockRepository.clearUnlocks()
+        if (nowActive) {
+            blockRepository.setBlockModeActive(true)
+            // Any tap starts a fresh cycle: a spent bypass frees up its one-per-cycle allowance,
+            // and a five-minute unlock or a puzzle from the old cycle must not carry into this one.
+            blockRepository.clearBypass()
+            appUnlockRepository.clearUnlocks()
+        } else {
+            endLock()
+        }
         return NfcTapResult.Toggled(nowActive)
     }
 }

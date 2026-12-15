@@ -8,6 +8,8 @@ import com.monolith.app.data.datastore.MonolithPreferences
 import com.monolith.app.domain.model.AppUpdate
 import com.monolith.app.domain.model.BlockState
 import com.monolith.app.domain.repository.BackupRepository
+import com.monolith.app.domain.repository.RescueRepository
+import com.monolith.app.domain.usecase.CheckRescueUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
 import com.monolith.app.service.AppBlockAccessibilityService
 import com.monolith.app.ui.navigation.MonolithDestination
@@ -34,7 +36,16 @@ class MainViewModel @Inject constructor(
     private val updateFlow: UpdateFlow,
     private val backupRepository: BackupRepository,
     observeBlockState: ObserveBlockStateUseCase,
+    private val rescueRepository: RescueRepository,
+    private val checkRescue: CheckRescueUseCase,
 ) : ViewModel() {
+
+    /** A code waiting on the developer is checked whenever the app comes forward, not just every 15 min. */
+    fun checkRescueOnOpen() {
+        viewModelScope.launch {
+            if (rescueRepository.code.first() != null) checkRescue(System.currentTimeMillis())
+        }
+    }
 
     /** Whether Monolith is on: picks the Midnight palette over the Off one for the whole app. */
     val lockedIn: StateFlow<Boolean> = lockedInFlow(observeBlockState())

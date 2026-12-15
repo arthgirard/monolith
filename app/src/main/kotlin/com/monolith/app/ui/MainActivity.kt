@@ -166,6 +166,7 @@ class MainActivity : ComponentActivity() {
         leaderboardSyncer.requestSync()
         backupScheduler.onAppOpen()
         viewModel.checkForUpdateOnOpen()
+        viewModel.checkRescueOnOpen()
     }
 
     override fun onPause() {

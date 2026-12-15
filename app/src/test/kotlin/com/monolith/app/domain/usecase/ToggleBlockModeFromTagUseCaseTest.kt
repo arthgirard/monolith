@@ -15,8 +15,10 @@ class ToggleBlockModeFromTagUseCaseTest {
     private val code = "a".repeat(43)
     private val smart = NfcTagLink(uid = "tag", mode = TagLinkMode.SMART_NDEF, ndefUri = "monolith://tag/tag", linkedAtMillis = 0L)
 
-    private fun toggle(provisioner: FakeTagProvisioner, blocks: FakeBlockRepository) =
-        ToggleBlockModeFromTagUseCase(provisioner, blocks, FakeAppUnlockRepository())
+    private fun toggle(provisioner: FakeTagProvisioner, blocks: FakeBlockRepository): ToggleBlockModeFromTagUseCase {
+        val unlocks = FakeAppUnlockRepository()
+        return ToggleBlockModeFromTagUseCase(provisioner, blocks, unlocks, EndLockUseCase(blocks, unlocks))
+    }
 
     @Test
     fun `a tap records the code the tag carries`() = runBlocking {

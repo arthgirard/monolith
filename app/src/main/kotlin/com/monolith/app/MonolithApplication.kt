@@ -5,12 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.monolith.app.domain.repository.BlockRepository
+import com.monolith.app.domain.repository.RescueRepository
 import com.monolith.app.nfc.NfcDispatchGate
 import com.monolith.app.service.BackupScheduler
 import com.monolith.app.service.DesktopSyncer
 import com.monolith.app.service.EnforcementForegroundService
 import com.monolith.app.service.LeaderboardHeartbeatWorker
 import com.monolith.app.service.LeaderboardSyncer
+import com.monolith.app.service.RescueCheckWorker
 import com.monolith.app.service.ScheduleTrigger
 import com.monolith.app.service.WallClockShift
 import com.monolith.app.util.AppLocale
@@ -21,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -36,6 +39,7 @@ class MonolithApplication : Application() {
     @Inject lateinit var leaderboardSyncer: LeaderboardSyncer
     @Inject lateinit var desktopSyncer: DesktopSyncer
     @Inject lateinit var backupScheduler: BackupScheduler
+    @Inject lateinit var rescueRepository: RescueRepository
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -104,5 +108,19 @@ class MonolithApplication : Application() {
 
         // Idle until backup is turned on.
         backupScheduler.start(appScope)
+
+        // Idle until a lost tag sends a code to the developer; checks until it is released.
+        rescueRepository.code.map { it != null }
+            .distinctUntilChanged()
+            .onEach { RescueCheckWorker.apply(this, it) }
+            .catch { Log.w("MonolithApplication", "Rescue check scheduling stopped", it) }
+            .launchIn(appScope)
+        // Locking in again ends what Home says about a release.
+        blockRepository.observeBlockState().map { it.isActive }
+            .distinctUntilChanged()
+            .filter { it }
+            .onEach { rescueRepository.clearReleased() }
+            .catch { Log.w("MonolithApplication", "Release notice stopped", it) }
+            .launchIn(appScope)
     }
 }
