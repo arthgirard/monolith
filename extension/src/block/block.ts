@@ -1,4 +1,5 @@
 import type { Message, Snapshot } from "../background";
+import { closeTab, type TabApi } from "../close";
 import { isEnforcing, type RemoteState } from "../state";
 import { h, svg } from "../ui/dom";
 import { duration, t } from "../ui/i18n";
@@ -9,6 +10,14 @@ const inFrame = window.top !== window;
 const el = (id: string) => document.getElementById(id)!;
 
 let state: RemoteState | null = null;
+
+const chromeTabs: TabApi = {
+  query: (info) => chrome.tabs.query(info),
+  activate: (id) => chrome.tabs.update(id, { active: true }),
+  create: (windowId) => chrome.tabs.create({ windowId }),
+  discard: (id) => chrome.tabs.discard(id),
+  remove: (id) => chrome.tabs.remove(id),
+};
 
 function send<T>(message: Message): Promise<T> {
   return chrome.runtime.sendMessage(message);
@@ -66,7 +75,7 @@ async function start() {
   if (inFrame) close.remove();
   else close.onclick = async () => {
     const tab = await chrome.tabs.getCurrent();
-    if (tab?.id !== undefined) await chrome.tabs.remove(tab.id);
+    if (tab) await closeTab(tab, chromeTabs);
   };
 
   const stored = await chrome.storage.local.get("state");
