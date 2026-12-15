@@ -211,6 +211,7 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">Ce tag n\'est pas associé à Monolith.</string>
     <string name="snack_tag_none_linked">Associez d\'abord un tag depuis l\'accueil.</string>
+    <string name="bypass_used_caption">Un déblocage par verrouillage. Approchez votre tag.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith activé</string>
@@ -352,7 +353,8 @@
     <string name="tab_friends">Amis</string>
     <string name="home_ready_title">Quand vous voulez</string>
     <string name="home_locked_title">Concentré</string>
-    <string name="home_lost_tag_prompt">Tag perdu ?</string>
+    <string name="home_emergency_prompt">Tag perdu ?</string>
+    <string name="home_emergency_action">Déblocage d\'urgence</string>
     <string name="home_lock_in_cta">Commencer</string>
     <string name="settings_group_lock">Votre verrou</string>
     <string name="settings_group_tag">Tag et sauvegarde</string>
@@ -501,7 +503,6 @@
     <string name="link_retry">Réessayer</string>
     <string name="home_computers">Vos ordinateurs</string>
     <string name="computers_manage">Gérer les ordinateurs</string>
-    <string name="home_lost_tag_action">Obtenir de l\'aide</string>
     <string name="home_released_title">Libéré</string>
     <string name="home_released_line">Associez un nouveau tag dans les Paramètres pour vous reconcentrer.</string>
     <string name="settings_lost_tag">Tag perdu</string>

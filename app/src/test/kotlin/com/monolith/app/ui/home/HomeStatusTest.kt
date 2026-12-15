@@ -22,7 +22,7 @@ class HomeStatusTest {
             hasTag = true, blockState = BlockState(isActive = true),
             sessionStartMillis = 1_000L, nowMillis = 4_361_000L,
         )
-        assertEquals(HomeStatus.LockedIn(awayMillis = 4_360_000L), homeStatus(s))
+        assertEquals(HomeStatus.LockedIn(awayMillis = 4_360_000L, showEmergency = true), homeStatus(s))
     }
 
     @Test fun locked_in_without_a_tag_is_still_locked_in() {
@@ -30,14 +30,20 @@ class HomeStatusTest {
         assertTrue(homeStatus(s) is HomeStatus.LockedIn)
     }
 
-    @Test fun locked_in_on_every_mode_bypass_spent_or_not() {
-        for (level in StrictnessLevel.entries) for (bypass in listOf(null, 5L)) {
-            val s = HomeUiState(loaded = true,
-                hasTag = true, nowMillis = 10L, sessionStartMillis = 0L, strictness = level,
-                blockState = BlockState(isActive = true, bypassExpiresAtMillis = bypass),
-            )
-            assertEquals(HomeStatus.LockedIn(awayMillis = 10L), homeStatus(s))
-        }
+    @Test fun absolute_hides_emergency_link() {
+        val s = HomeUiState(loaded = true,
+            hasTag = true, blockState = BlockState(isActive = true),
+            sessionStartMillis = 0L, nowMillis = 10L, strictness = StrictnessLevel.ABSOLUTE,
+        )
+        assertEquals(false, (homeStatus(s) as HomeStatus.LockedIn).showEmergency)
+    }
+
+    @Test fun used_bypass_hides_emergency_link() {
+        val s = HomeUiState(loaded = true,
+            hasTag = true, nowMillis = 10L, sessionStartMillis = 0L,
+            blockState = BlockState(isActive = true, bypassExpiresAtMillis = 5L),
+        )
+        assertEquals(false, (homeStatus(s) as HomeStatus.LockedIn).showEmergency)
     }
 
     @Test fun paused_state_keeps_locked_palette_and_hides_emergency() {

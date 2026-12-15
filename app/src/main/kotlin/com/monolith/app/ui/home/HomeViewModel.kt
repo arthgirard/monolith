@@ -18,6 +18,7 @@ import com.monolith.app.domain.usecase.ObserveLinkedTagsUseCase
 import com.monolith.app.domain.usecase.ObserveStrictnessUseCase
 import com.monolith.app.domain.usecase.ObserveUnlockedPackagesUseCase
 import com.monolith.app.domain.usecase.ResumeBlockingUseCase
+import com.monolith.app.domain.usecase.StartBypassUseCase
 import com.monolith.app.domain.usecase.TimeSavedCalculator
 import com.monolith.app.domain.usecase.ToggleBlockModeFromTagUseCase
 import com.monolith.app.nfc.NfcBusMode
@@ -111,6 +112,7 @@ class HomeViewModel @Inject constructor(
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
     observeStrictness: ObserveStrictnessUseCase,
     observeUnlockedPackages: ObserveUnlockedPackagesUseCase,
+    private val startBypass: StartBypassUseCase,
     private val resumeBlocking: ResumeBlockingUseCase,
     private val activateBlockMode: ActivateBlockModeUseCase,
     private val toggleFromTag: ToggleBlockModeFromTagUseCase,
@@ -193,6 +195,15 @@ class HomeViewModel @Inject constructor(
                 NfcTapResult.NoTagLinked -> _events.tryEmit(HomeEvent.NoTagLinked)
             }
         }.launchIn(viewModelScope)
+    }
+
+    fun startEmergencyBypass() {
+        viewModelScope.launch {
+            // Silent on refusal: the only way to reach this with a strictness that forbids it is
+            // a level change racing the dialog, and there is nothing useful to tell the user
+            // about a button that should already have been gone.
+            if (startBypass().isSuccess) _events.tryEmit(HomeEvent.BypassStarted)
+        }
     }
 
     /** Ends a bypass or app unlock early. Only ever stricter, so no confirmation stands in front. */

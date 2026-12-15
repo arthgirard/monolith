@@ -138,7 +138,6 @@ fun MonolithNavHost(
                 onOpenProgress = { navController.selectTab(MainTab.PROGRESS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
                 onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
-                onOpenLostTag = { navController.navigate(MonolithDestination.LostTag.route) },
             )
         }
         composable(MonolithDestination.AppSelector.route) {

@@ -211,6 +211,7 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">Esa etiqueta no es de Monolith.</string>
     <string name="snack_tag_none_linked">Vincule antes una etiqueta desde el inicio.</string>
+    <string name="bypass_used_caption">Un desbloqueo por bloqueo. Toque su etiqueta.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith activado</string>
@@ -352,7 +353,8 @@
     <string name="tab_friends">Amigos</string>
     <string name="home_ready_title">Cuando quieras</string>
     <string name="home_locked_title">Concentrado</string>
-    <string name="home_lost_tag_prompt">¿Perdió su etiqueta?</string>
+    <string name="home_emergency_prompt">¿Perdió su etiqueta?</string>
+    <string name="home_emergency_action">Desbloqueo de emergencia</string>
     <string name="home_lock_in_cta">Empezar</string>
     <string name="settings_group_lock">Su bloqueo</string>
     <string name="settings_group_tag">Etiqueta y copia de seguridad</string>
@@ -501,7 +503,6 @@
     <string name="link_retry">Reintentar</string>
     <string name="home_computers">Sus ordenadores</string>
     <string name="computers_manage">Gestionar ordenadores</string>
-    <string name="home_lost_tag_action">Obtener ayuda</string>
     <string name="home_released_title">Liberado</string>
     <string name="home_released_line">Vincule una etiqueta nueva en Ajustes para volver a concentrarse.</string>
     <string name="settings_lost_tag">Perdió su etiqueta</string>

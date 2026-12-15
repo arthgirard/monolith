@@ -200,7 +200,7 @@ fun SettingsScreen(
                 SettingsDivider()
                 // Never locked: it is the way out for someone whose tag is gone.
                 SettingsRow(
-                    icon = MonolithIcons.Help,
+                    icon = MonolithIcons.LostTag,
                     label = stringResource(R.string.settings_lost_tag),
                     onClick = onOpenLostTag,
                 )

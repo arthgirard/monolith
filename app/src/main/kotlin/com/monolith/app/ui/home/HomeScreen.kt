@@ -2,7 +2,6 @@ package com.monolith.app.ui.home
 
 import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.GlassButton
-import com.monolith.app.ui.components.glass.GlassAlertDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -43,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -75,6 +73,7 @@ import com.monolith.app.ui.components.MonolithSnackbarHost
 import com.monolith.app.ui.components.stone.rememberStoneLight
 import com.monolith.app.ui.theme.mono
 import com.monolith.app.ui.theme.tabular
+import com.monolith.app.ui.losttag.BypassConfirmDialog
 import com.monolith.app.util.appLocale
 import com.monolith.app.util.formatClock
 import com.monolith.app.util.formatDuration
@@ -93,11 +92,11 @@ fun HomeScreen(
     onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenComputers: () -> Unit,
-    onOpenLostTag: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     computersViewModel: HomeComputersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showBypassConfirm by remember { mutableStateOf(false) }
     val computers by computersViewModel.state.collectAsState()
     var showComputers by rememberSaveable { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -212,7 +211,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    HomePanel(status, uiState, onLinkTag, onOpenProgress, onLostTag = onOpenLostTag, onResume = viewModel::resumeBlocking)
+                    HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
                 }
                 Spacer(Modifier.height(TabPillReservedHeight + 16.dp))
             }
@@ -224,6 +223,16 @@ fun HomeScreen(
             state = computers.sheet,
             onManage = { showComputers = false; onOpenComputers() },
             onDismiss = { showComputers = false },
+        )
+    }
+
+    if (showBypassConfirm) {
+        BypassConfirmDialog(
+            onKeepGoing = { showBypassConfirm = false },
+            onBypass = {
+                viewModel.startEmergencyBypass()
+                showBypassConfirm = false
+            },
         )
     }
 }
@@ -255,7 +264,7 @@ private fun HomePanel(
     state: HomeUiState,
     onLinkTag: () -> Unit,
     onOpenProgress: () -> Unit,
-    onLostTag: () -> Unit,
+    onEmergency: () -> Unit,
     onResume: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
@@ -298,7 +307,11 @@ private fun HomePanel(
         is HomeStatus.LockedIn -> {
             PanelTitle(stringResource(R.string.home_locked_title))
             Figures(Figure(formatClock(status.awayMillis), stringResource(R.string.home_stat_away)), today, onClick = onOpenProgress)
-            LostTagLine(onClick = onLostTag)
+            EmergencyLine(
+                showLink = status.showEmergency,
+                showSpentCaption = state.strictness.allowsEmergencyBypass && state.blockState.bypassUsed,
+                onClick = onEmergency,
+            )
         }
         is HomeStatus.Paused -> {
             PanelTitle(stringResource(R.string.home_locked_title))
@@ -355,28 +368,40 @@ private fun HoldRing(color: Color) {
 }
 
 /**
- * The way out for a lost tag, in every mode: muted, the action told apart by a faint dotted
- * underline rather than a colour, so it stays findable for the stuck and dull for everyone else.
+ * While locked in, the way out stays quiet: one muted line that asks about the only real reason
+ * to use it, a lost tag, so nobody with a tag in reach reads it as an offer. The action is told
+ * apart by a faint dotted underline, not a colour. Once the bypass is spent the rule takes its
+ * place, so the escape never just disappears without a word.
  */
 @Composable
-private fun LostTagLine(onClick: () -> Unit) {
-    val prompt = stringResource(R.string.home_lost_tag_prompt)
-    val text = "$prompt ${stringResource(R.string.home_lost_tag_action)}"
-    val actionStart = prompt.length + 1
+private fun EmergencyLine(showLink: Boolean, showSpentCaption: Boolean, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
-    val dots = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = muted,
-        onTextLayout = { layout = it },
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp)
-            .drawBehind { layout?.let { dottedUnderline(it, actionStart, text.length, dots) } },
-    )
+    when {
+        showLink -> {
+            val prompt = stringResource(R.string.home_emergency_prompt)
+            val text = "$prompt ${stringResource(R.string.home_emergency_action)}"
+            val actionStart = prompt.length + 1
+            val dots = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f)
+            var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                onTextLayout = { layout = it },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 12.dp)
+                    .drawBehind { layout?.let { dottedUnderline(it, actionStart, text.length, dots) } },
+            )
+        }
+        showSpentCaption -> Text(
+            stringResource(R.string.bypass_used_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            modifier = Modifier.padding(vertical = 12.dp),
+        )
+    }
 }
 
 /**
@@ -454,7 +479,7 @@ private fun HomePanelLargeFontPreview() {
                 state = HomeUiState(todaySavedMillis = 65 * 60_000L, longestMillis = 3 * 3_600_000L, loaded = true),
                 onLinkTag = {},
                 onOpenProgress = {},
-                onLostTag = {},
+                onEmergency = {},
                 onResume = {},
             )
         }

@@ -256,6 +256,7 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">That tag isn\'t linked to Monolith.</string>
     <string name="snack_tag_none_linked">Link a tag first from the home screen.</string>
+    <string name="bypass_used_caption">One bypass per lock. Tap your tag to reset.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith activated</string>
@@ -395,8 +396,8 @@
     <string name="home_wordmark" translatable="false">monolith</string>
     <string name="home_ready_title">Ready when you are</string>
     <string name="home_locked_title">Locked in</string>
-    <string name="home_lost_tag_prompt">Lost your tag?</string>
-    <string name="home_lost_tag_action">Get help</string>
+    <string name="home_emergency_prompt">Lost your tag?</string>
+    <string name="home_emergency_action">Emergency bypass</string>
     <string name="home_released_title">Released</string>
     <string name="home_released_line">Link a new tag in Settings to lock in again.</string>
     <string name="settings_lost_tag">Lost your tag</string>
