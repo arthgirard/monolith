@@ -79,6 +79,7 @@ fun SettingsScreen(
     onOpenPeople: () -> Unit,
     onOpenSchedules: () -> Unit,
     onOpenComputers: () -> Unit,
+    onOpenLostTag: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -194,6 +195,15 @@ fun SettingsScreen(
                     onClick = onOpenTags,
                 )
                 SettingsDivider()
+            },
+            trailing = {
+                SettingsDivider()
+                // Never locked: it is the way out for someone whose tag is gone.
+                SettingsRow(
+                    icon = MonolithIcons.Help,
+                    label = stringResource(R.string.settings_lost_tag),
+                    onClick = onOpenLostTag,
+                )
             },
         )
 

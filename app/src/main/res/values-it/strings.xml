@@ -211,7 +211,6 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">Quel tag non è di Monolith.</string>
     <string name="snack_tag_none_linked">Prima colleghi un tag dalla schermata iniziale.</string>
-    <string name="bypass_used_caption">Uno sblocco per blocco. Avvicini il tag.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith attivo</string>
@@ -353,8 +352,7 @@
     <string name="tab_friends">Amici</string>
     <string name="home_ready_title">Quando vuole</string>
     <string name="home_locked_title">Concentrato</string>
-    <string name="home_emergency_prompt">Hai perso il tag?</string>
-    <string name="home_emergency_action">Sblocco di emergenza</string>
+    <string name="home_lost_tag_prompt">Hai perso il tag?</string>
     <string name="home_lock_in_cta">Inizia</string>
     <string name="settings_group_lock">Il Suo blocco</string>
     <string name="settings_group_tag">Tag e backup</string>

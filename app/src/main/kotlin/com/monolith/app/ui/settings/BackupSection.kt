@@ -43,6 +43,8 @@ fun BackupSection(
     onRestore: () -> Unit,
     /** Rows above the backup's own, inside the same group: the tag that carries its code. */
     leading: @Composable () -> Unit = {},
+    /** Rows after the backup's own, inside the same group. */
+    trailing: @Composable () -> Unit = {},
 ) {
     var showCode by rememberSaveable { mutableStateOf(false) }
 
@@ -76,6 +78,7 @@ fun BackupSection(
                 locked = isLocked,
                 onClick = onRestore,
             )
+            trailing()
         }
         Text(
             stringResource(

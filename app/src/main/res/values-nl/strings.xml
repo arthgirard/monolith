@@ -211,7 +211,6 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">Die tag is niet van Monolith.</string>
     <string name="snack_tag_none_linked">Koppel eerst een tag vanaf het startscherm.</string>
-    <string name="bypass_used_caption">Eén ontgrendeling per blok. Houd uw tag ertegen.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith aan</string>
@@ -350,8 +349,7 @@
     <string name="tab_friends">Vrienden</string>
     <string name="home_ready_title">Klaar wanneer u het bent</string>
     <string name="home_locked_title">Gefocust</string>
-    <string name="home_emergency_prompt">Tag kwijt?</string>
-    <string name="home_emergency_action">Noodontgrendeling</string>
+    <string name="home_lost_tag_prompt">Tag kwijt?</string>
     <string name="home_lock_in_cta">Beginnen</string>
     <string name="settings_group_lock">Uw slot</string>
     <string name="settings_group_tag">Tag en back-up</string>

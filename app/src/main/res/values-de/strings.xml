@@ -211,7 +211,6 @@
     <!-- Transient feedback (snackbars) -->
     <string name="snack_tag_unknown">Dieser Tag gehört nicht zu Monolith.</string>
     <string name="snack_tag_none_linked">Erst einen Tag auf dem Startbildschirm verknüpfen.</string>
-    <string name="bypass_used_caption">Eine Freigabe pro Sperre. Tag antippen zum Zurücksetzen.</string>
 
     <!-- Tap overlay (background NFC tap feedback) -->
     <string name="tap_overlay_locked">Monolith aktiviert</string>
@@ -350,8 +349,7 @@
     <string name="tab_friends">Freunde</string>
     <string name="home_ready_title">Bereit, wenn Sie es sind</string>
     <string name="home_locked_title">Fokussiert</string>
-    <string name="home_emergency_prompt">Tag verloren?</string>
-    <string name="home_emergency_action">Notfall-Freigabe</string>
+    <string name="home_lost_tag_prompt">Tag verloren?</string>
     <string name="home_lock_in_cta">Loslegen</string>
     <string name="settings_group_lock">Ihre Sperre</string>
     <string name="settings_group_tag">NFC-Tag und Sicherung</string>

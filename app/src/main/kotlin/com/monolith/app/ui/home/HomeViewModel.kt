@@ -8,6 +8,7 @@ import com.monolith.app.domain.model.NfcTapResult
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.model.TimePeriodType
 import com.monolith.app.domain.model.TimeSavedBucket
+import com.monolith.app.domain.repository.RescueRepository
 import com.monolith.app.domain.usecase.ActivateBlockModeUseCase
 import com.monolith.app.domain.usecase.ObserveActiveSessionStartUseCase
 import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
@@ -17,7 +18,6 @@ import com.monolith.app.domain.usecase.ObserveLinkedTagsUseCase
 import com.monolith.app.domain.usecase.ObserveStrictnessUseCase
 import com.monolith.app.domain.usecase.ObserveUnlockedPackagesUseCase
 import com.monolith.app.domain.usecase.ResumeBlockingUseCase
-import com.monolith.app.domain.usecase.StartBypassUseCase
 import com.monolith.app.domain.usecase.TimeSavedCalculator
 import com.monolith.app.domain.usecase.ToggleBlockModeFromTagUseCase
 import com.monolith.app.nfc.NfcBusMode
@@ -60,6 +60,8 @@ data class HomeUiState(
     val longestMillis: Long = 0L,
     /** False only for the placeholder before the first real emission. */
     val loaded: Boolean = false,
+    /** The developer ended the last lock; said on Home until the next one. */
+    val released: Boolean = false,
 ) {
     /**
      * What Monolith is letting through right now, or null while it holds (or is off). Decided by
@@ -109,11 +111,11 @@ class HomeViewModel @Inject constructor(
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
     observeStrictness: ObserveStrictnessUseCase,
     observeUnlockedPackages: ObserveUnlockedPackagesUseCase,
-    private val startBypass: StartBypassUseCase,
     private val resumeBlocking: ResumeBlockingUseCase,
     private val activateBlockMode: ActivateBlockModeUseCase,
     private val toggleFromTag: ToggleBlockModeFromTagUseCase,
     private val nfcTagBus: NfcTagBus,
+    rescueRepository: RescueRepository,
 ) : ViewModel() {
 
     private val ticker = MutableStateFlow(System.currentTimeMillis())
@@ -147,13 +149,15 @@ class HomeViewModel @Inject constructor(
         observeBlockSchedules(),
         observeStrictness(),
         observeUnlockedPackages(),
-    ) { state, schedules, strictness, unlocks ->
+        rescueRepository.releasedAt,
+    ) { state, schedules, strictness, unlocks, releasedAt ->
         // Recomputed off the same one-second ticker that drives coreState, so the label rolls over
         // to the following occurrence the moment the current one fires.
         state.copy(
             nextScheduledFire = schedules.earliestNextFire(ZonedDateTime.now(zone)),
             strictness = strictness,
             unlockedPackages = unlocks,
+            released = releasedAt != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
@@ -189,15 +193,6 @@ class HomeViewModel @Inject constructor(
                 NfcTapResult.NoTagLinked -> _events.tryEmit(HomeEvent.NoTagLinked)
             }
         }.launchIn(viewModelScope)
-    }
-
-    fun startEmergencyBypass() {
-        viewModelScope.launch {
-            // Silent on refusal: the only way to reach this with a strictness that forbids it is
-            // a level change racing the dialog, and there is nothing useful to tell the user
-            // about a button that should already have been gone.
-            if (startBypass().isSuccess) _events.tryEmit(HomeEvent.BypassStarted)
-        }
     }
 
     /** Ends a bypass or app unlock early. Only ever stricter, so no confirmation stands in front. */
