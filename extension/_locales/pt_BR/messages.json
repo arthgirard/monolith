@@ -32,13 +32,6 @@
   "freeBody": {
     "message": "Bloqueie o celular e estes sites fecham aqui também."
   },
-  "freeList": {
-    "message": "Fechados enquanto você está focado"
-  },
-  "fromPhoneTag": {
-    "message": "celular",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Adicionar um site"
   },
@@ -63,32 +56,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Focado"
-  },
-  "lockedBody": {
-    "message": "$TIME$ no celular. Estes sites ficam fechados até você desbloquear.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Fechados agora"
   },
   "unlockHint": {
     "message": "Aproxime a tag para desbloquear"
-  },
-  "quietPhoneBody": {
-    "message": "Seu celular não dá sinal há $TIME$. Tudo continua fechado até ele dar.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Desbloqueou no celular? Abra o Monolith lá para ele atualizar."
@@ -155,5 +127,23 @@
   },
   "cancel": {
     "message": "Cancelar"
+  },
+  "groupPhone": {
+    "message": "Do seu celular"
+  },
+  "groupAdded": {
+    "message": "Adicionados aqui"
+  },
+  "following": {
+    "message": "Segue o seu celular"
+  },
+  "lockedLabel": {
+    "message": "Foco ativo no celular"
+  },
+  "quietLabel": {
+    "message": "Seu celular não dá sinal há"
+  },
+  "quietLine": {
+    "message": "Tudo continua fechado até ele dar sinal."
   }
 }

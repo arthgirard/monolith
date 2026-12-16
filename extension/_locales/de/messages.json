@@ -32,13 +32,6 @@
   "freeBody": {
     "message": "Sperre dein Handy, dann schließen sich diese Seiten auch hier."
   },
-  "freeList": {
-    "message": "Geschlossen, solange du fokussiert bist"
-  },
-  "fromPhoneTag": {
-    "message": "Handy",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Seite hinzufügen"
   },
@@ -63,32 +56,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Fokussiert"
-  },
-  "lockedBody": {
-    "message": "$TIME$ auf deinem Handy. Diese Seiten bleiben zu, bis du entsperrst.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Gerade geschlossen"
   },
   "unlockHint": {
     "message": "Tag antippen zum Entsperren"
-  },
-  "quietPhoneBody": {
-    "message": "Dein Handy hat sich seit $TIME$ nicht gemeldet. Alles bleibt zu, bis es das tut.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Auf dem Handy entsperrt? Öffne dort Monolith, damit es nachzieht."
@@ -155,5 +127,23 @@
   },
   "cancel": {
     "message": "Abbrechen"
+  },
+  "groupPhone": {
+    "message": "Von deinem Handy"
+  },
+  "groupAdded": {
+    "message": "Hier hinzugefügt"
+  },
+  "following": {
+    "message": "Folgt deinem Handy"
+  },
+  "lockedLabel": {
+    "message": "Fokus läuft auf deinem Handy"
+  },
+  "quietLabel": {
+    "message": "Kein Signal von deinem Handy seit"
+  },
+  "quietLine": {
+    "message": "Alles bleibt zu, bis es sich meldet."
   }
 }

@@ -32,13 +32,6 @@
   "freeBody": {
     "message": "Blocchi il telefono e questi siti si chiudono anche qui."
   },
-  "freeList": {
-    "message": "Chiusi mentre è concentrato"
-  },
-  "fromPhoneTag": {
-    "message": "telefono",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Aggiungi un sito"
   },
@@ -63,32 +56,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Concentrato"
-  },
-  "lockedBody": {
-    "message": "$TIME$ sul telefono. Questi siti restano chiusi finché non sblocca.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Chiusi ora"
   },
   "unlockHint": {
     "message": "Avvicini il tag per sbloccare"
-  },
-  "quietPhoneBody": {
-    "message": "Il telefono non si fa sentire da $TIME$. Resta tutto chiuso finché non lo fa.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Ha sbloccato sul telefono? Apra Monolith lì per aggiornarlo."
@@ -155,5 +127,23 @@
   },
   "cancel": {
     "message": "Annulla"
+  },
+  "groupPhone": {
+    "message": "Dal telefono"
+  },
+  "groupAdded": {
+    "message": "Aggiunti qui"
+  },
+  "following": {
+    "message": "Segue il telefono"
+  },
+  "lockedLabel": {
+    "message": "Concentrazione attiva sul telefono"
+  },
+  "quietLabel": {
+    "message": "Il telefono non si fa sentire da"
+  },
+  "quietLine": {
+    "message": "Resta tutto chiuso finché non lo fa."
   }
 }

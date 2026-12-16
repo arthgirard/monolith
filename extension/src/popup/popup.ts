@@ -1,17 +1,18 @@
 import type { Message, Snapshot } from "../background";
 import { fetchAsDataUrl, iconFor } from "../favicon";
 import { normaliseDomain } from "../sites";
-import { onAdd, onRemove, type Change } from "../sitelist";
+import { groupSites, onAdd, onRemove, type Change } from "../sitelist";
 import { canEdit, isEnforcing, viewFor, type RemoteState, type Site, type View } from "../state";
 import { h, nodes, svg } from "../ui/dom";
-import { clock, duration, splitMono, t } from "../ui/i18n";
-import { letterTile, markSvg, sceneSvg } from "../ui/scene";
+import { clock, duration, t } from "../ui/i18n";
+import { letterTile, markSvg, phoneIcon, sceneSvg } from "../ui/scene";
 
 const isChrome = typeof (globalThis as { browser?: unknown }).browser === "undefined";
 
 const pop = document.getElementById("pop")!;
 const sceneEl = document.getElementById("scene")!;
 const lockup = document.getElementById("lockup")!;
+const panel = document.getElementById("panel")!;
 const body = document.getElementById("body")!;
 
 let snap: Snapshot = { linked: false, state: null, now: Date.now() };
@@ -44,26 +45,34 @@ function drawScene(night: boolean) {
   drawnScene = key;
   pop.className = key;
   sceneEl.replaceChildren(svg(sceneSvg({ sky: key, lit: night, viewBox: "-61.5 2 223 124" })));
-  const ink = night ? "#F3EFE6" : "#1B1D23";
-  lockup.replaceChildren(svg(markSvg(ink, ink, 12)), h("span", {}, "monolith"));
+  lockup.replaceChildren(svg(markSvg(ink(), ink(), 12)), h("span", {}, "monolith"));
 }
 
-function row(site: Site, removable: boolean): HTMLElement {
-  const tag = site.from === "phone" ? h("span", { class: "tag" }, t("fromPhoneTag")) : null;
-  const label = h("div", {}, site.name, tag, site.name === site.domain ? null : h("small", {}, site.domain));
+const ink = () => (drawnScene === "night" ? "#F3EFE6" : "#1B1D23");
+
+/** The panel's words: a title and a line, or a label over a big number and a line. */
+function titlePanel(title: string, line: string) {
+  panel.replaceChildren(h("div", { class: "ptitle" }, title), h("div", { class: "pline" }, line));
+}
+
+function numberPanel(label: string, num: string, line: string) {
+  panel.replaceChildren(h("div", { class: "plabel" }, label), h("div", { class: "pnum", id: "num" }, num), h("div", { class: "pline" }, line));
+}
+
+function group(label: string, count: number): HTMLElement {
+  return h("div", { class: "group" }, h("span", {}, label), h("span", { class: "mono" }, String(count)));
+}
+
+function row(site: Site, opts: { removable?: boolean; source?: boolean } = {}): HTMLElement {
+  const label = h("div", { class: "w" }, h("div", {}, site.name), site.name === site.domain ? null : h("small", {}, site.domain));
   const icon = h("img", { class: "fav", "data-icon": site.domain, alt: "" });
-  const remove = removable ? h("button", { class: "x", "data-remove": site.domain, "aria-label": t("removeSite", site.domain) }, "×") : null;
-  return h("div", { class: "it" }, h("div", { class: "w" }, icon, label), remove);
+  const source = opts.source && site.from === "phone" ? h("span", { class: "src" }, svg(phoneIcon(ink()))) : null;
+  const remove = opts.removable ? h("button", { class: "x", "data-remove": site.domain, "aria-label": t("removeSite", site.domain) }, "×") : null;
+  return h("div", { class: "it" }, icon, label, source, remove);
 }
 
-function list(sites: Site[], removable: boolean): HTMLElement {
-  return h("div", { class: "list" }, ...sites.map((s) => row(s, removable)));
-}
-
-/** A translated sentence with its number in mono. */
-function withMono(text: string, part: string): (Node | string)[] {
-  const { before, mono, after } = splitMono(text, part);
-  return mono === null ? [before] : [before, h("span", { class: "mono" }, mono), after];
+function emptyPhoneRow(): HTMLElement {
+  return h("div", { class: "it empty" }, h("span", { class: "src" }, svg(phoneIcon(ink()))), h("div", { class: "w" }, t("noPhoneSites")));
 }
 
 async function fillIcons(enforcing: boolean) {
@@ -100,6 +109,7 @@ async function hostAccessLine(): Promise<HTMLElement | null> {
 
 function renderLink(code = "") {
   drawScene(false);
+  titlePanel(t("linkTitle"), t("linkBody"));
   const boxes: Node[] = [];
   code.padEnd(8).split("").forEach((c, i) => {
     if (i === 4) boxes.push(h("i"));
@@ -108,17 +118,15 @@ function renderLink(code = "") {
   });
   body.replaceChildren(
     ...nodes(
-      h("div", { class: "title" }, t("linkTitle")),
-      h("div", { class: "sub" }, t("linkBody")),
       h(
         "label",
         { class: "codebox" },
         ...boxes,
         h("input", { id: "code", autocomplete: "off", spellcheck: "false", maxlength: "12", value: code, "aria-label": t("linkTitle") }),
       ),
-      h("div", { class: "quiet", style: "margin-top:0" }, t("linkExpiry")),
-      h("button", { id: "link", class: "btn dark", style: "margin-top:22px", disabled: code.length !== 8 }, t("linkButton")),
-      error ? h("div", { class: "error" }, errorText(error)) : null,
+      h("div", { class: "quiet" }, t("linkExpiry")),
+      h("button", { id: "link", class: "btn dark", disabled: code.length !== 8 }, t("linkButton")),
+      error ? h("div", { class: "err link-err" }, errorText(error)) : null,
     ),
   );
   const input = document.getElementById("code") as HTMLInputElement;
@@ -174,20 +182,30 @@ async function doUnlink() {
   void render();
 }
 
-function unlinkBlock(): HTMLElement {
-  if (!confirmingUnlink) return h("div", { class: "unlink" }, h("button", { id: "unlink" }, t("unlink")));
+/** How this computer follows the phone, with the quiet way out when unlinking is allowed. */
+function footer(view: View): HTMLElement {
+  if (confirmingUnlink && canEdit(view)) {
+    return h(
+      "div",
+      { class: "foot confirm" },
+      h("span", {}, t("unlinkConfirm")),
+      h("button", { id: "unlink-yes" }, t("unlinkButton")),
+      h("button", { id: "unlink-no" }, t("cancel")),
+    );
+  }
+  const gone = view === "phone-gone";
   return h(
     "div",
-    { class: "unlink confirm" },
-    h("span", {}, t("unlinkConfirm")),
-    h("button", { id: "unlink-yes" }, t("unlinkButton")),
-    h("button", { id: "unlink-no" }, t("cancel")),
+    { class: gone ? "foot warn" : "foot" },
+    h("span", {}, svg(phoneIcon(ink())), gone ? t("phoneGone") : t("following")),
+    canEdit(view) ? h("button", { id: "unlink" }, t("unlink")) : null,
   );
 }
 
 function renderFree(state: RemoteState | null, view: View) {
   drawScene(false);
-  const sites = state?.sites ?? [];
+  titlePanel(t("freeTitle"), t("freeBody"));
+  const { phone, added } = groupSites(state?.sites ?? []);
   const editable = canEdit(view);
   const form = !editable
     ? null
@@ -199,17 +217,15 @@ function renderFree(state: RemoteState | null, view: View) {
         h("button", {}, t("addSiteButton")),
       )
     : h("button", { class: "add", id: "add" }, `+ ${t("addSite")}`);
+  const err = error ? h("div", { class: "err-row" }, h("div", { class: "err" }, error === "limit" ? t("addSiteLimit") : errorText(error))) : null;
   body.replaceChildren(
     ...nodes(
-      h("div", { class: "title" }, t("freeTitle")),
-      h("div", { class: "sub" }, t("freeBody")),
-      view === "phone-gone" ? h("div", { class: "sub", style: "margin-top:6px" }, t("phoneGone")) : null,
-      h("div", { class: "lbl" }, t("freeList")),
-      h("div", { class: "list" }, ...sites.map((s) => row(s, editable)), form),
-      sites.length ? null : h("div", { class: "sub", style: "font-size:12px;margin-top:8px" }, t("noPhoneSites")),
-      error ? h("div", { class: "error" }, error === "limit" ? t("addSiteLimit") : errorText(error)) : null,
       h("div", { id: "access" }),
-      editable ? unlinkBlock() : null,
+      group(t("groupPhone"), phone.length),
+      h("div", { class: "list" }, ...(phone.length ? phone.map((s) => row(s, { removable: editable })) : [emptyPhoneRow()])),
+      group(t("groupAdded"), added.length),
+      h("div", { class: "list" }, ...added.map((s) => row(s, { removable: editable })), form, err),
+      footer(view),
     ),
   );
   const add = document.getElementById("add");
@@ -241,32 +257,18 @@ function renderFree(state: RemoteState | null, view: View) {
   if (no) no.onclick = () => ((confirmingUnlink = false), void render());
 }
 
-function lockedSub(state: RemoteState, view: View, now: number): { sub: (Node | string)[]; hint: string } {
-  let sub: (Node | string)[];
-  let hint: string;
-  if (view === "locked-quiet-phone") {
-    const silent = duration(now - (state.phoneSyncedAt ?? now));
-    sub = withMono(t("quietPhoneBody", silent), silent);
-    hint = t("quietPhoneHint");
-  } else {
-    const time = clock(now - (state.sessionStartedAt ?? now));
-    sub = withMono(t("lockedBody", time), time);
-    hint = t("unlockHint");
-  }
-  return { sub, hint };
-}
-
 function renderLocked(state: RemoteState, view: View, now: number) {
   drawScene(true);
-  const { sub, hint } = lockedSub(state, view, now);
+  const quiet = view === "locked-quiet-phone";
+  if (quiet) numberPanel(t("quietLabel"), duration(now - (state.phoneSyncedAt ?? now)), t("quietLine"));
+  else numberPanel(t("lockedLabel"), clock(now - (state.sessionStartedAt ?? now)), t("unlockHint"));
   body.replaceChildren(
     ...nodes(
-      h("div", { class: "title" }, t("lockedTitle")),
-      h("div", { class: "sub", id: "sub" }, ...sub),
-      h("div", { class: "lbl" }, t("closedNow")),
-      list(state.sites, false),
-      h("div", { class: "quiet" }, hint),
+      quiet ? h("div", { class: "hint" }, t("quietPhoneHint")) : null,
       h("div", { id: "access" }),
+      group(t("closedNow"), state.sites.length),
+      h("div", { class: "list" }, ...state.sites.map((s) => row(s, { source: true }))),
+      footer(view),
     ),
   );
 }
@@ -298,8 +300,8 @@ async function start() {
   timer = window.setInterval(() => {
     const now = Date.now();
     const view = viewFor(snap.state, snap.linked, now);
-    const sub = document.getElementById("sub");
-    if (view === "locked" && snap.state && sub) sub.replaceChildren(...lockedSub(snap.state, view, now).sub);
+    const num = document.getElementById("num");
+    if (view === "locked" && snap.state && num) num.textContent = clock(now - (snap.state.sessionStartedAt ?? now));
   }, 1000);
 }
 

@@ -32,13 +32,6 @@
   "freeBody": {
     "message": "Vergrendel uw telefoon en deze sites sluiten hier ook."
   },
-  "freeList": {
-    "message": "Gesloten terwijl u gefocust bent"
-  },
-  "fromPhoneTag": {
-    "message": "telefoon",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Site toevoegen"
   },
@@ -63,32 +56,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Gefocust"
-  },
-  "lockedBody": {
-    "message": "$TIME$ op uw telefoon. Deze sites blijven dicht tot u ontgrendelt.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Nu gesloten"
   },
   "unlockHint": {
     "message": "Houd uw tag ertegen om te ontgrendelen"
-  },
-  "quietPhoneBody": {
-    "message": "Uw telefoon heeft al $TIME$ niets laten horen. Alles blijft dicht tot dat wel gebeurt.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Ontgrendeld op uw telefoon? Open Monolith daar zodat hij bijwerkt."
@@ -155,5 +127,23 @@
   },
   "cancel": {
     "message": "Annuleren"
+  },
+  "groupPhone": {
+    "message": "Van uw telefoon"
+  },
+  "groupAdded": {
+    "message": "Hier toegevoegd"
+  },
+  "following": {
+    "message": "Volgt uw telefoon"
+  },
+  "lockedLabel": {
+    "message": "Focus actief op uw telefoon"
+  },
+  "quietLabel": {
+    "message": "Uw telefoon is al zo lang stil:"
+  },
+  "quietLine": {
+    "message": "Alles blijft dicht tot dat wel gebeurt."
   }
 }

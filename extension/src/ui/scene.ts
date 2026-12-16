@@ -53,3 +53,8 @@ export function letterTile(domain: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#E2E4E9"/><text x="16" y="21.5" text-anchor="middle" font-family="Geist, sans-serif" font-size="16" font-weight="500" fill="#707176">${letter}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
+
+/** A small outlined phone: marks what came from the phone. */
+export function phoneIcon(color: string, size = 12): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="1" width="6" height="10" rx="1.5" fill="none" stroke="${color}" stroke-width="1.1"/><path d="M5 9.2h2" stroke="${color}" stroke-width="1.1"/></svg>`;
+}

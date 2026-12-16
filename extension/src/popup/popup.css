@@ -3,6 +3,7 @@
 @font-face { font-family: Geist; src: url(/fonts/geist_semibold.ttf); font-weight: 600; }
 @font-face { font-family: "Geist Mono"; src: url(/fonts/geist_mono_regular.ttf); font-weight: 400; }
 
+/* Four sizes: 28 (the panel's number), 17 (panel title), 13 (body), 11 (labels and meta). */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { width: 320px; min-height: 520px; font: 13px/1.4 Geist, system-ui, sans-serif; }
@@ -10,52 +11,84 @@ main { min-height: 520px; }
 .day { background: #E9EAEE; color: #1B1D23; }
 .night { background: #0F1422; color: #F3EFE6; }
 
-header { position: relative; height: 178px; overflow: hidden; }
+header { position: relative; height: 168px; overflow: hidden; }
 #scene, #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .lockup { position: absolute; left: 18px; top: 14px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; letter-spacing: -0.025em; }
 .night .lockup { opacity: .75; }
 
-#body { padding: 16px 18px 20px; }
-.title { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
-.sub { opacity: .62; margin-top: 3px; }
+/* The state, in one glass panel across the horizon. */
+.panel {
+  position: relative; z-index: 1; margin: -36px 16px 0; border-radius: 18px; padding: 16px 20px;
+  background: rgba(255, 255, 255, .72); backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 12px 28px -16px rgba(27, 29, 35, .35);
+}
+.night .panel { background: rgba(24, 30, 48, .55); border-color: rgba(216, 215, 238, .12); box-shadow: 0 12px 28px -16px rgba(0, 0, 0, .6); }
+.ptitle { font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+.pline { opacity: .7; margin-top: 4px; }
+.plabel { font-size: 11px; opacity: .6; }
+.pnum { font-family: "Geist Mono", monospace; font-size: 28px; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; }
+
+#body { padding: 0 18px 18px; }
 .mono { font-family: "Geist Mono", monospace; }
-.lbl { font-size: 11px; opacity: .5; margin: 16px 0 6px; }
-.quiet { font-size: 11.5px; opacity: .5; text-align: center; margin-top: 24px; }
-.error { font-size: 11.5px; margin-top: 8px; text-align: center; opacity: .8; }
+.quiet { font-size: 11px; opacity: .6; text-align: center; margin-top: 8px; }
+.hint { font-size: 11px; opacity: .6; margin: 12px 4px 0; }
+.err { font-size: 11px; color: #B4412F; margin: 8px 4px 2px; }
+.night .err { color: #F0A08F; }
+.link-err { text-align: center; }
+
+.group { display: flex; justify-content: space-between; font-size: 11px; margin: 20px 4px 8px; }
+.group span { opacity: .6; }
+.group .mono { opacity: .45; }
 
 .list { border-radius: 14px; overflow: hidden; }
 .day .list { background: #fff; }
 .night .list { background: rgba(216, 215, 238, .06); }
-.it { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; line-height: 1.2; min-height: 40px; }
-.it + .it, .list > .add { border-top: 1px solid rgba(27, 29, 35, .07); }
+.it { display: flex; align-items: center; gap: 12px; padding: 0 12px; min-height: 48px; line-height: 1.25; }
+.it + .it, .list > .add, .list > .addform { border-top: 1px solid rgba(27, 29, 35, .07); }
 .night .it + .it { border-top-color: rgba(216, 215, 238, .08); }
-.w { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.w > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.it small { display: block; font-family: "Geist Mono", monospace; font-size: 10.5px; opacity: .5; margin-top: 2px; }
-.tag { font-size: 10.5px; opacity: .45; margin-left: 6px; font-weight: 400; }
+.w { flex: 1; min-width: 0; }
+.w > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it small { display: block; font-family: "Geist Mono", monospace; font-size: 11px; opacity: .55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src { display: flex; flex: none; opacity: .45; }
+.empty { min-height: 64px; }
+.empty .src { width: 20px; justify-content: center; opacity: .5; }
+.empty .w { opacity: .7; }
 .fav { width: 20px; height: 20px; border-radius: 5px; flex: none; object-fit: contain; }
 .night .fav { filter: grayscale(1) brightness(1.1); opacity: .55; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.x { opacity: .35; font-size: 16px; width: 28px; height: 28px; border-radius: 8px; }
+.x { flex: none; opacity: .35; font-size: 16px; width: 28px; height: 28px; border-radius: 8px; }
 .x:hover { opacity: .7; background: rgba(27, 29, 35, .06); }
-.add { display: block; width: 100%; text-align: left; padding: 10px 12px; color: #4058C8; font-weight: 500; }
-.addform { display: flex; gap: 6px; padding: 6px; }
+.add { display: block; width: 100%; text-align: left; padding: 0 12px; min-height: 48px; color: #4058C8; font-weight: 500; }
+.addform { display: flex; gap: 6px; padding: 8px; }
 .addform input { flex: 1; min-width: 0; font: inherit; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(27, 29, 35, .14); background: #F7F8F9; color: inherit; }
+.addform input:focus { outline: none; border-color: #4058C8; }
 .addform button { padding: 0 12px; border-radius: 9px; color: #4058C8; font-weight: 500; }
+.err-row { padding: 0 12px 12px; }
+.err-row .err { margin: 0; }
 
-.codebox { position: relative; display: flex; gap: 6px; justify-content: center; margin: 18px 0 10px; cursor: text; }
+.codebox { position: relative; display: flex; gap: 6px; justify-content: center; margin: 24px 0 8px; cursor: text; }
 .codebox span { width: 30px; height: 40px; border-radius: 9px; background: #fff; border: 1px solid rgba(27, 29, 35, .12); display: flex; align-items: center; justify-content: center; font-family: "Geist Mono", monospace; font-size: 17px; }
 .codebox span.e { background: rgba(255, 255, 255, .5); }
 .codebox span.at { border-color: #4058C8; }
 .codebox i { width: 6px; }
 .codebox input { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
-.btn { display: flex; width: 100%; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 16px; font-weight: 500; }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 16px; font-weight: 500; margin-top: 24px; }
 .dark { background: #1B1D23; color: #F3EFE6; }
 .dark:disabled { opacity: .35; cursor: default; }
-.access { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; opacity: .85; }
-.access button { color: #4058C8; font-weight: 500; }
-.unlink { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 22px; font-size: 11.5px; }
-.unlink > button { opacity: .5; text-decoration: underline dotted; text-underline-offset: 3px; }
-.unlink > button:hover { opacity: .8; }
-.unlink.confirm span { opacity: .62; width: 100%; text-align: center; }
-.night .access button { color: #8FA2F0; }
+
+/* Nothing closes without host access, so it comes before the lists. */
+.access { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px; border-radius: 14px; background: rgba(64, 88, 200, .08); box-shadow: inset 0 0 0 1px rgba(64, 88, 200, .16); }
+.access span { flex: 1; }
+.access button { padding: 7px 14px; border-radius: 999px; background: #4058C8; color: #fff; font-weight: 500; }
+.night .access { background: rgba(143, 162, 240, .1); box-shadow: inset 0 0 0 1px rgba(143, 162, 240, .18); }
+.night .access button { background: #8FA2F0; color: #0F1422; }
+
+/* How this computer is linked; the exit stays quiet. */
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 20px; padding: 12px 4px 0; border-top: 1px solid rgba(27, 29, 35, .08); font-size: 11px; }
+.night .foot { border-top-color: rgba(216, 215, 238, .08); }
+.foot > span { display: flex; align-items: center; gap: 6px; opacity: .6; }
+.foot.warn > span { opacity: .85; }
+.foot > button { opacity: .5; text-decoration: underline dotted; text-underline-offset: 3px; }
+.foot > button:hover { opacity: .8; }
+.foot.confirm { justify-content: flex-end; }
+.foot.confirm > span { width: 100%; }

@@ -32,13 +32,6 @@
   "freeBody": {
     "message": "Verrouillez votre téléphone et ces sites se ferment ici aussi."
   },
-  "freeList": {
-    "message": "Fermés pendant votre concentration"
-  },
-  "fromPhoneTag": {
-    "message": "téléphone",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Ajouter un site"
   },
@@ -63,32 +56,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Concentré"
-  },
-  "lockedBody": {
-    "message": "$TIME$ sur votre téléphone. Ces sites restent fermés jusqu'au déverrouillage.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Fermés pour l'instant"
   },
   "unlockHint": {
     "message": "Approchez votre tag pour déverrouiller"
-  },
-  "quietPhoneBody": {
-    "message": "Votre téléphone ne s'est pas manifesté depuis $TIME$. Tout reste fermé en attendant.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Déverrouillé sur votre téléphone ? Ouvrez Monolith dessus pour qu'il se mette à jour."
@@ -155,5 +127,23 @@
   },
   "cancel": {
     "message": "Annuler"
+  },
+  "groupPhone": {
+    "message": "Depuis votre téléphone"
+  },
+  "groupAdded": {
+    "message": "Ajoutés ici"
+  },
+  "following": {
+    "message": "Suit votre téléphone"
+  },
+  "lockedLabel": {
+    "message": "Concentration en cours sur votre téléphone"
+  },
+  "quietLabel": {
+    "message": "Votre téléphone est silencieux depuis"
+  },
+  "quietLine": {
+    "message": "Tout reste fermé en attendant."
   }
 }

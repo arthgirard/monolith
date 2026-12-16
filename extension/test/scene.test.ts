@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterTile, sceneSvg } from "../src/ui/scene";
+import { letterTile, phoneIcon, sceneSvg } from "../src/ui/scene";
 
 describe("sceneSvg", () => {
   it("lit at night: pearl grooves and the white core", () => {
@@ -27,5 +27,14 @@ describe("letterTile", () => {
     const url = letterTile("reddit.com");
     expect(url.startsWith("data:image/svg+xml,")).toBe(true);
     expect(decodeURIComponent(url.slice("data:image/svg+xml,".length))).toContain(">R<");
+  });
+});
+
+describe("phoneIcon", () => {
+  it("an outlined phone in the given colour and size", () => {
+    const svg = phoneIcon("#1B1D23", 12);
+    expect(svg).toContain('width="12"');
+    expect(svg).toContain('stroke="#1B1D23"');
+    expect(svg).toContain('fill="none"');
   });
 });

@@ -34,13 +34,6 @@
   "freeBody": {
     "message": "Lock in on your phone and these close here too."
   },
-  "freeList": {
-    "message": "Closed while you're locked in"
-  },
-  "fromPhoneTag": {
-    "message": "phone",
-    "description": "Small tag on a site that came from the phone's blocked apps"
-  },
   "addSite": {
     "message": "Add a site"
   },
@@ -65,32 +58,11 @@
       }
     }
   },
-  "lockedTitle": {
-    "message": "Locked in"
-  },
-  "lockedBody": {
-    "message": "$TIME$ on your phone. These stay closed until you unlock.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "1:12:40"
-      }
-    }
-  },
   "closedNow": {
     "message": "Closed now"
   },
   "unlockHint": {
     "message": "Tap your tag to unlock"
-  },
-  "quietPhoneBody": {
-    "message": "Your phone hasn't checked in for $TIME$. Staying locked until it does.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "13h"
-      }
-    }
   },
   "quietPhoneHint": {
     "message": "Unlocked on your phone? Open Monolith there so it can catch up."
@@ -158,5 +130,23 @@
   },
   "cancel": {
     "message": "Cancel"
+  },
+  "groupPhone": {
+    "message": "From your phone"
+  },
+  "groupAdded": {
+    "message": "Added here"
+  },
+  "following": {
+    "message": "Following your phone"
+  },
+  "lockedLabel": {
+    "message": "Locked in on your phone"
+  },
+  "quietLabel": {
+    "message": "Your phone hasn't checked in for"
+  },
+  "quietLine": {
+    "message": "Staying locked until it does."
   }
 }
