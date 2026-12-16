@@ -60,7 +60,7 @@
     "message": "Fechados agora"
   },
   "unlockHint": {
-    "message": "Aproxime a tag para desbloquear"
+    "message": "Aproxime a tag do celular para desbloquear"
   },
   "quietPhoneHint": {
     "message": "Desbloqueou no celular? Abra o Monolith lá para ele atualizar."

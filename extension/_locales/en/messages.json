@@ -62,7 +62,7 @@
     "message": "Closed now"
   },
   "unlockHint": {
-    "message": "Tap your tag to unlock"
+    "message": "Hold your tag to your phone to unlock"
   },
   "quietPhoneHint": {
     "message": "Unlocked on your phone? Open Monolith there so it can catch up."

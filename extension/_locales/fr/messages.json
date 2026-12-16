@@ -60,7 +60,7 @@
     "message": "Fermés pour l'instant"
   },
   "unlockHint": {
-    "message": "Approchez votre tag pour déverrouiller"
+    "message": "Approchez votre tag du téléphone pour déverrouiller"
   },
   "quietPhoneHint": {
     "message": "Déverrouillé sur votre téléphone ? Ouvrez Monolith dessus pour qu'il se mette à jour."
