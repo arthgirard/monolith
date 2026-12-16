@@ -37,14 +37,11 @@ function layout() {
   const toY = (y: number) => h / 2 + (y - 87) * scale;
   const horizon = toY(112);
   const main = el("text");
-  const unlock = el("unlock");
   if (narrow) {
     Object.assign(main.style, { left: "24px", right: "24px", top: `${horizon + 32}px`, bottom: "" });
-    Object.assign(unlock.style, { left: "0", right: "0", bottom: "18px", top: "" });
   } else {
     const left = Math.max(toX(80) + 40, toX(68) + 48);
     Object.assign(main.style, { left: `${left}px`, right: "40px", bottom: `${h - horizon + 32}px`, top: "" });
-    Object.assign(unlock.style, { left: `${left}px`, right: "", bottom: "22px", top: "" });
   }
   main.style.visibility = "visible";
 }
