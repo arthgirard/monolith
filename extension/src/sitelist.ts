@@ -1,4 +1,4 @@
-import type { RemoteState } from "./state";
+import type { RemoteState, Site } from "./state";
 
 /** The server's cap on each of the account's lists (added sites, turned-off phone sites). */
 export const MAX_SITES = 50;
@@ -28,4 +28,9 @@ export function onAdd(state: RemoteState | null, domain: string): Change {
   const extras = extrasOf(state);
   if (extras.length >= MAX_SITES) return { type: "limit" };
   return { type: "sites", domains: [...extras, domain] };
+}
+
+/** The popup's two groups: sites the phone brought, and sites added on a computer. */
+export function groupSites(sites: Site[]): { phone: Site[]; added: Site[] } {
+  return { phone: sites.filter((s) => s.from === "phone"), added: sites.filter((s) => s.from !== "phone") };
 }

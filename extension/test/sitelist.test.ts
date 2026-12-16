@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onAdd, onRemove } from "../src/sitelist";
+import { groupSites, onAdd, onRemove } from "../src/sitelist";
 import type { RemoteState, Site } from "../src/state";
 
 const phone = (domain: string, name = domain): Site => ({ name, domain, from: "phone" });
@@ -54,5 +54,18 @@ describe("onAdd", () => {
     const old = { ...s, off: undefined } as unknown as RemoteState;
     expect(onAdd(old, "a.com")).toEqual({ type: "sites", domains: ["news.com", "a.com"] });
     expect(onRemove(old, "x.com")).toEqual({ type: "off", domains: ["x.com"] });
+  });
+});
+
+describe("groupSites", () => {
+  it("splits phone sites from added ones, keeping order", () => {
+    expect(groupSites(s.sites)).toEqual({
+      phone: [phone("instagram.com", "Instagram"), phone("x.com", "X"), phone("twitter.com", "X")],
+      added: [added("news.com")],
+    });
+  });
+
+  it("empty in, empty groups out", () => {
+    expect(groupSites([])).toEqual({ phone: [], added: [] });
   });
 });
