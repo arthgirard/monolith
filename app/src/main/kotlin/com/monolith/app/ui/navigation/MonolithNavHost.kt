@@ -32,6 +32,7 @@ import com.monolith.app.ui.onboarding.NameScreen
 import com.monolith.app.ui.onboarding.OnboardingCompleteScreen
 import com.monolith.app.ui.onboarding.OnboardingScreen
 import com.monolith.app.ui.schedule.ScheduleScreen
+import com.monolith.app.ui.screentime.ScreenTimeScreen
 import com.monolith.app.ui.settings.SettingsScreen
 import com.monolith.app.ui.strictness.StrictnessScreen
 import com.monolith.app.ui.friends.BlockedAppsScreen
@@ -170,6 +171,9 @@ fun MonolithNavHost(
         composable(MonolithDestination.Schedules.route) {
             ScheduleScreen(onBack = { navController.popBackStack() })
         }
+        composable(MonolithDestination.ScreenTime.route) {
+            ScreenTimeScreen(onBack = { navController.popBackStack() })
+        }
         composable(MonolithDestination.Settings.route) {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
@@ -178,6 +182,7 @@ fun MonolithNavHost(
                 onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
+                onOpenScreenTime = { navController.navigate(MonolithDestination.ScreenTime.route) },
                 onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
                 onOpenLostTag = { navController.navigate(MonolithDestination.LostTag.route) },
             )

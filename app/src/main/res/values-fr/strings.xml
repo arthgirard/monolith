@@ -563,4 +563,6 @@
     <string name="screen_time_note_next">L\'alerte viendrait à %1$s. Aujourd\'hui, vous en êtes à %2$s.</string>
     <string name="screen_time_note_tomorrow">Vous en êtes déjà à %1$s aujourd\'hui, les alertes commencent donc demain.</string>
     <string name="screen_time_note_off">Aucune alerte.</string>
+    <string name="screen_time_subtitle">Propose une pause une fois par jour, juste avant votre limite.</string>
+    <string name="screen_time_note_waiting">Vous en êtes déjà à %1$s aujourd\'hui. L\'alerte viendra quand Monolith s\'arrêtera.</string>
 </resources>

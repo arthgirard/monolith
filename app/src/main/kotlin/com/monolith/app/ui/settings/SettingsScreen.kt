@@ -81,6 +81,7 @@ fun SettingsScreen(
     onOpenApps: () -> Unit,
     onOpenPeople: () -> Unit,
     onOpenSchedules: () -> Unit,
+    onOpenScreenTime: () -> Unit,
     onOpenComputers: () -> Unit,
     onOpenLostTag: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -92,8 +93,6 @@ fun SettingsScreen(
     val nameBusy by viewModel.nameBusy.collectAsState()
     val computerCount by viewModel.computerCount.collectAsState()
     val screenTime by viewModel.screenTime.collectAsState()
-    val screenTimeToday by viewModel.screenTimeToday.collectAsState()
-    var showScreenTime by rememberSaveable { mutableStateOf(false) }
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showRestore by rememberSaveable { mutableStateOf(false) }
     var showLostTagConfirm by rememberSaveable { mutableStateOf(false) }
@@ -175,12 +174,12 @@ fun SettingsScreen(
             SettingsDivider()
             // Never locked: it only ever asks, and closes nothing.
             SettingsRow(
-                icon = MonolithIcons.Hourglass,
+                icon = MonolithIcons.ScreenTime,
                 label = stringResource(R.string.screen_time_title),
                 value = screenTime?.let {
                     if (it.enabled) formatLimit(it.limitMinutes) else stringResource(R.string.screen_time_off)
                 },
-                onClick = { showScreenTime = true },
+                onClick = onOpenScreenTime,
             )
             SettingsDivider()
             SettingsRow(
@@ -272,20 +271,6 @@ fun SettingsScreen(
     }
     if (showRestore) {
         RestoreDialog(onDismiss = { showRestore = false })
-    }
-
-    val screenTimeNow = screenTime
-    if (showScreenTime && screenTimeNow != null) {
-        LaunchedEffect(Unit) { viewModel.readScreenTime() }
-        ScreenTimeDialog(
-            current = screenTimeNow,
-            todayMillis = screenTimeToday,
-            onSave = {
-                viewModel.saveScreenTime(it)
-                showScreenTime = false
-            },
-            onDismiss = { showScreenTime = false },
-        )
     }
 
     if (showNameDialog) {

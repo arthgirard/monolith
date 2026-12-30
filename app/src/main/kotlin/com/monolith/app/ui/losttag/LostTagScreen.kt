@@ -74,7 +74,7 @@ fun LostTagScreen(
             SettingsGroup {
                 if (state.bypassLeft) {
                     SettingsRow(
-                        icon = MonolithIcons.Hourglass,
+                        icon = MonolithIcons.Unlock,
                         label = stringResource(R.string.lost_tag_bypass),
                         supporting = stringResource(R.string.lost_tag_bypass_sub),
                         onClick = { confirmBypass = true },

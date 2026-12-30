@@ -560,4 +560,6 @@
     <string name="screen_time_note_next">De melding zou komen bij %1$s. Vandaag zit u op %2$s.</string>
     <string name="screen_time_note_tomorrow">U zit vandaag al op %1$s, dus de meldingen beginnen morgen.</string>
     <string name="screen_time_note_off">Geen meldingen.</string>
+    <string name="screen_time_subtitle">Stelt één keer per dag een pauze voor, vlak voor uw limiet.</string>
+    <string name="screen_time_note_waiting">U zit vandaag al op %1$s. De melding komt zodra Monolith uit is.</string>
 </resources>

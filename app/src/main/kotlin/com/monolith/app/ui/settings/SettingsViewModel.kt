@@ -65,25 +65,12 @@ class SettingsViewModel @Inject constructor(
     observeImportantPeople: ObserveImportantPeopleUseCase,
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
     computersRepository: ComputersRepository,
-    private val screenTimeRepository: ScreenTimeRepository,
+    screenTimeRepository: ScreenTimeRepository,
 ) : ViewModel() {
 
     /** Null until read, so the row never shows a default the user has changed. */
     val screenTime: StateFlow<ScreenTimeSettings?> = screenTimeRepository.observeSettings()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    private val _screenTimeToday = MutableStateFlow<Long?>(null)
-
-    /** Today's screen time, for the alert's panel. Null without Usage Access. */
-    val screenTimeToday: StateFlow<Long?> = _screenTimeToday
-
-    fun readScreenTime() {
-        viewModelScope.launch { _screenTimeToday.value = screenTimeRepository.today()?.totalMillis }
-    }
-
-    fun saveScreenTime(settings: ScreenTimeSettings) {
-        viewModelScope.launch { screenTimeRepository.saveSettings(settings) }
-    }
 
     val computerCount: StateFlow<Int> = computersRepository.computers.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)

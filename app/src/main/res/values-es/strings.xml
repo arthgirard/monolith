@@ -563,4 +563,6 @@
     <string name="screen_time_note_next">El aviso llegaría a las %1$s de uso. Hoy lleva %2$s.</string>
     <string name="screen_time_note_tomorrow">Hoy ya lleva %1$s, así que los avisos empiezan mañana.</string>
     <string name="screen_time_note_off">Sin avisos.</string>
+    <string name="screen_time_subtitle">Propone una pausa una vez al día, justo antes de su límite.</string>
+    <string name="screen_time_note_waiting">Hoy ya lleva %1$s. El aviso llegará cuando Monolith se apague.</string>
 </resources>

@@ -48,7 +48,9 @@ object MonolithIcons {
     val Language by groove("Language", R(3, 3, 18, 18), R(8, 3, 8, 18), P("M3 12H21"))
     val Update by groove("Update", P("M12 3V12M7 8L12 13L17 8M3 15V21H21V15"))
     val Shield by groove("Shield", P("M4 4H20V13L12 21L4 13ZM12 4V21"))
-    val Hourglass by groove("Hourglass", P("M5 3H19M5 21H19M7 3V7L12 12L7 17V21M17 3V7L12 12L17 17V21"))
+
+    /** Screen time: a phone with the day's bars standing in it. */
+    val ScreenTime by groove("ScreenTime", R(6, 2, 12, 20), P("M10 17V14M14 17V8"))
     val SafeMode by groove("SafeMode", R(6, 2, 12, 20), P("M9 8H15V12L12 15L9 12Z"))
     val Mail by groove("Mail", R(3, 5, 18, 14), P("M3 5L12 14L21 5"))
     /** A life ring, by the grooves' rules: an octagon round a square, held by four bands. */

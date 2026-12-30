@@ -565,4 +565,6 @@
     <string name="screen_time_note_next">You\'d get an alert at %1$s. Today you\'re at %2$s.</string>
     <string name="screen_time_note_tomorrow">You\'re already at %1$s today, so alerts start tomorrow.</string>
     <string name="screen_time_note_off">No alerts.</string>
+    <string name="screen_time_subtitle">Asks once a day if you\'d like a break, just before your limit.</string>
+    <string name="screen_time_note_waiting">You\'re already at %1$s today. The alert comes once Monolith is off.</string>
 </resources>

@@ -560,4 +560,6 @@
     <string name="screen_time_note_next">Der Hinweis käme bei %1$s. Heute sind es %2$s.</string>
     <string name="screen_time_note_tomorrow">Heute sind es schon %1$s, die Hinweise beginnen also morgen.</string>
     <string name="screen_time_note_off">Keine Hinweise.</string>
+    <string name="screen_time_subtitle">Schlägt einmal am Tag eine Pause vor, kurz vor Ihrem Limit.</string>
+    <string name="screen_time_note_waiting">Heute sind es schon %1$s. Der Hinweis kommt, sobald Monolith aus ist.</string>
 </resources>
