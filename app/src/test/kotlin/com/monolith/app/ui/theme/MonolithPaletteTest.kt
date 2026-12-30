@@ -12,7 +12,8 @@ class MonolithPaletteTest {
         assertEquals(Color(0xFF05070D), MidnightPalette.groove)
         assertEquals(Color(0xFFD8D7EE), MidnightPalette.light)
         assertEquals(Color(0xFFFFFFFF), MidnightPalette.core)
-        assertEquals(Color(0xFFF3EFE6), MidnightPalette.text)
+        assertEquals(Color(0xFFECECF5), MidnightPalette.text)
+        assertEquals(Color(0xFFACADBA), monolithColorScheme(lockedIn = true).onSurfaceVariant)
         assertEquals(Color(0xFF0C111D), MidnightPalette.tabBar)
     }
 

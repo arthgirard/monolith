@@ -69,7 +69,8 @@ object MidnightPalette {
     val skyLow = Color(0xFF24304A)
     val horizon = Color(0xFF3E4A66)
     val ground = Color(0xFF0F1422)
-    val text = Color(0xFFF3EFE6)
+    /** A cool white, of a kind with the Pearl light. */
+    val text = Color(0xFFECECF5)
     val card = Color(0xFF161C2C)
     val tabBar = Color(0xFF0C111D)
 

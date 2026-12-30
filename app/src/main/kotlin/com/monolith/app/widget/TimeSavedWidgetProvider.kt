@@ -389,7 +389,7 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
 
     private data class AppRowIds(val rowId: Int, val iconId: Int, val barId: Int, val labelId: Int, val countId: Int)
 
-    /** Ink on the day sky, cream on Midnight, as the app's text. */
+    /** Ink on the day sky, cool white on Midnight, as the app's text. */
     private data class Colours(val text: Int, val hairline: Int, val bar: Int)
 
     private companion object {
@@ -398,8 +398,8 @@ class TimeSavedWidgetProvider : AppWidgetProvider() {
         val DAY = OffPalette.text.toArgb().let { ink ->
             Colours(ink, alpha(ink, 0.12f), alpha(OffPalette.data.toArgb(), 0.6f))
         }
-        val NIGHT = MidnightPalette.text.toArgb().let { cream ->
-            Colours(cream, alpha(MidnightPalette.light.toArgb(), 0.14f), alpha(MidnightPalette.data.toArgb(), 0.75f))
+        val NIGHT = MidnightPalette.text.toArgb().let { white ->
+            Colours(white, alpha(MidnightPalette.light.toArgb(), 0.14f), alpha(MidnightPalette.data.toArgb(), 0.75f))
         }
 
         val APP_ROW_IDS = listOf(
