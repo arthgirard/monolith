@@ -15,11 +15,14 @@ object PermissionUtils {
 
     fun hasUsageAccess(context: Context): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        val mode = appOps.unsafeCheckOpNoThrow(
-            AppOpsManager.OPSTR_GET_USAGE_STATS,
-            Process.myUid(),
-            context.packageName,
-        )
+        val op = AppOpsManager.OPSTR_GET_USAGE_STATS
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(op, Process.myUid(), context.packageName)
+        } else {
+            // The same check under its older name; the new one doesn't exist before Android 10.
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(op, Process.myUid(), context.packageName)
+        }
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
