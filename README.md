@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner.svg">
-    <img src="assets/logo/banner-light.svg" alt="Monolith" width="420">
+    <img src="assets/logo/banner-light.svg" alt="Monolith" width="392">
   </picture>
 </p>
 
