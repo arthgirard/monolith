@@ -15,7 +15,7 @@
     <string name="restricted_settings_body">Las apps instaladas fuera de la tienda arrancan con los ajustes restringidos de Android. Abra Información de las aplicaciones, toque ⋮ arriba y luego «Permitir ajustes restringidos»: los interruptores de Accesibilidad y acceso a las notificaciones se desbloquearán.</string>
     <string name="restricted_settings_open">Abrir info de la app</string>
     <string name="perm_usage_title">Acceso al uso</string>
-    <string name="perm_usage_desc">Permite a Monolith ver qué app está abierta.</string>
+    <string name="perm_usage_desc">Permite a Monolith ver qué app está abierta y cuánto ha usado el teléfono hoy.</string>
     <string name="perm_overlay_title">Mostrar sobre otras aplicaciones</string>
     <string name="perm_overlay_desc">Necesario para mostrar el bloqueo sobre una app bloqueada.</string>
     <string name="perm_accessibility_title">Servicio de accesibilidad</string>
@@ -549,4 +549,18 @@
     <string name="lost_tag_confirm_body">Si su etiqueta solo está fuera de alcance, el desbloqueo en Inicio le da 15 minutos y conserva Monolith. La siguiente página es para desactivarlo.</string>
     <string name="lost_tag_confirm_keep">Conservar Monolith</string>
     <string name="lost_tag_confirm_continue">Continuar</string>
+    <string name="screen_time_title">Aviso de tiempo de pantalla</string>
+    <string name="screen_time_channel_description">Propone una pausa cuando su día con el teléfono se acerca al límite.</string>
+    <string name="screen_time_caption">con el teléfono hoy</string>
+    <string name="screen_time_notification_title">%1$s con el teléfono hoy</string>
+    <string name="screen_time_ask">¿Una pausa?</string>
+    <string name="screen_time_ask_close">Cerca de sus %1$s. ¿Una pausa?</string>
+    <string name="screen_time_ask_past">Ya pasó de sus %1$s. ¿Una pausa?</string>
+    <string name="screen_time_off">No</string>
+    <string name="screen_time_alert_me">Avisarme</string>
+    <string name="screen_time_limit_label">Límite diario</string>
+    <string name="screen_time_note_next_unknown">El aviso llegaría a las %1$s de uso.</string>
+    <string name="screen_time_note_next">El aviso llegaría a las %1$s de uso. Hoy lleva %2$s.</string>
+    <string name="screen_time_note_tomorrow">Hoy ya lleva %1$s, así que los avisos empiezan mañana.</string>
+    <string name="screen_time_note_off">Sin avisos.</string>
 </resources>

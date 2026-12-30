@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The screen time alert as it pops up: the day on its horizon, the stone standing at the limit.
+    48dp: the most Android 12+ gives a collapsed custom view. The stone's size and place are
+    ScreenTimeNotifier's STRIP_STONE_DP.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/screen_time_strip_sky"
+    android:clipToOutline="true"
+    tools:targetApi="s">
+
+    <!-- The day so far, walking up to the stone at the limit. Only a flat colour, so stretching it
+         to the width there is changes nothing but its length. -->
+    <ImageView
+        android:id="@+id/screen_time_line"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_gravity="bottom"
+        android:layout_marginEnd="36dp"
+        android:layout_marginBottom="9dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        tools:ignore="ContentDescription" />
+
+    <!-- Past the limit it runs on under the stone to the edge. -->
+    <ImageView
+        android:id="@+id/screen_time_line_past"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="9dp"
+        android:background="@color/monolith_cobalt"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        tools:ignore="ContentDescription" />
+
+    <ImageView
+        android:id="@+id/screen_time_stone"
+        android:layout_width="12dp"
+        android:layout_height="30dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="22dp"
+        android:layout_marginBottom="9dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        tools:ignore="ContentDescription" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="37dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="40dp">
+
+        <TextView
+            android:id="@+id/screen_time_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/geist_mono_regular"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/monolith_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/screen_time_ask"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/geist_regular"
+            android:maxLines="1"
+            android:textColor="@color/monolith_day_label"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+</FrameLayout>

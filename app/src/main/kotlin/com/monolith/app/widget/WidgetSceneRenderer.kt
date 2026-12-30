@@ -108,6 +108,12 @@ object WidgetSceneRenderer {
         }
     }
 
+    /** Only the slab, dark, its foot at the bottom edge: [slabDp] tall, its width rounded up to a whole dp. */
+    fun darkSlab(slabDp: Float, density: Float): Bitmap {
+        val widthDp = ceil(slabWidth(slabDp))
+        return draw(widthDp, slabDp, density) { drawStone(widthDp / 2f, slabDp, slabDp, lit = false, density) }
+    }
+
     /** The week's stone: only the slab, its foot at the bottom edge, under the glass. */
     fun weekStone(lit: Boolean, density: Float): Bitmap =
         draw(WEEK_STONE_WIDTH_DP, WEEK_SLAB_DP, density) {

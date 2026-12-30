@@ -51,6 +51,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
     @Inject lateinit var recordBlockHit: RecordBlockHitUseCase
     @Inject lateinit var statusNotifier: StatusNotifier
     @Inject lateinit var strictnessRepository: StrictnessRepository
+    @Inject lateinit var screenTimeWatcher: ScreenTimeWatcher
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -83,8 +84,9 @@ class AppBlockAccessibilityService : AccessibilityService() {
      * The pause timer runs on uptime, which stands still while the phone sleeps, so a pause that
      * ran out with the screen off is caught here instead, the moment the phone is unlocked.
      */
-    private val userPresentReceiver = object : BroadcastReceiver() {
+    private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            screenTimeWatcher.onScreenChanged()
             if (intent.action == Intent.ACTION_USER_PRESENT && blockState.isActive) blockAppInFront()
         }
     }
@@ -111,13 +113,18 @@ class AppBlockAccessibilityService : AccessibilityService() {
         }
         ContextCompat.registerReceiver(
             this,
-            userPresentReceiver,
-            IntentFilter(Intent.ACTION_USER_PRESENT),
+            screenReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+                // The screen time alert also needs these; without a screen lock there is no unlock to hear.
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         serviceScope.launch {
             strictnessRepository.observeUninstallGuard().collect { uninstallGuardOn = it }
         }
+        screenTimeWatcher.start(serviceScope)
     }
 
     /**
@@ -423,7 +430,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         cancelGuardChecks()
         mainHandler.removeCallbacks(pauseExpiryCheck)
-        runCatching { unregisterReceiver(userPresentReceiver) }
+        runCatching { unregisterReceiver(screenReceiver) }
         serviceScope.cancel()
         super.onDestroy()
     }

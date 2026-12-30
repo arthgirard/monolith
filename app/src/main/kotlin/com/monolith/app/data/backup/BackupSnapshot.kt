@@ -20,6 +20,9 @@ data class BackupSnapshot(
     val strictness: String?,
     /** Absent in backups made before the setting existed, which restore as the default (on). */
     val uninstallGuard: Boolean? = null,
+    /** Absent in backups made before the screen time alert, which restore as the default (on, 3 hours). */
+    val screenTimeAlert: Boolean? = null,
+    val screenTimeLimitMinutes: Int? = null,
     /** Absent in backups made before tags were backed up, which leave this phone's tags alone. */
     val tags: List<TagEntry>? = null,
 ) {

@@ -6,10 +6,12 @@ import com.monolith.app.domain.model.AppUpdate
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.NfcTagLink
+import com.monolith.app.domain.model.ScreenTimeSettings
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.repository.BackupRepository
 import com.monolith.app.domain.repository.ComputersRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
+import com.monolith.app.domain.repository.ScreenTimeRepository
 import com.monolith.app.domain.usecase.ObserveBlockSchedulesUseCase
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
 import com.monolith.app.domain.usecase.ObserveBlockedPackagesUseCase
@@ -63,7 +65,25 @@ class SettingsViewModel @Inject constructor(
     observeImportantPeople: ObserveImportantPeopleUseCase,
     observeBlockSchedules: ObserveBlockSchedulesUseCase,
     computersRepository: ComputersRepository,
+    private val screenTimeRepository: ScreenTimeRepository,
 ) : ViewModel() {
+
+    /** Null until read, so the row never shows a default the user has changed. */
+    val screenTime: StateFlow<ScreenTimeSettings?> = screenTimeRepository.observeSettings()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    private val _screenTimeToday = MutableStateFlow<Long?>(null)
+
+    /** Today's screen time, for the alert's panel. Null without Usage Access. */
+    val screenTimeToday: StateFlow<Long?> = _screenTimeToday
+
+    fun readScreenTime() {
+        viewModelScope.launch { _screenTimeToday.value = screenTimeRepository.today()?.totalMillis }
+    }
+
+    fun saveScreenTime(settings: ScreenTimeSettings) {
+        viewModelScope.launch { screenTimeRepository.saveSettings(settings) }
+    }
 
     val computerCount: StateFlow<Int> = computersRepository.computers.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)

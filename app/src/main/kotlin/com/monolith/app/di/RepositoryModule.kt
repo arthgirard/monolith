@@ -21,6 +21,7 @@ import com.monolith.app.data.repository.RescueRepositoryImpl
 import com.monolith.app.data.repository.ImportantPersonRepositoryImpl
 import com.monolith.app.data.repository.LeaderboardRepositoryImpl
 import com.monolith.app.data.repository.ScheduleRepositoryImpl
+import com.monolith.app.data.repository.ScreenTimeRepositoryImpl
 import com.monolith.app.data.repository.StrictnessRepositoryImpl
 import com.monolith.app.data.repository.UpdateRepositoryImpl
 import com.monolith.app.domain.repository.AppRepository
@@ -32,6 +33,7 @@ import com.monolith.app.domain.repository.RescueRepository
 import com.monolith.app.domain.repository.ImportantPersonRepository
 import com.monolith.app.domain.repository.LeaderboardRepository
 import com.monolith.app.domain.repository.ScheduleRepository
+import com.monolith.app.domain.repository.ScreenTimeRepository
 import com.monolith.app.domain.repository.StrictnessRepository
 import com.monolith.app.domain.repository.TagProvisioner
 import com.monolith.app.domain.repository.UpdateRepository
@@ -68,6 +70,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindStrictnessRepository(impl: StrictnessRepositoryImpl): StrictnessRepository
+
+    @Binds
+    abstract fun bindScreenTimeRepository(impl: ScreenTimeRepositoryImpl): ScreenTimeRepository
 
     @Binds
     abstract fun bindLeaderboardApi(impl: HttpLeaderboardApi): LeaderboardApi

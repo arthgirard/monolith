@@ -64,6 +64,7 @@ import com.monolith.app.ui.losttag.asksBeforeLostTag
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.ui.update.UpdateUiState
 import com.monolith.app.util.AppLocale
+import com.monolith.app.util.formatLimit
 import kotlinx.coroutines.launch
 
 /**
@@ -90,6 +91,9 @@ fun SettingsScreen(
     val displayName by viewModel.displayName.collectAsState()
     val nameBusy by viewModel.nameBusy.collectAsState()
     val computerCount by viewModel.computerCount.collectAsState()
+    val screenTime by viewModel.screenTime.collectAsState()
+    val screenTimeToday by viewModel.screenTimeToday.collectAsState()
+    var showScreenTime by rememberSaveable { mutableStateOf(false) }
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showRestore by rememberSaveable { mutableStateOf(false) }
     var showLostTagConfirm by rememberSaveable { mutableStateOf(false) }
@@ -167,6 +171,16 @@ fun SettingsScreen(
                 // arrive with nothing to open it, so the row waits for one.
                 enabled = (summary?.tagCount ?: 0) > 0,
                 onClick = onOpenSchedules,
+            )
+            SettingsDivider()
+            // Never locked: it only ever asks, and closes nothing.
+            SettingsRow(
+                icon = MonolithIcons.Hourglass,
+                label = stringResource(R.string.screen_time_title),
+                value = screenTime?.let {
+                    if (it.enabled) formatLimit(it.limitMinutes) else stringResource(R.string.screen_time_off)
+                },
+                onClick = { showScreenTime = true },
             )
             SettingsDivider()
             SettingsRow(
@@ -258,6 +272,20 @@ fun SettingsScreen(
     }
     if (showRestore) {
         RestoreDialog(onDismiss = { showRestore = false })
+    }
+
+    val screenTimeNow = screenTime
+    if (showScreenTime && screenTimeNow != null) {
+        LaunchedEffect(Unit) { viewModel.readScreenTime() }
+        ScreenTimeDialog(
+            current = screenTimeNow,
+            todayMillis = screenTimeToday,
+            onSave = {
+                viewModel.saveScreenTime(it)
+                showScreenTime = false
+            },
+            onDismiss = { showScreenTime = false },
+        )
     }
 
     if (showNameDialog) {

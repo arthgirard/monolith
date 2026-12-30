@@ -15,7 +15,7 @@
     <string name="restricted_settings_body">Le app installate fuori dallo store partono con le impostazioni con limitazioni di Android. Apra Informazioni app, tocchi ⋮ in alto e scelga «Consenti impostazioni con limitazioni»: gli interruttori di Accessibilità e accesso alle notifiche si sbloccano.</string>
     <string name="restricted_settings_open">Apri info app</string>
     <string name="perm_usage_title">Accesso ai dati di utilizzo</string>
-    <string name="perm_usage_desc">Permette a Monolith di vedere quale app è aperta.</string>
+    <string name="perm_usage_desc">Permette a Monolith di vedere quale app è aperta e quanto ha usato il telefono oggi.</string>
     <string name="perm_overlay_title">Mostra sopra altre app</string>
     <string name="perm_overlay_desc">Serve per mostrare il blocco sopra un\'app bloccata.</string>
     <string name="perm_accessibility_title">Servizio di accessibilità</string>
@@ -549,4 +549,18 @@
     <string name="lost_tag_confirm_body">Se il tag è solo fuori portata, lo sblocco nella Home le dà 15 minuti e tiene Monolith. La pagina seguente serve a disattivarlo.</string>
     <string name="lost_tag_confirm_keep">Tieni Monolith</string>
     <string name="lost_tag_confirm_continue">Continua</string>
+    <string name="screen_time_title">Avviso tempo di utilizzo</string>
+    <string name="screen_time_channel_description">Propone una pausa quando la giornata al telefono si avvicina al limite.</string>
+    <string name="screen_time_caption">al telefono oggi</string>
+    <string name="screen_time_notification_title">%1$s al telefono oggi</string>
+    <string name="screen_time_ask">Una pausa?</string>
+    <string name="screen_time_ask_close">Quasi %1$s. Una pausa?</string>
+    <string name="screen_time_ask_past">Più di %1$s. Una pausa?</string>
+    <string name="screen_time_off">No</string>
+    <string name="screen_time_alert_me">Avvisami</string>
+    <string name="screen_time_limit_label">Limite giornaliero</string>
+    <string name="screen_time_note_next_unknown">L\'avviso arriverebbe a %1$s.</string>
+    <string name="screen_time_note_next">L\'avviso arriverebbe a %1$s. Oggi è a %2$s.</string>
+    <string name="screen_time_note_tomorrow">Oggi è già a %1$s, quindi gli avvisi iniziano domani.</string>
+    <string name="screen_time_note_off">Nessun avviso.</string>
 </resources>

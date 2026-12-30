@@ -101,6 +101,11 @@ and Monolith tells you if Android takes a permission back.
 Usage Access, Display over other apps, Accessibility, Notification Access, and permission to send
 notifications.
 
+**Screen time alert.** Once a day, Monolith asks if you'd like a break when your time on the phone
+nears a limit: 3 hours unless you change it, in half hours from 1 to 8, or off, in Settings. It
+reads the day's use through Usage Access, on the phone, and never sends it anywhere. It stays quiet
+while Monolith is on.
+
 **Friends and backup.** A small Cloudflare Worker with a D1 database (in `server/`) stores the
 groups board and the encrypted backups. Your phone only uploads what you've chosen to share.
 Your identity is derived from the recovery code: the server keeps a hash of a token derived from

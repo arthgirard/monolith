@@ -29,4 +29,12 @@ class DurationFormatTest {
         assertEquals("23h 59m", formatDuration((23 * 60 + 59) * 60_000L))
     }
 
+
+    @Test
+    fun `a limit drops the minutes on the hour`() {
+        assertEquals("3h", formatLimit(180))
+        assertEquals("2h 30m", formatLimit(150))
+        assertEquals("2h 20m", formatLimit(140))
+        assertEquals("50m", formatLimit(50))
+    }
 }

@@ -15,7 +15,7 @@
     <string name="restricted_settings_body">Quergeladene Apps starten mit Androids eingeschränkten Einstellungen. Öffnen Sie die App-Info, tippen Sie oben auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“: Die Schalter für Barrierefreiheit und Benachrichtigungszugriff unten werden entsperrt.</string>
     <string name="restricted_settings_open">App-Info öffnen</string>
     <string name="perm_usage_title">Zugriff auf Nutzungsdaten</string>
-    <string name="perm_usage_desc">Zeigt Monolith, welche App gerade offen ist.</string>
+    <string name="perm_usage_desc">Zeigt Monolith, welche App offen ist und wie lange Sie heute am Handy waren.</string>
     <string name="perm_overlay_title">Über anderen Apps einblenden</string>
     <string name="perm_overlay_desc">Nötig, um die Sperre über einer blockierten App zu zeigen.</string>
     <string name="perm_accessibility_title">Barrierefreiheitsdienst</string>
@@ -546,4 +546,18 @@
     <string name="lost_tag_confirm_body">Wenn Ihr Tag nur außer Reichweite ist, gibt Ihnen die Freigabe auf dem Startbildschirm 15 Minuten und Monolith bleibt. Die nächste Seite dient zum Ausschalten.</string>
     <string name="lost_tag_confirm_keep">Monolith behalten</string>
     <string name="lost_tag_confirm_continue">Weiter</string>
+    <string name="screen_time_title">Bildschirmzeit-Hinweis</string>
+    <string name="screen_time_channel_description">Schlägt eine Pause vor, wenn Ihr Tag am Handy sich dem Limit nähert.</string>
+    <string name="screen_time_caption">heute am Handy</string>
+    <string name="screen_time_notification_title">Heute %1$s am Handy</string>
+    <string name="screen_time_ask">Zeit für eine Pause?</string>
+    <string name="screen_time_ask_close">Fast bei %1$s. Zeit für eine Pause?</string>
+    <string name="screen_time_ask_past">Mehr als %1$s. Zeit für eine Pause?</string>
+    <string name="screen_time_off">Aus</string>
+    <string name="screen_time_alert_me">Hinweis geben</string>
+    <string name="screen_time_limit_label">Tageslimit</string>
+    <string name="screen_time_note_next_unknown">Der Hinweis käme bei %1$s.</string>
+    <string name="screen_time_note_next">Der Hinweis käme bei %1$s. Heute sind es %2$s.</string>
+    <string name="screen_time_note_tomorrow">Heute sind es schon %1$s, die Hinweise beginnen also morgen.</string>
+    <string name="screen_time_note_off">Keine Hinweise.</string>
 </resources>

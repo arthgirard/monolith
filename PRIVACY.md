@@ -1,6 +1,6 @@
 # Privacy policy: Monolith for your browser
 
-Last updated: 8 December 2026
+Last updated: 30 December 2026
 
 This covers the Monolith browser extension for Chrome and Firefox, and the part of the Monolith Android app that talks to it. The extension has one job: while your phone is locked in with Monolith, it closes the sites on your list on your computer.
 
@@ -25,6 +25,10 @@ The extension keeps its link token, the latest lock state, cached site icons and
 ## What the phone sends for your computers
 
 Only while at least one computer is linked, the Monolith app sends: whether you're locked in, how long ago the session started, when a pause ends, and the list of apps you block. This is kept as one record that each update replaces.
+
+## What stays on your phone
+
+The app's screen time alert adds up how long you've used the phone today, from Android's own usage records. That total and the apps behind it are worked out on the phone each time and never leave it. Only whether the alert is on, and its limit, are part of your encrypted backup, if you use one.
 
 ## How it is kept
 

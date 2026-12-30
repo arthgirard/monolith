@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -23,12 +24,14 @@ import com.monolith.app.domain.model.ImportantPerson
 import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.Pause
 import com.monolith.app.domain.model.PauseType
+import com.monolith.app.domain.model.ScreenTimeSettings
 import com.monolith.app.domain.model.SlotResult
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.model.TagLinkMode
 import com.monolith.app.domain.usecase.BlockHitLog
 import com.monolith.app.domain.usecase.PauseLog
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -37,6 +40,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -176,6 +180,9 @@ private object Keys {
     val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     val STRICTNESS_LEVEL = stringPreferencesKey("strictness_level")
     val UNINSTALL_GUARD = booleanPreferencesKey("uninstall_guard")
+    val SCREEN_TIME_ALERT = booleanPreferencesKey("screen_time_alert")
+    val SCREEN_TIME_LIMIT_MINUTES = intPreferencesKey("screen_time_limit_minutes")
+    val SCREEN_TIME_ALERTED_DAY = longPreferencesKey("screen_time_alerted_day")
     val DISPLAY_NAME = stringPreferencesKey("display_name")
     val DISMISSED_UPDATE_VERSION = stringPreferencesKey("dismissed_update_version")
 }
@@ -242,6 +249,26 @@ class MonolithPreferences @Inject constructor(
 
     suspend fun setUninstallGuard(enabled: Boolean) {
         context.dataStore.edit { it[Keys.UNINSTALL_GUARD] = enabled }
+    }
+
+    val screenTimeSettings: Flow<ScreenTimeSettings> =
+        context.dataStore.data.map(::readScreenTimeSettings).distinctUntilChanged()
+
+    val screenTimeAlertedDay: Flow<LocalDate?> = context.dataStore.data
+        .map { prefs -> prefs[Keys.SCREEN_TIME_ALERTED_DAY]?.let(LocalDate::ofEpochDay) }
+        .distinctUntilChanged()
+
+    /** One write, so nothing ever sees the new limit beside the old limit's day. */
+    suspend fun setScreenTimeSettings(settings: ScreenTimeSettings, alertedDay: LocalDate?) {
+        context.dataStore.edit {
+            it[Keys.SCREEN_TIME_ALERT] = settings.enabled
+            it[Keys.SCREEN_TIME_LIMIT_MINUTES] = settings.limitMinutes
+            if (alertedDay == null) it.remove(Keys.SCREEN_TIME_ALERTED_DAY) else it[Keys.SCREEN_TIME_ALERTED_DAY] = alertedDay.toEpochDay()
+        }
+    }
+
+    suspend fun setScreenTimeAlertedDay(day: LocalDate) {
+        context.dataStore.edit { it[Keys.SCREEN_TIME_ALERTED_DAY] = day.toEpochDay() }
     }
 
     val blockState: Flow<BlockState> = context.dataStore.data.map { prefs ->
@@ -611,6 +638,13 @@ private inline fun <reified T> decodeList(raw: String?): List<T> {
     return runCatching { snapshotJson.decodeFromString<List<T>>(raw) }.getOrDefault(emptyList())
 }
 
+/** On at 3 hours until the user says otherwise; a stored limit off the scale is brought onto it. */
+internal fun readScreenTimeSettings(prefs: Preferences): ScreenTimeSettings = ScreenTimeSettings(
+    enabled = prefs[Keys.SCREEN_TIME_ALERT] ?: true,
+    limitMinutes = prefs[Keys.SCREEN_TIME_LIMIT_MINUTES]?.let { ScreenTimeSettings.snap(it / 60f) }
+        ?: ScreenTimeSettings.DEFAULT_LIMIT_MINUTES,
+)
+
 internal fun readSnapshot(prefs: Preferences, now: Long): BackupSnapshot = BackupSnapshot(
     createdAt = now,
     // A running session is only written to history when it ends; back it up as ending now, so a
@@ -624,6 +658,8 @@ internal fun readSnapshot(prefs: Preferences, now: Long): BackupSnapshot = Backu
         .map { BackupSnapshot.ScheduleEntry(it.id, it.enabled, it.days, it.startMinuteOfDay) },
     strictness = prefs[Keys.STRICTNESS_LEVEL],
     uninstallGuard = prefs[Keys.UNINSTALL_GUARD],
+    screenTimeAlert = prefs[Keys.SCREEN_TIME_ALERT],
+    screenTimeLimitMinutes = prefs[Keys.SCREEN_TIME_LIMIT_MINUTES],
     tags = readLinkedTags(prefs).map { it.toBackupEntry() },
 )
 
@@ -671,6 +707,10 @@ internal fun applySnapshot(prefs: MutablePreferences, snapshot: BackupSnapshot) 
     if (strictness == null) prefs.remove(Keys.STRICTNESS_LEVEL) else prefs[Keys.STRICTNESS_LEVEL] = strictness
     val uninstallGuard = snapshot.uninstallGuard
     if (uninstallGuard == null) prefs.remove(Keys.UNINSTALL_GUARD) else prefs[Keys.UNINSTALL_GUARD] = uninstallGuard
+    val screenTimeAlert = snapshot.screenTimeAlert
+    if (screenTimeAlert == null) prefs.remove(Keys.SCREEN_TIME_ALERT) else prefs[Keys.SCREEN_TIME_ALERT] = screenTimeAlert
+    val screenTimeLimit = snapshot.screenTimeLimitMinutes
+    if (screenTimeLimit == null) prefs.remove(Keys.SCREEN_TIME_LIMIT_MINUTES) else prefs[Keys.SCREEN_TIME_LIMIT_MINUTES] = screenTimeLimit
     val local = readLinkedTags(prefs)
     val restored = restoredTags(local, snapshot.tags)
     if (restored.isNotEmpty()) {

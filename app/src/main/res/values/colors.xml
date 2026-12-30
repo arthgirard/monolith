@@ -27,4 +27,13 @@
     <color name="monolith_panel_value">#EDEBF6</color>
     <color name="monolith_panel_caption">#8E91A8</color>
     <color name="monolith_panel_axis">#6F7590</color>
+    <!-- The screen time alert's scene (ScreenTimeNotifier): the day sky, since Monolith is off when it
+         comes. It carries its own light, so it reads the same on a light or a dark shade. -->
+    <color name="monolith_day_sky_top">#F7F7FA</color>
+    <color name="monolith_day_sky_mid">#EEEFF4</color>
+    <color name="monolith_day_sky_low">#D2D4E0</color>
+    <color name="monolith_day_horizon">#C0C2D0</color>
+    <color name="monolith_day_ground">#E9EAEE</color>
+    <color name="monolith_day_label">#AD1B1D23</color>
+    <color name="monolith_cobalt">#4058C8</color>
 </resources>

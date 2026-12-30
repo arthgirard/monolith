@@ -15,7 +15,7 @@
     <string name="restricted_settings_body">Apps van buiten de store beginnen met de beperkte instellingen van Android. Open App-info, tik op ⋮ bovenaan en kies «Beperkte instellingen toestaan»: de schakelaars voor Toegankelijkheid en toegang tot meldingen gaan dan open.</string>
     <string name="restricted_settings_open">App-info openen</string>
     <string name="perm_usage_title">Gebruikstoegang</string>
-    <string name="perm_usage_desc">Laat Monolith zien welke app open is.</string>
+    <string name="perm_usage_desc">Laat Monolith zien welke app open is en hoe lang u vandaag op uw telefoon zat.</string>
     <string name="perm_overlay_title">Weergeven vóór andere apps</string>
     <string name="perm_overlay_desc">Nodig om het blok over een geblokkeerde app te tonen.</string>
     <string name="perm_accessibility_title">Toegankelijkheidsservice</string>
@@ -546,4 +546,18 @@
     <string name="lost_tag_confirm_body">Als uw tag alleen buiten bereik is, geeft het ontgrendelen op Home u 15 minuten en blijft Monolith. De volgende pagina is om het uit te zetten.</string>
     <string name="lost_tag_confirm_keep">Monolith houden</string>
     <string name="lost_tag_confirm_continue">Doorgaan</string>
+    <string name="screen_time_title">Schermtijdmelding</string>
+    <string name="screen_time_channel_description">Stelt een pauze voor als uw dag op de telefoon de limiet nadert.</string>
+    <string name="screen_time_caption">vandaag op uw telefoon</string>
+    <string name="screen_time_notification_title">Vandaag %1$s op uw telefoon</string>
+    <string name="screen_time_ask">Even pauze?</string>
+    <string name="screen_time_ask_close">Bijna %1$s. Even pauze?</string>
+    <string name="screen_time_ask_past">Meer dan %1$s. Even pauze?</string>
+    <string name="screen_time_off">Uit</string>
+    <string name="screen_time_alert_me">Melding geven</string>
+    <string name="screen_time_limit_label">Daglimiet</string>
+    <string name="screen_time_note_next_unknown">De melding zou komen bij %1$s.</string>
+    <string name="screen_time_note_next">De melding zou komen bij %1$s. Vandaag zit u op %2$s.</string>
+    <string name="screen_time_note_tomorrow">U zit vandaag al op %1$s, dus de meldingen beginnen morgen.</string>
+    <string name="screen_time_note_off">Geen meldingen.</string>
 </resources>
