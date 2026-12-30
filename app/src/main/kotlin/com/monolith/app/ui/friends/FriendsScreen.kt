@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.MonolithIcons
-import com.monolith.app.ui.components.glass.OutlinedPillButton
+import com.monolith.app.ui.components.glass.OutlinedWordButton
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
@@ -368,7 +368,7 @@ private fun GroupMenu(
     Box {
         val label = labels.getValue(selected.id)
         // A group that is still just its invite code shows it as the data it is.
-        OutlinedPillButton(
+        OutlinedWordButton(
             text = label.text,
             onClick = { open = true },
             trailingIcon = MonolithIcons.ChevronDown,

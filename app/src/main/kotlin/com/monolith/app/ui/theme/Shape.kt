@@ -28,11 +28,11 @@ val MonolithShapes = Shapes(
  */
 val MonolithButtonShape = RoundedCornerShape(12.dp)
 
-/** The floating tab bar: softened corners, square enough to sit with the stone and the icons. */
-val TabBarShape = RoundedCornerShape(14.dp)
+/** What floats to be tapped (the tab bar, a screen's main button, add): softened corners, square enough to sit with the stone and the icons. */
+val GlassControlShape = RoundedCornerShape(14.dp)
 
-/** The chosen tab inside it: the bar's radius less its 4dp padding, so the corners run parallel. */
-val TabBarItemShape = RoundedCornerShape(10.dp)
+/** The chosen tab inside the bar: the bar's radius less its 4dp padding, so the corners run parallel. Small outlined buttons share it. */
+val SmallControlShape = RoundedCornerShape(10.dp)
 
 /** One glass panel per screen, and glass dialogs. */
 val GlassPanelShape = RoundedCornerShape(26.dp)

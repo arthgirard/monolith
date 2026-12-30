@@ -34,9 +34,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.monolith.app.ui.theme.GlassControlShape
 import com.monolith.app.ui.theme.OffPalette
-import com.monolith.app.ui.theme.TabBarItemShape
-import com.monolith.app.ui.theme.TabBarShape
+import com.monolith.app.ui.theme.SmallControlShape
 import com.monolith.app.ui.theme.mono
 
 /** Room a tab screen leaves at the bottom for the floating tab bar and its margin. */
@@ -118,9 +118,9 @@ fun PlainIconButton(icon: ImageVector, contentDescription: String, onClick: () -
     }
 }
 
-/** An outlined pill with a word on it, like the group switcher. */
+/** An outlined button with a word on it, like the group switcher. */
 @Composable
-fun OutlinedPillButton(
+fun OutlinedWordButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -130,8 +130,8 @@ fun OutlinedPillButton(
     val ink = MaterialTheme.colorScheme.onBackground
     Row(
         modifier = modifier
-            .clip(CircleShape)
-            .border(1.dp, ink.copy(alpha = 0.2f), CircleShape)
+            .clip(SmallControlShape)
+            .border(1.dp, ink.copy(alpha = 0.2f), SmallControlShape)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 36.dp)
             .padding(start = 16.dp, end = if (trailingIcon != null) 8.dp else 16.dp),
@@ -166,8 +166,8 @@ fun GlassButton(
     leadingIcon: ImageVector? = null,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground.copy(alpha = glassButtonContentAlpha(enabled))
-    GlassSurface(modifier = modifier, shape = CircleShape) {
-        // The whole pill takes the tap; the label wraps and sits centred, so the button is as
+    GlassSurface(modifier = modifier, shape = GlassControlShape, elevation = ControlElevation) {
+        // The whole button takes the tap; the label wraps and sits centred, so the button is as
         // wide as its words unless the caller stretches it.
         Box(
             Modifier
@@ -199,10 +199,10 @@ fun GlassButton(
     }
 }
 
-/** A round glass button for adding: a schedule, a person. */
+/** A glass button for adding: a schedule, a person. */
 @Composable
 fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    GlassSurface(modifier = modifier.size(56.dp), shape = CircleShape) {
+    GlassSurface(modifier = modifier.size(56.dp), shape = GlassControlShape, elevation = ControlElevation) {
         Box(
             Modifier
                 .size(56.dp)
@@ -225,7 +225,7 @@ fun <T> GlassTabBar(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassSurface(modifier = modifier, shape = TabBarShape) {
+    GlassSurface(modifier = modifier, shape = GlassControlShape, elevation = ControlElevation) {
         Row(
             modifier = Modifier
                 .padding(4.dp)
@@ -237,8 +237,8 @@ fun <T> GlassTabBar(
                 Box(
                     modifier = Modifier
                         .heightIn(min = 40.dp)
-                        .clip(TabBarItemShape)
-                        .selectedFill(isSelected, TabBarItemShape)
+                        .clip(SmallControlShape)
+                        .selectedFill(isSelected, SmallControlShape)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,

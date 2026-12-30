@@ -23,10 +23,14 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.components.stone.drawSceneSky
 import com.monolith.app.ui.theme.GlassPanelShape
 import com.monolith.app.ui.theme.OffPalette
+
+/** The shadow of a small floating control: it fades out within the 16dp left under it. */
+val ControlElevation = 6.dp
 
 /**
  * Frosted glass over the screen's scene. Where a [LocalSceneBackdrop] exists and the device can
@@ -34,6 +38,9 @@ import com.monolith.app.ui.theme.OffPalette
  * (it follows scrolling, since both positions are read in window space), and blurs it. Then the
  * tint, a thin border and a highlight along the top edge. With no scene or no blur it is the
  * same surface with a stronger tint. A pop-up passes its own [style] (see popupGlassStyle).
+ *
+ * [elevation] is how deep its shadow falls. The window ends above the gesture bar, so a control
+ * floating near the bottom takes [ControlElevation]: its shadow fades out before it is cut off.
  */
 @Composable
 fun GlassSurface(
@@ -41,6 +48,7 @@ fun GlassSurface(
     shape: Shape = GlassPanelShape,
     lockedIn: Boolean = isLockedInTheme(),
     style: GlassStyle? = null,
+    elevation: Dp = 14.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val backdrop = LocalSceneBackdrop.current
@@ -51,7 +59,7 @@ fun GlassSurface(
 
     Box(
         modifier
-            .shadow(elevation = 14.dp, shape = shape, ambientColor = shadowColor, spotColor = shadowColor)
+            .shadow(elevation = elevation, shape = shape, ambientColor = shadowColor, spotColor = shadowColor)
             .onGloballyPositioned { origin = it.positionInWindow() }
             .clip(shape),
     ) {
