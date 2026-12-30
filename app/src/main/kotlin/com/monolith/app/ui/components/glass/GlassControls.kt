@@ -102,7 +102,7 @@ fun <T> SegmentedPicker(
     }
 }
 
-/** A plain icon on the scene: the gear, the back arrow. 48dp to hit. */
+/** A plain icon on the scene, in the full ink of the logo or title it sits beside: the gear, the back arrow. 48dp to hit. */
 @Composable
 fun PlainIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -112,7 +112,7 @@ fun PlainIconButton(icon: ImageVector, contentDescription: String, onClick: () -
             .clickable(onClickLabel = contentDescription, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f), modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = contentDescription, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(24.dp))
     }
 }
 
