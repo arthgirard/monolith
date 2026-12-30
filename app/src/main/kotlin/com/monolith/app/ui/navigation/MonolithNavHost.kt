@@ -1,11 +1,12 @@
 package com.monolith.app.ui.navigation
 
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,7 +20,6 @@ import com.monolith.app.ui.computers.ComputerDetailScreen
 import com.monolith.app.ui.computers.ComputersScreen
 import com.monolith.app.ui.computers.InstallForGoodScreen
 import com.monolith.app.ui.computers.LinkComputerScreen
-import com.monolith.app.ui.home.HomeScreen
 import com.monolith.app.ui.importantpeople.ImportantPeopleScreen
 import com.monolith.app.ui.losttag.LostTagScreen
 import com.monolith.app.ui.losttag.SafeModeScreen
@@ -35,18 +35,20 @@ import com.monolith.app.ui.schedule.ScheduleScreen
 import com.monolith.app.ui.settings.SettingsScreen
 import com.monolith.app.ui.strictness.StrictnessScreen
 import com.monolith.app.ui.friends.BlockedAppsScreen
-import com.monolith.app.ui.friends.FriendsScreen
-import com.monolith.app.ui.timesaved.TimeSavedScreen
 
 private const val TRANSITION_DURATION_MILLIS = 300
 
 /** Tag, name, apps, strictness. The permission step before them is not counted. */
 private const val ONBOARDING_STEPS = 4
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MonolithNavHost(
     navController: NavHostController,
     startDestination: String,
+    pages: PagerState,
+    requestedTab: MainTab?,
+    onRequestedTabShown: () -> Unit,
     modifier: Modifier = Modifier,
     onOnboardingCompleted: () -> Unit = {},
 ) {
@@ -54,20 +56,10 @@ fun MonolithNavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
-        // Tabs swap in place: a crossfade between two scenes dips through the window behind them
-        // and flashes. Pushed screens still fade in and out.
-        enterTransition = {
-            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) EnterTransition.None else fadeIn(tween(TRANSITION_DURATION_MILLIS))
-        },
-        exitTransition = {
-            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) ExitTransition.None else fadeOut(tween(TRANSITION_DURATION_MILLIS))
-        },
-        popEnterTransition = {
-            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) EnterTransition.None else fadeIn(tween(TRANSITION_DURATION_MILLIS))
-        },
-        popExitTransition = {
-            if (isTabSwitch(initialState.destination.route, targetState.destination.route)) ExitTransition.None else fadeOut(tween(TRANSITION_DURATION_MILLIS))
-        },
+        enterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_DURATION_MILLIS)) },
+        popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MILLIS)) },
+        popExitTransition = { fadeOut(tween(TRANSITION_DURATION_MILLIS)) },
     ) {
         composable(MonolithDestination.Onboarding.route) {
             OnboardingScreen(
@@ -133,11 +125,14 @@ fun MonolithNavHost(
             )
         }
         composable(MonolithDestination.Home.route) {
-            HomeScreen(
+            MainPager(
+                state = pages,
+                requested = requestedTab,
+                onRequestShown = onRequestedTabShown,
                 onLinkTag = { navController.navigate(MonolithDestination.NfcLink.to()) },
-                onOpenProgress = { navController.selectTab(MainTab.PROGRESS) },
                 onOpenSettings = { navController.navigate(MonolithDestination.Settings.route) },
                 onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
+                onOpenFriendApps = { navController.navigate(MonolithDestination.FriendApps.route) },
             )
         }
         composable(MonolithDestination.AppSelector.route) {
@@ -160,18 +155,17 @@ fun MonolithNavHost(
                 tagUid = entry.arguments?.getString("uid"),
             )
         }
-        composable(MonolithDestination.TimeSaved.route) {
-            TimeSavedScreen()
-        }
-        composable(MonolithDestination.Friends.route) {
-            FriendsScreen(
-                onOpenApps = { navController.navigate(MonolithDestination.FriendApps.route) },
-            )
+        // Progress and Friends were screens of their own before they became pages of Home. Android
+        // may still hand back a stack saved by that version, which would crash on a missing route.
+        listOf(MonolithDestination.TimeSaved, MonolithDestination.Friends).forEach { old ->
+            composable(old.route) {
+                LaunchedEffect(Unit) { navController.popBackStack(MonolithDestination.Home.route, inclusive = false) }
+            }
         }
         composable(MonolithDestination.FriendApps.route) { entry ->
             // The board's view model, so the page shows the row that was tapped.
-            val friendsEntry = remember(entry) { navController.getBackStackEntry(MonolithDestination.Friends.route) }
-            BlockedAppsScreen(onBack = { navController.popBackStack() }, viewModel = hiltViewModel(friendsEntry))
+            val tabsEntry = remember(entry) { navController.getBackStackEntry(MonolithDestination.Home.route) }
+            BlockedAppsScreen(onBack = { navController.popBackStack() }, viewModel = hiltViewModel(tabsEntry))
         }
         composable(MonolithDestination.Schedules.route) {
             ScheduleScreen(onBack = { navController.popBackStack() })

@@ -1,6 +1,7 @@
 package com.monolith.app.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import android.content.Context
 import android.content.Intent
@@ -32,13 +33,15 @@ import com.monolith.app.ui.navigation.MainTab
 import com.monolith.app.ui.navigation.MonolithBottomBar
 import com.monolith.app.ui.navigation.MonolithDestination
 import com.monolith.app.ui.navigation.MonolithNavHost
-import com.monolith.app.ui.navigation.selectTab
+import com.monolith.app.ui.navigation.rememberMainPagerState
+import com.monolith.app.ui.navigation.showsTabBar
 import com.monolith.app.ui.theme.MonolithTheme
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.util.AppLocale
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@OptIn(ExperimentalFoundationApi::class)
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
@@ -49,10 +52,8 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
-    // Set by the home-screen widget's tap intent, consumed once the NavHost exists.
-    private val openTimeSaved = mutableStateOf(false)
-    // Set by notifications to ensure tapping a notification opens Monolith's home screen.
-    private val openHome = mutableStateOf(false)
+    // The tab the widget or a notification asked for, consumed once the NavHost exists.
+    private val requestedTab = mutableStateOf<MainTab?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -72,22 +73,21 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
                 val backStack by navController.currentBackStackEntryAsState()
-                val currentTab = MainTab.forRoute(backStack?.destination?.route)
+                val pages = rememberMainPagerState()
                 // The tab bar floats over the screens; each tab screen leaves room for it.
                 // The theme's own background under the screens, so no transition shows the window's.
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     MonolithNavHost(
                         navController = navController,
                         startDestination = route,
+                        pages = pages,
+                        requestedTab = requestedTab.value,
+                        onRequestedTabShown = { requestedTab.value = null },
                         modifier = Modifier.fillMaxSize(),
                         onOnboardingCompleted = viewModel::markOnboardingCompleted,
                     )
-                    if (currentTab != null) {
-                        MonolithBottomBar(
-                            current = currentTab,
-                            onSelect = navController::selectTab,
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                        )
+                    if (showsTabBar(backStack?.destination?.route)) {
+                        MonolithBottomBar(pages = pages, modifier = Modifier.align(Alignment.BottomCenter))
                     }
                 }
 
@@ -102,28 +102,21 @@ class MainActivity : ComponentActivity() {
                     onResume = viewModel::onUpdateResume,
                 )
 
-                val shouldOpenTimeSaved by openTimeSaved
-                LaunchedEffect(shouldOpenTimeSaved) {
-                    if (!shouldOpenTimeSaved) return@LaunchedEffect
-                    openTimeSaved.value = false
-                    // Onboarding owns the back stack until permissions are granted; the widget's
-                    // stats aren't worth dropping someone into the middle of that.
-                    if (route == MonolithDestination.Home.route) {
-                        navController.selectTab(MainTab.PROGRESS)
+                // Clears whatever sits over the tabs; the pager itself moves to the page. Onboarding
+                // owns the back stack until permissions are granted, and neither is worth dropping
+                // someone out of the middle of that.
+                val request by requestedTab
+                LaunchedEffect(request) {
+                    if (request == null) return@LaunchedEffect
+                    if (route != MonolithDestination.Home.route) {
+                        requestedTab.value = null
+                        return@LaunchedEffect
                     }
-                }
-
-                val shouldOpenHome by openHome
-                LaunchedEffect(shouldOpenHome) {
-                    if (!shouldOpenHome) return@LaunchedEffect
-                    openHome.value = false
-                    if (route == MonolithDestination.Home.route) {
-                        val popped = navController.popBackStack(MonolithDestination.Home.route, inclusive = false)
-                        if (!popped && navController.currentDestination?.route != MonolithDestination.Home.route) {
-                            navController.navigate(MonolithDestination.Home.route) {
-                                popUpTo(MonolithDestination.Home.route) { inclusive = false }
-                                launchSingleTop = true
-                            }
+                    val popped = navController.popBackStack(MonolithDestination.Home.route, inclusive = false)
+                    if (!popped && navController.currentDestination?.route != MonolithDestination.Home.route) {
+                        navController.navigate(MonolithDestination.Home.route) {
+                            popUpTo(MonolithDestination.Home.route) { inclusive = false }
+                            launchSingleTop = true
                         }
                     }
                 }
@@ -177,12 +170,10 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent) {
         nfcManager.extractTagFromIntent(intent)?.let { nfcTagBus.emit(it) }
         if (intent.action == ACTION_OPEN_TIME_SAVED || intent.getBooleanExtra(EXTRA_OPEN_TIME_SAVED, false)) {
-            openTimeSaved.value = true
-            openHome.value = false
+            requestedTab.value = MainTab.PROGRESS
             intent.removeExtra(EXTRA_OPEN_TIME_SAVED)
         } else if (intent.action == ACTION_OPEN_HOME || intent.getBooleanExtra(EXTRA_OPEN_HOME, false)) {
-            openHome.value = true
-            openTimeSaved.value = false
+            requestedTab.value = MainTab.HOME
             intent.removeExtra(EXTRA_OPEN_HOME)
         }
     }

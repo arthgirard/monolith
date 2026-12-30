@@ -21,6 +21,7 @@ sealed class MonolithDestination(val route: String) {
             "nfc_link?purpose=${purpose.name}" + (uid?.let { "&uid=$it" } ?: "")
     }
     data object Tags : MonolithDestination("tags")
+    /** Pages of [Home] now; the routes stay for stacks saved before that. */
     data object TimeSaved : MonolithDestination("time_saved")
     data object Friends : MonolithDestination("friends")
     data object FriendApps : MonolithDestination("friend_apps")

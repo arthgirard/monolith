@@ -34,6 +34,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.alpha
 import com.monolith.app.ui.theme.GlassControlShape
 import com.monolith.app.ui.theme.OffPalette
 import com.monolith.app.ui.theme.SmallControlShape
@@ -214,44 +220,91 @@ fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit,
     }
 }
 
+/** The least height of a word on the tab bar. */
+private val TabHeight = 40.dp
+
+/** How strongly a tab that isn't chosen reads. */
+private const val RESTING_TAB_ALPHA = 0.55f
+
+/** How near the highlight at [position] is to the tab at [index]: 1 on it, 0 a whole tab away. */
+internal fun tabNearness(position: Float, index: Int): Float = (1f - abs(position - index)).coerceIn(0f, 1f)
+
+/**
+ * Where the highlight lies at [position], a tab index with a fraction while the pages move: its
+ * start and width, between the two tabs it is passing, from their [starts] and [widths].
+ */
+internal fun highlightSpan(position: Float, starts: List<Int>, widths: List<Int>): Pair<Int, Int> {
+    val at = position.coerceIn(0f, starts.lastIndex.toFloat())
+    val from = at.toInt()
+    val to = (from + 1).coerceAtMost(starts.lastIndex)
+    val t = at - from
+    return lerp(starts[from], starts[to], t) to lerp(widths[from], widths[to], t)
+}
+
 /**
  * A row of words on a floating glass bar, the chosen one on the selected fill. The tab bar.
+ * [position] is where the highlight lies, as a tab index with a fraction, so it can follow the
+ * pages as they slide. It is only read while measuring and drawing.
  */
 @Composable
 fun <T> GlassTabBar(
     items: List<T>,
     selected: T,
+    position: () -> Float,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     GlassSurface(modifier = modifier, shape = GlassControlShape, elevation = ControlElevation) {
-        Row(
+        Layout(
             modifier = Modifier
                 .padding(4.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            items.forEach { item ->
-                val isSelected = item == selected
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = 40.dp)
-                        .clip(SmallControlShape)
-                        .selectedFill(isSelected, SmallControlShape)
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label(item),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isSelected) 1f else 0.55f),
-                        maxLines = 1,
-                    )
+            content = {
+                Box(Modifier.selectedFill(true, SmallControlShape))
+                items.forEachIndexed { index, item ->
+                    val isSelected = item == selected
+                    val style = MaterialTheme.typography.labelLarge
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = TabHeight)
+                            .clip(SmallControlShape)
+                            .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        // Keeps the bolder word's room, so the bar holds its width as the choice moves.
+                        Text(
+                            label(item),
+                            style = style.copy(fontWeight = FontWeight.SemiBold),
+                            maxLines = 1,
+                            modifier = Modifier.alpha(0f).clearAndSetSemantics {},
+                        )
+                        Text(
+                            label(item),
+                            style = style.copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            modifier = Modifier.graphicsLayer {
+                                alpha = RESTING_TAB_ALPHA + (1f - RESTING_TAB_ALPHA) * tabNearness(position(), index)
+                            },
+                        )
+                    }
                 }
+            },
+        ) { measurables, constraints ->
+            val gap = 2.dp.roundToPx()
+            val room = (constraints.maxWidth - gap * (items.size - 1)).coerceAtLeast(0)
+            var left = room
+            val tabs = measurables.drop(1).map { tab ->
+                tab.measure(Constraints(maxWidth = left)).also { left -= it.width }
+            }
+            val starts = tabs.runningFold(0) { x, tab -> x + tab.width + gap }.dropLast(1)
+            val height = tabs.maxOf { it.height }
+            layout(starts.last() + tabs.last().width, height) {
+                val (start, width) = highlightSpan(position(), starts, tabs.map { it.width })
+                measurables.first().measure(Constraints.fixed(width, height)).placeRelative(start, 0)
+                tabs.forEachIndexed { i, tab -> tab.placeRelative(starts[i], (height - tab.height) / 2) }
             }
         }
     }

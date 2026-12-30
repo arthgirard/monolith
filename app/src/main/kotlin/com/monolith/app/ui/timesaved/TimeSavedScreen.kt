@@ -11,7 +11,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.layout.boundsInWindow
+import com.monolith.app.ui.components.glass.rectInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.sp
@@ -169,7 +169,7 @@ fun TimeSavedScreen(
                     .padding(horizontal = ChartInset, vertical = 0.dp)
                     .padding(top = 24.dp)
                     .heightIn(min = ChartMinHeight)
-                    .onGloballyPositioned { chartInWindow = it.boundsInWindow() },
+                    .onGloballyPositioned { chartInWindow = it.rectInWindow() },
             )
 
             // On the ground, no panel: labels under their bars, then the records.

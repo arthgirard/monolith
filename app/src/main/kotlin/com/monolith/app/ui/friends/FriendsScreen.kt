@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.layout.boundsInWindow
+import com.monolith.app.ui.components.glass.rectInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -239,12 +239,12 @@ fun FriendsScreen(
                             scroll = circleScroll,
                             modifier = Modifier
                                 .padding(top = 12.dp)
-                                .onGloballyPositioned { horizonInWindow = it.boundsInWindow().bottom },
+                                .onGloballyPositioned { horizonInWindow = it.rectInWindow().bottom },
                         ) { index ->
                             Box(
                                 Modifier
                                     .size(SlotWidth, CircleHeight)
-                                    .onGloballyPositioned { stoneSlots[index] = it.boundsInWindow() },
+                                    .onGloballyPositioned { stoneSlots[index] = it.rectInWindow() },
                             )
                         }
                     } else {
@@ -252,7 +252,7 @@ fun FriendsScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .height(if (group != null) CircleHeight else 72.dp)
-                                .onGloballyPositioned { horizonInWindow = it.boundsInWindow().bottom },
+                                .onGloballyPositioned { horizonInWindow = it.rectInWindow().bottom },
                         )
                     }
 

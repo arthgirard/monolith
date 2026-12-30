@@ -3,6 +3,7 @@ package com.monolith.app.ui.home
 import android.os.SystemClock
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,6 +23,9 @@ import com.monolith.app.ui.components.stone.holdDrainAt
 import com.monolith.app.ui.components.stone.holdDrainDuration
 import com.monolith.app.ui.components.stone.holdDurationFrom
 import com.monolith.app.ui.theme.rememberAnimationsEnabled
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Where a hold on the stone stands. Times are uptime milliseconds. */
 sealed interface HoldState {
@@ -80,6 +84,19 @@ fun holdReduce(state: HoldState, event: HoldEvent): Pair<HoldState, Boolean> = w
     }
 }
 
+/** How long a touch waits before it counts as a press, so a swipe that starts on the stone passes unfelt. */
+private const val PRESS_DELAY_MILLIS = 80L
+
+/** From here a hold is clearly a hold, and a thumb drifting sideways no longer swipes to the next tab. */
+internal const val HOLD_STEADY_MILLIS = 300L
+
+/** Whether [state] at [now] is a hold far enough along to keep the pages still. */
+fun holdSteady(state: HoldState, now: Long): Boolean = when (state) {
+    is HoldState.Holding -> now - state.startedAt >= HOLD_STEADY_MILLIS
+    is HoldState.Locking -> true
+    else -> false
+}
+
 /** The light to draw for [state] at [now]. Idle has none of its own: the caller shows the lock state. */
 fun holdFrame(state: HoldState, now: Long): StoneLightFrame = when (state) {
     HoldState.Idle -> StoneLightFrame.Dark
@@ -94,6 +111,9 @@ fun holdFrame(state: HoldState, now: Long): StoneLightFrame = when (state) {
  * null once it is over (the caller goes back to the lock state's own light). Reaching the top
  * calls [onActivate], which reports whether the lock came on; if not, the light drains.
  *
+ * [onSteady] hears when a hold is far enough along that nothing else should take the touch, and
+ * when that ends.
+ *
  * TalkBack users get [onClickLabel] as a plain action instead of the hold. With animations off
  * the hold still takes its full time, but the light shows dark, then lit on lock.
  */
@@ -103,12 +123,17 @@ fun Modifier.holdToLock(
     onFrame: (StoneLightFrame?) -> Unit,
     onActivate: (onResult: (Boolean) -> Unit) -> Unit,
     onClickLabel: String,
+    onSteady: (Boolean) -> Unit = {},
 ): Modifier {
     val haptics = rememberHoldHaptics()
     val animations = rememberAnimationsEnabled()
     val frameSink by rememberUpdatedState(onFrame)
     val activate by rememberUpdatedState(onActivate)
+    val steadySink by rememberUpdatedState(onSteady)
     var state by remember { mutableStateOf<HoldState>(HoldState.Idle) }
+    var steady by remember { mutableStateOf(false) }
+    LaunchedEffect(steady) { steadySink(steady) }
+    DisposableEffect(Unit) { onDispose { steadySink(false) } }
     // The last climb tick felt, so each one plays once on the way up.
     var ticksFelt by remember { mutableIntStateOf(0) }
 
@@ -129,6 +154,7 @@ fun Modifier.holdToLock(
         state = next
         val now = SystemClock.uptimeMillis()
         publish(now)
+        steady = holdSteady(next, now)
         if (next is HoldState.Holding) {
             val ticks = holdTicksPassed(holdFrame(next, now).climb)
             if (event is HoldEvent.Press) {
@@ -159,6 +185,7 @@ fun Modifier.holdToLock(
     LaunchedEffect(enabled) {
         if (!enabled && state != HoldState.Idle && state !is HoldState.Locking) {
             state = HoldState.Idle
+            steady = false
             frameSink(null)
         }
     }
@@ -168,8 +195,19 @@ fun Modifier.holdToLock(
         .pointerInput(Unit) {
             detectTapGestures(
                 onPress = {
-                    dispatch(HoldEvent.Press(SystemClock.uptimeMillis()))
-                    tryAwaitRelease()
+                    val downAt = SystemClock.uptimeMillis()
+                    coroutineScope {
+                        val press = launch {
+                            delay(PRESS_DELAY_MILLIS)
+                            dispatch(HoldEvent.Press(downAt))
+                        }
+                        val lifted = tryAwaitRelease()
+                        // A quick tap still answers; a swipe that took the touch away does not.
+                        if (press.isActive) {
+                            press.cancel()
+                            if (lifted) dispatch(HoldEvent.Press(downAt))
+                        }
+                    }
                     dispatch(HoldEvent.Release(SystemClock.uptimeMillis()))
                 },
             )

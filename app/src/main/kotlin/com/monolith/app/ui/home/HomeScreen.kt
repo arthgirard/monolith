@@ -92,6 +92,7 @@ fun HomeScreen(
     onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenComputers: () -> Unit,
+    onHoldingStone: (Boolean) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     computersViewModel: HomeComputersViewModel = hiltViewModel(),
 ) {
@@ -203,6 +204,7 @@ fun HomeScreen(
                                 }
                             },
                             onClickLabel = holdLabel,
+                            onSteady = onHoldingStone,
                         ),
                 )
 

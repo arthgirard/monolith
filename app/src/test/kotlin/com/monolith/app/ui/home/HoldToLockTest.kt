@@ -78,4 +78,13 @@ class HoldToLockTest {
         assertEquals(0f, holdDrainAt(0.5f, 10_000).climb, 0.0001f)
         assertEquals(0.5f, holdDrainAt(0.5f, 0).climb, 0.0001f)
     }
+
+    @Test fun a_hold_keeps_the_pages_still_only_once_well_under_way() {
+        val held = HoldState.Holding(startedAt = 1_000L)
+        assertFalse(holdSteady(held, 1_299L))
+        assertTrue(holdSteady(held, 1_300L))
+        assertTrue(holdSteady(HoldState.Locking(1_000L), 1_000L))
+        assertFalse(holdSteady(HoldState.Draining(0.5f, 1_000L), 9_000L))
+        assertFalse(holdSteady(HoldState.Idle, 9_000L))
+    }
 }
