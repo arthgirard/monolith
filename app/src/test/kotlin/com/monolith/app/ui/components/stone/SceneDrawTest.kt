@@ -30,7 +30,7 @@ class SceneDrawTest {
 
     @Test fun slab_rect_keeps_stone_proportions() {
         val slab = stoneSlabRect(Size(300f, 450f), topInset = 0f)
-        assertEquals(36f / 98f, slab.width / slab.height, 0.01f)
+        assertEquals(36f / 94f, slab.width / slab.height, 0.01f)
         assertEquals(450f * 112f / 150f, slab.bottom, 0.01f)
         assertEquals(150f, slab.center.x, 0.01f)
     }
@@ -38,7 +38,7 @@ class SceneDrawTest {
     @Test fun slab_rect_sits_below_inset() {
         val slab = stoneSlabRect(Size(300f, 450f), topInset = 30f)
         val scale = 420f / 150f
-        assertEquals(30f + 14f * scale, slab.top, 0.01f)
+        assertEquals(30f + 18f * scale, slab.top, 0.01f)
         assertEquals(30f + 112f * scale, slab.bottom, 0.01f)
     }
 }

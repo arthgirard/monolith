@@ -251,11 +251,12 @@ object HorizonRenderer {
         canvas.drawPath(spiral, stroke(StoneGeometry.glyphStroke * g.scale, palette.groove))
         canvas.drawPath(core, fill.apply { color = palette.groove })
 
-        // Bloom from wider, fainter strokes underneath, as SceneDraw does: soft without a blur.
         val lightPx = StoneGeometry.lightStroke * g.scale
         val alpha = if (paused) PAUSED_LIGHT_ALPHA else 1f
-        canvas.drawPath(spiral, stroke(lightPx * 2.4f, withAlpha(palette.pearl, 0.10f * alpha)))
-        canvas.drawPath(spiral, stroke(lightPx * 1.6f, withAlpha(palette.pearl, 0.18f * alpha)))
+        // Under the light, its bloom, as SceneDraw draws it.
+        for (bloom in StoneGeometry.bloom) {
+            canvas.drawPath(spiral, stroke(bloom.width * g.scale, withAlpha(palette.pearl, bloom.alpha * alpha)))
+        }
         canvas.drawPath(spiral, stroke(lightPx, withAlpha(palette.pearl, alpha)))
 
         if (!paused) drawCore(canvas, g)
@@ -298,5 +299,5 @@ object HorizonRenderer {
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int =
-        ColorUtils.setAlphaComponent(color, (alpha.coerceIn(0f, 1f) * 255).toInt())
+        ColorUtils.setAlphaComponent(color, (alpha.coerceIn(0f, 1f) * 255).roundToInt())
 }

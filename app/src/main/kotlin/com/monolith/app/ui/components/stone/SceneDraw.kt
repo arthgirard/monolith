@@ -210,9 +210,10 @@ private fun DrawScope.drawLight(g: SlabTransform, light: StoneLightFrame, breath
     if (light.climb > 0f) {
         val lit = g.path(StoneGeometry.spiralUpTo(light.climb), close = false)
         val px = StoneGeometry.lightStroke * g.scale
-        // Bloom from wider, fainter strokes underneath: soft without a blur filter.
-        drawPath(lit, MidnightPalette.light, alpha = 0.10f, style = Stroke(px * 2.4f, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
-        drawPath(lit, MidnightPalette.light, alpha = 0.18f, style = Stroke(px * 1.6f, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+        // Under the light, its bloom: see StoneGeometry.bloom.
+        for (stroke in StoneGeometry.bloom) {
+            drawPath(lit, MidnightPalette.light, alpha = stroke.alpha, style = Stroke(stroke.width * g.scale, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+        }
         drawPath(lit, MidnightPalette.light, style = Stroke(px, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
     }
     val coreAlpha = light.core * breath

@@ -8,9 +8,12 @@ import kotlin.math.roundToInt
 /** A point in the stone's view space (see [StoneGeometry]). */
 data class StonePoint(val x: Float, val y: Float)
 
+/** One layer of the light's bloom: a stroke along the spiral, in view units. */
+data class BloomStroke(val width: Float, val alpha: Float)
+
 /**
  * The monolith's shape, free of Android so it can be tested. Everything is in a 100 x 150 view
- * space: the slab's front face spans x 32..68 and y 14..112, and the horizon sits at y 112.
+ * space: the slab's front face spans x 32..68 and y 18..112, and the horizon sits at y 112.
  *
  * The glyph is drawn in its own 60 x 120 space and placed on the slab with
  * `x' = 29 + 0.7x`, `y' = 15 + 0.7y`. Its legs run past the slab's foot, so when the slab clips
@@ -21,7 +24,8 @@ object StoneGeometry {
     const val viewHeight = 150f
     const val slabLeft = 32f
     const val slabRight = 68f
-    const val slabTop = 14f
+    /** Close above the glyph, so the rim over it matches the rim at its sides. */
+    const val slabTop = 18f
     const val horizonY = 112f
 
     private const val SCALE = 0.7f
@@ -33,6 +37,30 @@ object StoneGeometry {
 
     /** The width of the light inside a groove, narrower so the groove's edge stays visible. */
     const val lightStroke = 4.44f * SCALE
+
+    /** The bloom's strength where it meets the light, how far it reaches from the groove's middle, and its steps. */
+    private const val BLOOM_PEAK = 0.2f
+    private const val BLOOM_REACH = 5f
+    private const val BLOOM_STEPS = 12
+
+    /**
+     * The soft light around the lit groove, as strokes to stack under it, widest first. Each adds
+     * so little that no edge shows, and together they fade out smoothly: a blur's look without a
+     * blur filter, the same on every API level, in bitmaps and on screen.
+     */
+    val bloom: List<BloomStroke> = buildList {
+        val inner = lightStroke / 2f
+        val step = (BLOOM_REACH - inner) / BLOOM_STEPS
+        var reached = 0f
+        for (i in 0 until BLOOM_STEPS) {
+            val outer = BLOOM_REACH - i * step
+            // How strong the bloom is in this ring, by its middle: it falls off as a square.
+            val far = (outer - step / 2f - inner) / (BLOOM_REACH - inner)
+            val strength = BLOOM_PEAK * (1f - far) * (1f - far)
+            add(BloomStroke(width = outer * 2f, alpha = 1f - (1f - strength) / (1f - reached)))
+            reached = strength
+        }
+    }
 
     /** Square spiral, glyph space: M10 170 V10 H50 V170 H20 V20 H40 V160 H30 V37. */
     private val spiralGlyph = listOf(

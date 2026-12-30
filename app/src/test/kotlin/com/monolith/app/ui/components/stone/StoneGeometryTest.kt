@@ -43,4 +43,22 @@ class StoneGeometryTest {
         assertEquals(1f, coreBreath(0f), 0.001f)
         assertEquals(0.5f, coreBreath(0.5f), 0.001f)
     }
+
+    @Test fun rim_over_the_glyph_is_close_to_the_rim_at_its_sides() {
+        val glyph = StoneGeometry.spiral
+        val side = glyph.minOf { it.x } - StoneGeometry.glyphStroke / 2f - StoneGeometry.slabLeft
+        val top = glyph.minOf { it.y } - StoneGeometry.glyphStroke / 2f - StoneGeometry.slabTop
+        assertEquals(18f, StoneGeometry.slabTop, 0f)
+        assertEquals(side, top, 0.1f)
+    }
+
+    @Test fun bloom_fades_out_from_the_light_without_a_visible_step() {
+        val bloom = StoneGeometry.bloom
+        assertTrue(bloom.zipWithNext().all { (a, b) -> a.width > b.width })
+        assertTrue(bloom.all { it.width > StoneGeometry.lightStroke })
+        assertTrue(bloom.all { it.alpha in 0f..0.04f })
+        // Stacked, the strokes reach their full strength at the light's edge.
+        val atEdge = 1f - bloom.fold(1f) { through, stroke -> through * (1f - stroke.alpha) }
+        assertTrue("$atEdge", atEdge in 0.15f..0.25f)
+    }
 }
