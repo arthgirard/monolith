@@ -115,7 +115,7 @@ class AppBlockAccessibilityService : AccessibilityService() {
             this,
             screenReceiver,
             IntentFilter(Intent.ACTION_USER_PRESENT).apply {
-                // The screen time alert also needs these; without a screen lock there is no unlock to hear.
+                // The alerts also need these; without a screen lock there is no unlock to hear.
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_SCREEN_OFF)
             },

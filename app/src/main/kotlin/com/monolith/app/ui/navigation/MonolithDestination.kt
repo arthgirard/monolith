@@ -26,7 +26,7 @@ sealed class MonolithDestination(val route: String) {
     data object Friends : MonolithDestination("friends")
     data object FriendApps : MonolithDestination("friend_apps")
     data object Schedules : MonolithDestination("schedules")
-    data object ScreenTime : MonolithDestination("screen_time")
+    data object Alerts : MonolithDestination("alerts")
     data object Settings : MonolithDestination("settings")
     data object Strictness : MonolithDestination("strictness")
     data object Computers : MonolithDestination("computers")

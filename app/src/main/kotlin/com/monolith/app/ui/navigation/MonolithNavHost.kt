@@ -15,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.monolith.app.R
+import com.monolith.app.ui.alerts.AlertsScreen
 import com.monolith.app.ui.appselector.AppSelectorScreen
 import com.monolith.app.ui.computers.ComputerDetailScreen
 import com.monolith.app.ui.computers.ComputersScreen
@@ -32,7 +33,6 @@ import com.monolith.app.ui.onboarding.NameScreen
 import com.monolith.app.ui.onboarding.OnboardingCompleteScreen
 import com.monolith.app.ui.onboarding.OnboardingScreen
 import com.monolith.app.ui.schedule.ScheduleScreen
-import com.monolith.app.ui.screentime.ScreenTimeScreen
 import com.monolith.app.ui.settings.SettingsScreen
 import com.monolith.app.ui.strictness.StrictnessScreen
 import com.monolith.app.ui.friends.BlockedAppsScreen
@@ -171,8 +171,11 @@ fun MonolithNavHost(
         composable(MonolithDestination.Schedules.route) {
             ScheduleScreen(onBack = { navController.popBackStack() })
         }
-        composable(MonolithDestination.ScreenTime.route) {
-            ScreenTimeScreen(onBack = { navController.popBackStack() })
+        composable(MonolithDestination.Alerts.route) {
+            AlertsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
+            )
         }
         composable(MonolithDestination.Settings.route) {
             SettingsScreen(
@@ -182,7 +185,7 @@ fun MonolithNavHost(
                 onOpenApps = { navController.navigate(MonolithDestination.AppSelector.route) },
                 onOpenPeople = { navController.navigate(MonolithDestination.ImportantPeople.route) },
                 onOpenSchedules = { navController.navigate(MonolithDestination.Schedules.route) },
-                onOpenScreenTime = { navController.navigate(MonolithDestination.ScreenTime.route) },
+                onOpenAlerts = { navController.navigate(MonolithDestination.Alerts.route) },
                 onOpenComputers = { navController.navigate(MonolithDestination.Computers.route) },
                 onOpenLostTag = { navController.navigate(MonolithDestination.LostTag.route) },
             )

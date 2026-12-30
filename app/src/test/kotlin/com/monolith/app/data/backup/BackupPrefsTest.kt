@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.monolith.app.data.datastore.applySnapshot
 import com.monolith.app.data.datastore.readScreenTimeSettings
 import com.monolith.app.data.datastore.readSnapshot
+import com.monolith.app.domain.model.RemindAgain
 import com.monolith.app.domain.model.ScreenTimeSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -25,6 +26,9 @@ class BackupPrefsTest {
         uninstallGuard = false,
         screenTimeAlert = false,
         screenTimeLimitMinutes = 150,
+        screenTimeRemindMinutes = 30,
+        suggestApps = false,
+        suggestedApps = listOf("tok"),
         tags = listOf(BackupSnapshot.TagEntry(uid = "desk", mode = "SMART_NDEF", linkedAt = 5, code = "mine", yours = true, name = "Desk")),
     )
 
@@ -137,15 +141,25 @@ class BackupPrefsTest {
     fun `an older backup restores the screen time alert as it starts out`() {
         val prefs = mutablePreferencesOf()
         applySnapshot(prefs, snapshot)
-        assertEquals(ScreenTimeSettings(enabled = false, limitMinutes = 150), readScreenTimeSettings(prefs))
-        applySnapshot(prefs, snapshot.copy(screenTimeAlert = null, screenTimeLimitMinutes = null))
-        assertEquals(ScreenTimeSettings(enabled = true, limitMinutes = 180), readScreenTimeSettings(prefs))
+        assertEquals(ScreenTimeSettings(enabled = false, limitMinutes = 150, remindAgain = RemindAgain.HALF_HOUR, suggestApps = false), readScreenTimeSettings(prefs))
+        applySnapshot(prefs, snapshot.copy(screenTimeAlert = null, screenTimeLimitMinutes = null, screenTimeRemindMinutes = null, suggestApps = null, suggestedApps = null))
+        assertEquals(ScreenTimeSettings(enabled = true, limitMinutes = 120), readScreenTimeSettings(prefs))
+        // What was already asked about stays asked about.
+        assertEquals(listOf("tok"), readSnapshot(prefs, now = 0).suggestedApps)
+    }
+
+    @Test
+    fun `apps asked about on either phone are not asked about again`() {
+        val prefs = mutablePreferencesOf()
+        applySnapshot(prefs, snapshot)
+        applySnapshot(prefs, snapshot.copy(suggestedApps = listOf("news")))
+        assertEquals(setOf("tok", "news"), readSnapshot(prefs, now = 0).suggestedApps?.toSet())
     }
 
     @Test
     fun `a limit from nowhere on the scale is brought onto it`() {
         val prefs = mutablePreferencesOf()
         applySnapshot(prefs, snapshot.copy(screenTimeLimitMinutes = 7))
-        assertEquals(60, readScreenTimeSettings(prefs).limitMinutes)
+        assertEquals(30, readScreenTimeSettings(prefs).limitMinutes)
     }
 }

@@ -149,6 +149,7 @@ class FakeAppRepository(
     override fun observeBlockedPackages(): Flow<Set<String>> = blocked
     override suspend fun setBlockedPackages(packages: Set<String>) { blocked.value = packages }
     override suspend fun getEssentialPackages(): Set<String> = emptySet()
+    override suspend fun getNavigationPackages(): Set<String> = emptySet()
     override suspend fun getAppLabel(packageName: String): String = labels[packageName] ?: packageName
     override suspend fun findAppLabel(packageName: String): String? = labels[packageName]?.trim()
     override suspend fun getAppIcon(packageName: String, sizeDp: Int): Bitmap? = null

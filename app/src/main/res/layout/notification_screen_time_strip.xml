@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The screen time alert as it pops up: the day on its horizon, the stone standing at the limit.
+    The break reminder as it pops up: the day on its horizon, the stone standing at the limit.
     48dp: the most Android 12+ gives a collapsed custom view. The stone's size and place are
     ScreenTimeNotifier's STRIP_STONE_DP.
 -->

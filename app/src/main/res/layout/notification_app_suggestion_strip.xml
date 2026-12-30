@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    An app worth blocking, as it pops up: its name, the question, its week as bars on the horizon.
+    48dp, as notification_screen_time_strip. The bars' size is AppSuggestionNotifier's STRIP_BARS.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/screen_time_strip_sky"
+    android:clipToOutline="true"
+    tools:targetApi="s">
+
+    <ImageView
+        android:id="@+id/suggestion_bars"
+        android:layout_width="80dp"
+        android:layout_height="26dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="9dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        tools:ignore="ContentDescription" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="39dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="102dp">
+
+        <ImageView
+            android:id="@+id/suggestion_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/suggestion_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/geist_medium"
+            android:maxWidth="96dp"
+            android:textColor="@color/monolith_ink"
+            android:textSize="14sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/suggestion_ask"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/geist_regular"
+            android:textColor="@color/monolith_day_label"
+            android:textSize="13sp"
+            android:maxLines="1" />
+
+    </LinearLayout>
+
+</FrameLayout>

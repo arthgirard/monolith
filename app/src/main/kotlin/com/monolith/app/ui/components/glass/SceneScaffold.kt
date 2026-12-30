@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.monolith.app.R
 import com.monolith.app.ui.components.MonolithIcons
@@ -57,6 +58,10 @@ internal fun scaffoldHorizon(headerBottomPx: Float, minSkyPx: Float): Float = ma
  * Onboarding screens pass [step] ("2 of 5") and [subtitle], which sit in the sky under the title.
  * [bottomBar] holds a fixed action (onboarding's Continue). With [scrollable] false the content
  * fills the rest of the screen and scrolls itself (a lazy list).
+ *
+ * [scene] is for a page with something standing on its horizon: it goes in the sky under the title,
+ * edge to edge, and reaches [sceneFoot] past the horizon into the ground. Such a sky can be most of
+ * a small screen, so there the whole page scrolls, horizon and all.
  */
 @Composable
 fun SceneScaffold(
@@ -64,6 +69,8 @@ fun SceneScaffold(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    scene: (@Composable ColumnScope.() -> Unit)? = null,
+    sceneFoot: Dp = 0.dp,
     step: Pair<Int, Int>? = null,
     scrollable: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
@@ -83,7 +90,9 @@ fun SceneScaffold(
     val minSkyPx = with(LocalDensity.current) { MinSky.toPx() }
     lateinit var backdrop: SceneBackdrop
     backdrop = rememberSceneBackdrop {
-        drawSceneSky(scaffoldHorizon(headerBottomInWindow - backdrop.originInWindow.y, minSkyPx), night)
+        val headerBottom = headerBottomInWindow - backdrop.originInWindow.y
+        // Under a scene the horizon goes where the scene does, off the top included.
+        drawSceneSky(if (scene == null) scaffoldHorizon(headerBottom, minSkyPx) else headerBottom.coerceAtLeast(1f), night)
     }
     val headerBottom = headerBottomInWindow - backdrop.originInWindow.y
 
@@ -98,8 +107,19 @@ fun SceneScaffold(
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .padding(padding),
+                        .padding(padding)
+                        .then(if (scene != null) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 ) {
+                    if (scene != null) {
+                        val foot = with(LocalDensity.current) { sceneFoot.toPx() }
+                        Column(Modifier.fillMaxWidth().onGloballyPositioned { headerBottomInWindow = it.rectInWindow().bottom - foot }) {
+                            SceneHeader(title = title, onBack = onBack, subtitle = subtitle, step = step, bottomSpace = 0.dp)
+                            scene()
+                        }
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), content = content)
+                        Spacer(Modifier.height(24.dp))
+                        return@Column
+                    }
                     SceneHeader(
                         title = title,
                         onBack = onBack,
@@ -143,12 +163,13 @@ private fun SceneHeader(
     subtitle: String?,
     step: Pair<Int, Int>?,
     modifier: Modifier = Modifier,
+    bottomSpace: Dp = 16.dp,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = MinHeader)
-            .padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+            .padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = bottomSpace),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

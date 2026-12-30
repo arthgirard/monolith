@@ -23,7 +23,7 @@ fun formatDuration(millis: Long): String {
     }
 }
 
-/** A limit the user picks, in half hours: "2h 30m", and "3h" with no minutes to speak of. */
+/** A limit the user picks, or one it leads to: "2h 30m", and "3h" with no minutes to speak of. */
 fun formatLimit(minutes: Int): String {
     val hours = minutes / 60
     val rest = minutes % 60

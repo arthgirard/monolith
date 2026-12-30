@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The screen time alert, opened: the day on its horizon, the question, then the apps that took the
+    The break reminder, opened: the day on its horizon, the question, then the apps that took the
     most of it. Android gives an opened notification 256dp with its own header; this leaves room
     for that. The stone's size and place are ScreenTimeNotifier's SCENE_STONE_DP.
 -->

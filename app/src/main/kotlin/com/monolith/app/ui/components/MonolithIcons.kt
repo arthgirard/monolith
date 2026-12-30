@@ -79,7 +79,7 @@ object MonolithIcons {
 
     val all: List<ImageVector>
         get() = listOf(
-            Settings, Tune, Apps, People, Person, Schedule, Lock, Unlock, Tag, Computer, Backup, Key,
+            Settings, Tune, Apps, People, Person, Schedule, ScreenTime, Lock, Unlock, Tag, Computer, Backup, Key,
             Restore, Language, Update, Shield, Unlink, Add, Share, Copy, Edit, Delete, Check,
             Selected, Unselected, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Back, Forward,
         )

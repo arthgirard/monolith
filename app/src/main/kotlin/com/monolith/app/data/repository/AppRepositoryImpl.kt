@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Telephony
@@ -100,6 +101,17 @@ class AppRepositoryImpl @Inject constructor(
             walletPackage,
             SystemPackages.SETTINGS,
         )
+    }
+
+    override suspend fun getNavigationPackages(): Set<String> = withContext(Dispatchers.IO) {
+        val pm = context.packageManager
+        val declared = pm.getInstalledApplications(0)
+            .filter { it.category == ApplicationInfo.CATEGORY_MAPS }
+            .map { it.packageName }
+        // Whatever opens a place on a map, for the apps that don't declare a category.
+        val handlers = pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=0,0")), 0)
+            .map { it.activityInfo.packageName }
+        (declared + handlers).toSet()
     }
 
     private fun resolveActivityPackage(pm: PackageManager, intent: Intent): String? =

@@ -24,7 +24,10 @@ import com.monolith.app.domain.model.ImportantPerson
 import com.monolith.app.domain.model.NfcTagLink
 import com.monolith.app.domain.model.Pause
 import com.monolith.app.domain.model.PauseType
+import com.monolith.app.domain.model.LastAlert
+import com.monolith.app.domain.model.RemindAgain
 import com.monolith.app.domain.model.ScreenTimeSettings
+import com.monolith.app.domain.model.SuggestedApps
 import com.monolith.app.domain.model.SlotResult
 import com.monolith.app.domain.model.StrictnessLevel
 import com.monolith.app.domain.model.TagLinkMode
@@ -183,6 +186,12 @@ private object Keys {
     val SCREEN_TIME_ALERT = booleanPreferencesKey("screen_time_alert")
     val SCREEN_TIME_LIMIT_MINUTES = intPreferencesKey("screen_time_limit_minutes")
     val SCREEN_TIME_ALERTED_DAY = longPreferencesKey("screen_time_alerted_day")
+    val SCREEN_TIME_ALERTED_TOTAL = longPreferencesKey("screen_time_alerted_total")
+    val SCREEN_TIME_REMIND_MINUTES = intPreferencesKey("screen_time_remind_minutes")
+    val SUGGEST_APPS = booleanPreferencesKey("suggest_apps")
+    val SUGGESTED_APPS = stringSetPreferencesKey("suggested_apps")
+    val SUGGESTED_DAY = longPreferencesKey("suggested_day")
+    val LIMIT_HINT_SHOWN = booleanPreferencesKey("limit_hint_shown")
     val DISPLAY_NAME = stringPreferencesKey("display_name")
     val DISMISSED_UPDATE_VERSION = stringPreferencesKey("dismissed_update_version")
 }
@@ -254,21 +263,55 @@ class MonolithPreferences @Inject constructor(
     val screenTimeSettings: Flow<ScreenTimeSettings> =
         context.dataStore.data.map(::readScreenTimeSettings).distinctUntilChanged()
 
-    val screenTimeAlertedDay: Flow<LocalDate?> = context.dataStore.data
-        .map { prefs -> prefs[Keys.SCREEN_TIME_ALERTED_DAY]?.let(LocalDate::ofEpochDay) }
+    val lastBreakAlert: Flow<LastAlert?> = context.dataStore.data
+        .map { prefs ->
+            prefs[Keys.SCREEN_TIME_ALERTED_DAY]?.let {
+                LastAlert(LocalDate.ofEpochDay(it), prefs[Keys.SCREEN_TIME_ALERTED_TOTAL] ?: 0L)
+            }
+        }
         .distinctUntilChanged()
 
     /** One write, so nothing ever sees the new limit beside the old limit's day. */
-    suspend fun setScreenTimeSettings(settings: ScreenTimeSettings, alertedDay: LocalDate?) {
+    suspend fun setScreenTimeSettings(settings: ScreenTimeSettings, lastAlert: LastAlert?) {
         context.dataStore.edit {
             it[Keys.SCREEN_TIME_ALERT] = settings.enabled
             it[Keys.SCREEN_TIME_LIMIT_MINUTES] = settings.limitMinutes
-            if (alertedDay == null) it.remove(Keys.SCREEN_TIME_ALERTED_DAY) else it[Keys.SCREEN_TIME_ALERTED_DAY] = alertedDay.toEpochDay()
+            it[Keys.SCREEN_TIME_REMIND_MINUTES] = settings.remindAgain.minutes
+            it[Keys.SUGGEST_APPS] = settings.suggestApps
+            writeLastAlert(it, lastAlert)
         }
     }
 
-    suspend fun setScreenTimeAlertedDay(day: LocalDate) {
-        context.dataStore.edit { it[Keys.SCREEN_TIME_ALERTED_DAY] = day.toEpochDay() }
+    suspend fun setLastBreakAlert(lastAlert: LastAlert) {
+        context.dataStore.edit { writeLastAlert(it, lastAlert) }
+    }
+
+    private fun writeLastAlert(prefs: MutablePreferences, lastAlert: LastAlert?) {
+        if (lastAlert == null) {
+            prefs.remove(Keys.SCREEN_TIME_ALERTED_DAY)
+            prefs.remove(Keys.SCREEN_TIME_ALERTED_TOTAL)
+        } else {
+            prefs[Keys.SCREEN_TIME_ALERTED_DAY] = lastAlert.day.toEpochDay()
+            prefs[Keys.SCREEN_TIME_ALERTED_TOTAL] = lastAlert.totalMillis
+        }
+    }
+
+    val suggestedApps: Flow<SuggestedApps> = context.dataStore.data
+        .map { SuggestedApps(it[Keys.SUGGESTED_APPS].orEmpty(), it[Keys.SUGGESTED_DAY]?.let(LocalDate::ofEpochDay)) }
+        .distinctUntilChanged()
+
+    suspend fun addSuggestedApp(packageName: String, day: LocalDate) {
+        context.dataStore.edit {
+            it[Keys.SUGGESTED_APPS] = it[Keys.SUGGESTED_APPS].orEmpty() + packageName
+            it[Keys.SUGGESTED_DAY] = day.toEpochDay()
+        }
+    }
+
+    /** Whether the stone on the Alerts page has already shown that it moves. */
+    val limitHintShown: Flow<Boolean> = context.dataStore.data.map { it[Keys.LIMIT_HINT_SHOWN] ?: false }.distinctUntilChanged()
+
+    suspend fun setLimitHintShown() {
+        context.dataStore.edit { it[Keys.LIMIT_HINT_SHOWN] = true }
     }
 
     val blockState: Flow<BlockState> = context.dataStore.data.map { prefs ->
@@ -638,11 +681,13 @@ private inline fun <reified T> decodeList(raw: String?): List<T> {
     return runCatching { snapshotJson.decodeFromString<List<T>>(raw) }.getOrDefault(emptyList())
 }
 
-/** On at 3 hours until the user says otherwise; a stored limit off the scale is brought onto it. */
+/** Both on, at 2 hours, until the user says otherwise; a stored limit off the scale is brought onto it. */
 internal fun readScreenTimeSettings(prefs: Preferences): ScreenTimeSettings = ScreenTimeSettings(
     enabled = prefs[Keys.SCREEN_TIME_ALERT] ?: true,
     limitMinutes = prefs[Keys.SCREEN_TIME_LIMIT_MINUTES]?.let { ScreenTimeSettings.snap(it / 60f) }
         ?: ScreenTimeSettings.DEFAULT_LIMIT_MINUTES,
+    remindAgain = RemindAgain.of(prefs[Keys.SCREEN_TIME_REMIND_MINUTES]),
+    suggestApps = prefs[Keys.SUGGEST_APPS] ?: true,
 )
 
 internal fun readSnapshot(prefs: Preferences, now: Long): BackupSnapshot = BackupSnapshot(
@@ -660,6 +705,9 @@ internal fun readSnapshot(prefs: Preferences, now: Long): BackupSnapshot = Backu
     uninstallGuard = prefs[Keys.UNINSTALL_GUARD],
     screenTimeAlert = prefs[Keys.SCREEN_TIME_ALERT],
     screenTimeLimitMinutes = prefs[Keys.SCREEN_TIME_LIMIT_MINUTES],
+    screenTimeRemindMinutes = prefs[Keys.SCREEN_TIME_REMIND_MINUTES],
+    suggestApps = prefs[Keys.SUGGEST_APPS],
+    suggestedApps = prefs[Keys.SUGGESTED_APPS]?.toList(),
     tags = readLinkedTags(prefs).map { it.toBackupEntry() },
 )
 
@@ -711,6 +759,13 @@ internal fun applySnapshot(prefs: MutablePreferences, snapshot: BackupSnapshot) 
     if (screenTimeAlert == null) prefs.remove(Keys.SCREEN_TIME_ALERT) else prefs[Keys.SCREEN_TIME_ALERT] = screenTimeAlert
     val screenTimeLimit = snapshot.screenTimeLimitMinutes
     if (screenTimeLimit == null) prefs.remove(Keys.SCREEN_TIME_LIMIT_MINUTES) else prefs[Keys.SCREEN_TIME_LIMIT_MINUTES] = screenTimeLimit
+    val remindMinutes = snapshot.screenTimeRemindMinutes
+    if (remindMinutes == null) prefs.remove(Keys.SCREEN_TIME_REMIND_MINUTES) else prefs[Keys.SCREEN_TIME_REMIND_MINUTES] = remindMinutes
+    val suggestApps = snapshot.suggestApps
+    if (suggestApps == null) prefs.remove(Keys.SUGGEST_APPS) else prefs[Keys.SUGGEST_APPS] = suggestApps
+    // Joined, not replaced: an app asked about on either phone isn't asked about again.
+    val suggestedApps = snapshot.suggestedApps
+    if (suggestedApps != null) prefs[Keys.SUGGESTED_APPS] = prefs[Keys.SUGGESTED_APPS].orEmpty() + suggestedApps
     val local = readLinkedTags(prefs)
     val restored = restoredTags(local, snapshot.tags)
     if (restored.isNotEmpty()) {

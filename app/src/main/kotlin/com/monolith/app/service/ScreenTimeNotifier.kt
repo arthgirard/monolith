@@ -24,15 +24,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The apps worth naming in the alert: the most used first, without the ones barely opened. */
-internal fun topApps(day: ScreenTimeDay): List<AppTime> =
-    day.apps.filter { it.millis >= MIN_APP_MILLIS }.take(MAX_APPS)
-
-private const val MAX_APPS = 3
-private const val MIN_APP_MILLIS = 5 * 60_000L
-
 /**
- * The screen time alert: the day as a line along the horizon, walking up to the stone at the limit,
+ * The break reminder: the day on blocked apps as a line along the horizon, walking up to the stone at the limit,
  * and a question. Monolith is off whenever it comes, so its sky is the day's.
  *
  * Its own channel, so it can be silenced in Android's settings too. High importance is what lets it
@@ -61,7 +54,7 @@ class ScreenTimeNotifier @Inject constructor(
         val opened = scene(R.layout.notification_screen_time, SCENE_STONE_DP, total, fraction, past)
         opened.setTextViewText(R.id.screen_time_caption, localized.getString(R.string.screen_time_caption))
         opened.setTextViewText(R.id.screen_time_ask, ask)
-        fillApps(opened, topApps(day))
+        fillApps(opened, day.topApps())
 
         val contentIntent = PendingIntent.getActivity(
             context,
@@ -89,6 +82,8 @@ class ScreenTimeNotifier @Inject constructor(
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()
+        // Taken down first, or a second reminder would only refresh the one still in the shade.
+        cancel()
         manager.notify(NOTIFICATION_ID, notification)
     }
 

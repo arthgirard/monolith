@@ -18,6 +18,9 @@ interface AppRepository {
     /** The device's current default SMS, dialer, and clock/alarm app packages, where resolvable. */
     suspend fun getEssentialPackages(): Set<String>
 
+    /** Map and navigation apps: hours of these are a drive, not a distraction. */
+    suspend fun getNavigationPackages(): Set<String>
+
     /** The launcher-visible label for [packageName], or the package name itself if unresolvable. */
     suspend fun getAppLabel(packageName: String): String
 

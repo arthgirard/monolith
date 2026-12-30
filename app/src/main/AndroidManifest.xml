@@ -258,6 +258,11 @@
             android:name=".service.ResumeBlockingReceiver"
             android:exported="false" />
 
+        <!-- The answers to a suggested app, from its notification. Never reached from outside the app. -->
+        <receiver
+            android:name=".service.AppSuggestionReceiver"
+            android:exported="false" />
+
         <!--
             Re-arms the schedule alarm after anything that invalidates it. All four actions are
             protected broadcasts, so exporting this doesn't let another app trigger blocking.

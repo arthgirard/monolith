@@ -101,9 +101,11 @@ and Monolith tells you if Android takes a permission back.
 Usage Access, Display over other apps, Accessibility, Notification Access, and permission to send
 notifications.
 
-**Screen time alert.** Once a day, Monolith asks if you'd like a break when your time on the phone
-nears a limit: 3 hours unless you change it, in half hours from 1 to 8, or off, in Settings. It
-reads the day's use through Usage Access, on the phone, and never sends it anywhere. It stays quiet
+**Alerts.** Monolith can ask two things, each with its own switch in Settings. The break reminder
+comes 10 minutes before your daily limit on blocked apps: 2 hours unless you change it, from 30
+minutes to 4 hours, and it can ask again if you keep going. The other suggests an app to block when
+one you haven't blocked takes an hour on 3 days in a week: once per app, and at most one a week. Both
+read your app use through Usage Access, on the phone, and never send it anywhere. They stay quiet
 while Monolith is on.
 
 **Friends and backup.** A small Cloudflare Worker with a D1 database (in `server/`) stores the

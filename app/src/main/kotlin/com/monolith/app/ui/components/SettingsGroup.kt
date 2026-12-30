@@ -110,6 +110,7 @@ fun SettingsRow(
  * A [SettingsRow] whose whole surface toggles a switch; the switch itself only displays.
  * [supporting] is a line under the label for a toggle whose name can't say everything it does.
  * [icon] puts it in the icon column, for a toggle that sits among [SettingsRow]s.
+ * [supportingMinLines] keeps the row's height when [supporting] changes with the setting.
  */
 @Composable
 fun SettingsToggleRow(
@@ -119,6 +120,7 @@ fun SettingsToggleRow(
     enabled: Boolean = true,
     supporting: String? = null,
     icon: ImageVector? = null,
+    supportingMinLines: Int = 1,
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     Row(
@@ -149,6 +151,7 @@ fun SettingsToggleRow(
                     supporting,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                    minLines = supportingMinLines,
                 )
             }
         }

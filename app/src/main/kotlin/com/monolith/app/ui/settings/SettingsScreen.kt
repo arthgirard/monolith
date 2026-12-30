@@ -3,6 +3,7 @@ package com.monolith.app.ui.settings
 import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.widget.TimeSavedWidgetRefresher
 import com.monolith.app.ui.components.glass.GlassAlertDialog
+import com.monolith.app.ui.components.glass.OptionPicker
 import java.time.ZonedDateTime
 import com.monolith.app.util.formatNextFire
 import com.monolith.app.util.appLocale
@@ -14,19 +15,12 @@ import androidx.compose.foundation.layout.height
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -41,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.monolith.app.ui.components.glass.SceneScaffold
 import androidx.compose.ui.platform.LocalContext
@@ -64,7 +57,6 @@ import com.monolith.app.ui.losttag.asksBeforeLostTag
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.ui.update.UpdateUiState
 import com.monolith.app.util.AppLocale
-import com.monolith.app.util.formatLimit
 import kotlinx.coroutines.launch
 
 /**
@@ -81,7 +73,7 @@ fun SettingsScreen(
     onOpenApps: () -> Unit,
     onOpenPeople: () -> Unit,
     onOpenSchedules: () -> Unit,
-    onOpenScreenTime: () -> Unit,
+    onOpenAlerts: () -> Unit,
     onOpenComputers: () -> Unit,
     onOpenLostTag: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -175,11 +167,11 @@ fun SettingsScreen(
             // Never locked: it only ever asks, and closes nothing.
             SettingsRow(
                 icon = MonolithIcons.ScreenTime,
-                label = stringResource(R.string.screen_time_title),
+                label = stringResource(R.string.alerts_title),
                 value = screenTime?.let {
-                    if (it.enabled) formatLimit(it.limitMinutes) else stringResource(R.string.screen_time_off)
+                    stringResource(if (it.enabled || it.suggestApps) R.string.alerts_on else R.string.screen_time_off)
                 },
-                onClick = onOpenScreenTime,
+                onClick = onOpenAlerts,
             )
             SettingsDivider()
             SettingsRow(
@@ -362,54 +354,14 @@ private fun LanguagePicker(
     onSelect: (AppLanguage?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    GlassAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_language)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                LanguageOption(
-                    label = stringResource(R.string.settings_language_system),
-                    selected = selected == null,
-                    onClick = { onSelect(null) },
-                )
-                AppLanguage.entries.forEach { language ->
-                    LanguageOption(
-                        label = language.displayName,
-                        selected = language == selected,
-                        onClick = { onSelect(language) },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
+    OptionPicker(
+        title = stringResource(R.string.settings_language),
+        options = listOf(null) + AppLanguage.entries,
+        selected = selected,
+        label = { it?.displayName ?: stringResource(R.string.settings_language_system) },
+        onSelect = onSelect,
+        onDismiss = onDismiss,
     )
-}
-
-@Composable
-private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            if (selected) MonolithIcons.Selected else MonolithIcons.Unselected,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-        Spacer(Modifier.width(16.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-    }
 }
 
 /** The Activity behind a Compose context, which recreate() needs and LocalContext doesn't promise. */

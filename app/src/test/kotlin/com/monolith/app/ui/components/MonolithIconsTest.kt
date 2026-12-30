@@ -23,7 +23,7 @@ class MonolithIconsTest {
 
     @Test
     fun everyIconIsGroove() {
-        assertEquals(31, MonolithIcons.all.size)
+        assertEquals(32, MonolithIcons.all.size)
         for (icon in MonolithIcons.all) {
             assertEquals(icon.name, 24f, icon.viewportWidth)
             assertEquals(icon.name, 24f, icon.viewportHeight)

@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import com.monolith.app.data.datastore.MonolithPreferences
+import com.monolith.app.domain.model.LastAlert
 import com.monolith.app.domain.model.ScreenTimeSettings
+import com.monolith.app.domain.model.SuggestedApps
 import com.monolith.app.domain.repository.ScreenTimeRepository
 import com.monolith.app.domain.screentime.ScreenTimeAlertRule
 import com.monolith.app.domain.screentime.ScreenTimeDay
@@ -17,6 +19,7 @@ import com.monolith.app.util.PermissionUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,24 +34,49 @@ class ScreenTimeRepositoryImpl @Inject constructor(
 
     override fun observeSettings(): Flow<ScreenTimeSettings> = preferences.screenTimeSettings
 
-    override fun observeAlertedDay(): Flow<LocalDate?> = preferences.screenTimeAlertedDay
+    override fun observeLastAlert(): Flow<LastAlert?> = preferences.lastBreakAlert
 
     override suspend fun saveSettings(settings: ScreenTimeSettings) {
-        val total = today()?.totalMillis ?: 0L
-        val skipToday = ScreenTimeAlertRule.startsTomorrow(settings, total)
-        preferences.setScreenTimeSettings(settings, alertedDay = LocalDate.now().takeIf { skipToday })
+        val total = today()?.only(preferences.blockedPackages.first())?.totalMillis ?: 0L
+        val today = LocalDate.now()
+        val last = preferences.lastBreakAlert.first()?.takeIf { it.day == today }?.totalMillis
+        val lastNow = ScreenTimeAlertRule.afterSaving(preferences.screenTimeSettings.first(), settings, total, last)
+        preferences.setScreenTimeSettings(settings, lastNow?.let { LastAlert(today, it) })
     }
 
-    override suspend fun markAlerted(day: LocalDate) = preferences.setScreenTimeAlertedDay(day)
+    override suspend fun markAlerted(alert: LastAlert) = preferences.setLastBreakAlert(alert)
+
+    override fun observeSuggestedApps(): Flow<SuggestedApps> = preferences.suggestedApps
+
+    override suspend fun markSuggested(packageName: String, day: LocalDate) = preferences.addSuggestedApp(packageName, day)
+
+    override fun observeLimitHintShown(): Flow<Boolean> = preferences.limitHintShown
+
+    override suspend fun markLimitHintShown() = preferences.setLimitHintShown()
 
     override suspend fun today(): ScreenTimeDay? = withContext(Dispatchers.IO) {
-        if (!PermissionUtils.hasUsageAccess(context)) return@withContext null
         val now = System.currentTimeMillis()
-        val dayStart = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val events = runCatching {
-            context.getSystemService(UsageStatsManager::class.java).queryEvents(dayStart - LOOK_BACK_MILLIS, now)
-        }.getOrNull() ?: return@withContext null
-        ScreenTimeMeter.measure(events.read(), dayStart, now, ignoredPackages())
+        val dayStart = startOf(LocalDate.now())
+        val events = events(dayStart, now) ?: return@withContext null
+        ScreenTimeMeter.measure(events, dayStart, now, ignoredPackages())
+    }
+
+    override suspend fun earlierDays(count: Int): List<ScreenTimeDay>? = withContext(Dispatchers.IO) {
+        val today = LocalDate.now()
+        val days = (count downTo 1).map { today.minusDays(it.toLong()) }
+        val events = events(startOf(days.first()), startOf(today)) ?: return@withContext null
+        val ignored = ignoredPackages()
+        days.map { ScreenTimeMeter.measure(events, startOf(it), startOf(it.plusDays(1)), ignored) }
+    }
+
+    private fun startOf(day: LocalDate): Long = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    /** Android's log from a little before [from] to [until], or null without Usage Access. */
+    private fun events(from: Long, until: Long): List<UsageEvent>? {
+        if (!PermissionUtils.hasUsageAccess(context)) return null
+        return runCatching {
+            context.getSystemService(UsageStatsManager::class.java).queryEvents(from - LOOK_BACK_MILLIS, until)
+        }.getOrNull()?.read()
     }
 
     private fun UsageEvents.read(): List<UsageEvent> = buildList {

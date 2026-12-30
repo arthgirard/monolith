@@ -20,7 +20,22 @@ data class UsageEvent(val atMillis: Long, val kind: UsageKind, val packageName: 
 data class AppTime(val packageName: String, val millis: Long)
 
 /** The day so far: the total, and what it went to, the most used app first. */
-data class ScreenTimeDay(val totalMillis: Long = 0L, val apps: List<AppTime> = emptyList())
+data class ScreenTimeDay(val totalMillis: Long = 0L, val apps: List<AppTime> = emptyList()) {
+
+    fun millisOf(packageName: String): Long = apps.firstOrNull { it.packageName == packageName }?.millis ?: 0L
+
+    /** The same day with only [packages] counted. */
+    fun only(packages: Set<String>): ScreenTimeDay = apps.filter { it.packageName in packages }
+        .let { kept -> ScreenTimeDay(kept.sumOf { it.millis }, kept) }
+
+    /** The apps worth naming: the most used first, without the ones barely opened. */
+    fun topApps(): List<AppTime> = apps.filter { it.millis >= MIN_TOP_APP_MILLIS }.take(MAX_TOP_APPS)
+
+    private companion object {
+        const val MAX_TOP_APPS = 3
+        const val MIN_TOP_APP_MILLIS = 5 * 60_000L
+    }
+}
 
 /** Turns Android's log of apps coming and going into the day's screen time. */
 object ScreenTimeMeter {

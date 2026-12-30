@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The day behind the opened screen time alert: horizon 65dp into the 80dp picture. A drawable so it
+    The day behind the opened alerts: horizon 65dp into the 80dp picture. A drawable so it
     fills any width; the stone is its own exact-size image on top.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">

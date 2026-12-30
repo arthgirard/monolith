@@ -28,7 +28,7 @@ Only while at least one computer is linked, the Monolith app sends: whether you'
 
 ## What stays on your phone
 
-The app's screen time alert adds up how long you've used the phone today, from Android's own usage records. That total and the apps behind it are worked out on the phone each time and never leave it. Only whether the alert is on, and its limit, are part of your encrypted backup, if you use one.
+The app's alerts look at how long you've used your apps, from Android's own usage records: today for the break reminder, and the last seven days to suggest an app to block. Those times are worked out on the phone each time and never leave it. Only the alerts' settings, and which apps have already been suggested, are part of your encrypted backup, if you use one.
 
 ## How it is kept
 
