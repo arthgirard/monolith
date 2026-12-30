@@ -9,11 +9,11 @@ html, body { margin: 0; }
 body { width: 320px; min-height: 520px; font: 13px/1.4 Geist, system-ui, sans-serif; }
 main { min-height: 520px; }
 .day { background: #E9EAEE; color: #1B1D23; }
-.night { background: #0F1422; color: #F3EFE6; }
+.night { background: #0F1422; color: #ECECF5; }
 
 header { position: relative; height: 168px; overflow: hidden; }
 #scene, #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.lockup { position: absolute; left: 18px; top: 14px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; letter-spacing: -0.025em; }
+.lockup { position: absolute; left: 18px; top: 14px; display: flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 500; letter-spacing: -0.025em; }
 .night .lockup { opacity: .75; }
 
 /* The state, in one glass panel across the horizon. */
@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .codebox i { width: 6px; }
 .codebox input { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
 .btn { display: flex; width: 100%; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 16px; font-weight: 500; margin-top: 24px; }
-.dark { background: #1B1D23; color: #F3EFE6; }
+.dark { background: #1B1D23; color: #ECECF5; }
 .dark:disabled { opacity: .35; cursor: default; }
 
 /* Nothing closes without host access, so it comes before the lists. */

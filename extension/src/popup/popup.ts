@@ -45,10 +45,10 @@ function drawScene(night: boolean) {
   drawnScene = key;
   pop.className = key;
   sceneEl.replaceChildren(svg(sceneSvg({ sky: key, lit: night, viewBox: "-61.5 2 223 124" })));
-  lockup.replaceChildren(svg(markSvg(ink(), ink(), 12)), h("span", {}, "monolith"));
+  lockup.replaceChildren(svg(markSvg(ink(), 10)), h("span", {}, "monolith"));
 }
 
-const ink = () => (drawnScene === "night" ? "#F3EFE6" : "#1B1D23");
+const ink = () => (drawnScene === "night" ? "#ECECF5" : "#1B1D23");
 
 /** The panel's words: a title and a line, or a label over a big number and a line. */
 function titlePanel(title: string, line: string) {

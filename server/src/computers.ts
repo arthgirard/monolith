@@ -324,10 +324,10 @@ export async function goodbye(req: Request, env: Env, now: number): Promise<Resp
 
 function page(status: number, line: string): Response {
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monolith</title><style>html,body{margin:0;height:100%;background:#0F1422;color:#F3EFE6;font-family:Geist,system-ui,sans-serif}
+<title>Monolith</title><style>html,body{margin:0;height:100%;background:#0F1422;color:#ECECF5;font-family:Geist,system-ui,sans-serif}
 main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:0 24px}
 p{margin:0;font-size:18px;opacity:.8}a{color:#D8D7EE}</style></head><body><main>
-<svg width="40" height="40" viewBox="0 0 46 46"><path fill="#D8D7EE" fill-rule="evenodd" d="M0,0H46V46H0Z M6,6H40V40H6Z M10,10H36V36H10Z M16,16H30V30H16Z"/><rect x="20" y="20" width="6" height="6" fill="#D8D7EE"/></svg>
+<svg width="30" height="40" viewBox="0 0 34 46"><path fill="#D8D7EE" d="M0 0H34V46H26V16H21V46H13V16H8V46H0Z"/></svg>
 <p>${line}</p></main></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 }

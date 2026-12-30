@@ -62,7 +62,7 @@ function leaveIfOpen() {
 
 async function start() {
   document.documentElement.lang = chrome.i18n.getUILanguage();
-  el("lockup").replaceChildren(svg(markSvg("#F3EFE6", "#F3EFE6", 12)), h("span", {}, "monolith"));
+  el("lockup").replaceChildren(svg(markSvg("#ECECF5", 10)), h("span", {}, "monolith"));
   el("sub").textContent = t("blockCanWait");
   el("lockedLabel").textContent = t("blockLockedIn");
   el("heldLabel").textContent = t("blockHeldOff");
