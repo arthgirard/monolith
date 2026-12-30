@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.glass.PlainIconButton
 import com.monolith.app.ui.components.glass.SceneBox
-import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.stone.StoneLightFrame
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
@@ -153,7 +153,7 @@ fun HomeScreen(
     val holdLabel = stringResource(R.string.home_lock_in_cta)
 
     Scaffold(
-        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabPillReservedHeight)) },
+        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabBarReservedHeight)) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -213,7 +213,7 @@ fun HomeScreen(
                 ) {
                     HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
                 }
-                Spacer(Modifier.height(TabPillReservedHeight + 16.dp))
+                Spacer(Modifier.height(TabBarReservedHeight + 16.dp))
             }
         }
     }

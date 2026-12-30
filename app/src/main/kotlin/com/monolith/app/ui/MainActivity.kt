@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val backStack by navController.currentBackStackEntryAsState()
                 val currentTab = MainTab.forRoute(backStack?.destination?.route)
-                // The tab pill floats over the screens; each tab screen leaves room for it.
+                // The tab bar floats over the screens; each tab screen leaves room for it.
                 // The theme's own background under the screens, so no transition shows the window's.
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     MonolithNavHost(

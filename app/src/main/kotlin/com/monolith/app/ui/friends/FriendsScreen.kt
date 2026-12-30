@@ -30,7 +30,7 @@ import com.monolith.app.ui.components.glass.OutlinedPillButton
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassButton
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
-import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
 import com.monolith.app.ui.components.glass.rememberSceneBackdrop
 import com.monolith.app.ui.components.glass.sceneBackdrop
@@ -198,7 +198,7 @@ fun FriendsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabPillReservedHeight)) },
+        snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabBarReservedHeight)) },
     ) { padding ->
         CompositionLocalProvider(LocalSceneBackdrop provides backdrop) {
             Box(
@@ -309,7 +309,7 @@ fun FriendsScreen(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(TabPillReservedHeight))
+                        Spacer(Modifier.height(TabBarReservedHeight))
                     }
                 }
                 val eased by rememberEasedPullOffset(pull)

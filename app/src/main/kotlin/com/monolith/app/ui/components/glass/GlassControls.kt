@@ -35,10 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.theme.OffPalette
+import com.monolith.app.ui.theme.TabBarItemShape
+import com.monolith.app.ui.theme.TabBarShape
 import com.monolith.app.ui.theme.mono
 
-/** Room a tab screen leaves at the bottom for the floating tab pill and its margin. */
-val TabPillReservedHeight = 72.dp
+/** Room a tab screen leaves at the bottom for the floating tab bar and its margin. */
+val TabBarReservedHeight = 72.dp
 
 private val SegmentShape = RoundedCornerShape(8.dp)
 
@@ -213,17 +215,17 @@ fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit,
 }
 
 /**
- * A row of words on a floating glass pill, the chosen one on the selected fill. The tab bar.
+ * A row of words on a floating glass bar, the chosen one on the selected fill. The tab bar.
  */
 @Composable
-fun <T> GlassTabPill(
+fun <T> GlassTabBar(
     items: List<T>,
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassSurface(modifier = modifier, shape = CircleShape) {
+    GlassSurface(modifier = modifier, shape = TabBarShape) {
         Row(
             modifier = Modifier
                 .padding(4.dp)
@@ -235,8 +237,8 @@ fun <T> GlassTabPill(
                 Box(
                     modifier = Modifier
                         .heightIn(min = 40.dp)
-                        .clip(CircleShape)
-                        .selectedFill(isSelected, CircleShape)
+                        .clip(TabBarItemShape)
+                        .selectedFill(isSelected, TabBarItemShape)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(item) })
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,

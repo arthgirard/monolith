@@ -19,7 +19,7 @@ import com.monolith.app.ui.components.HairlineAlpha
 import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
-import com.monolith.app.ui.components.glass.TabPillReservedHeight
+import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
 import com.monolith.app.ui.components.glass.rememberSceneBackdrop
 import com.monolith.app.ui.components.glass.sceneBackdrop
@@ -203,7 +203,7 @@ fun TimeSavedScreen(
                         }
                     }
                 }
-                Spacer(Modifier.height(TabPillReservedHeight))
+                Spacer(Modifier.height(TabBarReservedHeight))
             }
         }
     }
