@@ -3,6 +3,7 @@ package com.monolith.app.ui.components
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
 import androidx.compose.ui.graphics.vector.VectorPath
@@ -50,5 +51,21 @@ class MonolithIconsTest {
     @Test
     fun namesAreUnique() {
         assertEquals(MonolithIcons.all.size, MonolithIcons.all.map(ImageVector::name).toSet().size)
+    }
+
+    @Test
+    fun settingsGearHasFlatTeeth() {
+        // A tooth that ends in a point reads as a sun's ray: each side's edge must be a flat run.
+        val points = paths(MonolithIcons.Settings.root).single().pathData.mapNotNull {
+            when (it) {
+                is PathNode.MoveTo -> it.x to it.y
+                is PathNode.LineTo -> it.x to it.y
+                else -> null
+            }
+        }
+        assertEquals(2, points.count { it.second == points.minOf { p -> p.second } })
+        assertEquals(2, points.count { it.second == points.maxOf { p -> p.second } })
+        assertEquals(2, points.count { it.first == points.minOf { p -> p.first } })
+        assertEquals(2, points.count { it.first == points.maxOf { p -> p.first } })
     }
 }

@@ -17,7 +17,20 @@ import androidx.compose.ui.unit.dp
  * included. Directional ones mirror in right-to-left layouts, as the AutoMirrored icons did.
  */
 object MonolithIcons {
-    val Settings by groove("Settings", P("M12 2L15 5H19V9L22 12L19 15V19H15L12 22L9 19H5V15L2 12L5 9V5H9Z"), R(9, 9, 6, 6))
+    /**
+     * A cog: eight flat teeth, their sides on the grid's own eight directions, round a square hub.
+     * Flat, because teeth that come to a point read as a sun.
+     */
+    val Settings by groove(
+        "Settings",
+        P(
+            "M10 5.4L10 2L14 2L14 5.4L15.25 5.92L17.66 3.51L20.49 6.34L18.08 8.75" +
+                "L18.6 10L22 10L22 14L18.6 14L18.08 15.25L20.49 17.66L17.66 20.49L15.25 18.08" +
+                "L14 18.6L14 22L10 22L10 18.6L8.75 18.08L6.34 20.49L3.51 17.66L5.92 15.25" +
+                "L5.4 14L2 14L2 10L5.4 10L5.92 8.75L3.51 6.34L6.34 3.51L8.75 5.92Z",
+        ),
+        R(10, 10, 4, 4),
+    )
     val Tune by groove("Tune", P("M3 8H12M20 8H21M3 16H5M13 16H21"), R(13, 5, 6, 6), R(6, 13, 6, 6))
     val Apps by groove("Apps", R(4, 4, 6, 6), R(14, 4, 6, 6), R(4, 14, 6, 6), R(14, 14, 6, 6))
     val People by groove("People", R(4, 5, 5, 5), R(15, 5, 5, 5), P("M3 20V14H10V20M14 20V14H21V20"))

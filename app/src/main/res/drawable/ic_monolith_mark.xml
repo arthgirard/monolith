@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nested squares: two rings and the core, the monolith's mark.
-     The rings are filled squares, not strokes, so their corners stay square in every renderer. -->
+<!-- Cut, the monolith's mark: a slab with two grooves from its foot. 18 of the box's 24 tall. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="68"
-    android:viewportHeight="68">
-    <group android:translateX="4"
-        android:translateY="4">
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:scaleX="0.3913"
+        android:scaleY="0.3913"
+        android:translateX="5.348"
+        android:translateY="3">
         <path
             android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M7,7 H53 V53 H7 Z M13,13 H47 V47 H13 Z M17,17 H43 V43 H17 Z M23,23 H37 V37 H23 Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M27,27 H33 V33 H27 Z" />
+            android:pathData="M0,0 H34 V46 H26 V16 H21 V46 H13 V16 H8 V46 H0 Z" />
     </group>
 </vector>

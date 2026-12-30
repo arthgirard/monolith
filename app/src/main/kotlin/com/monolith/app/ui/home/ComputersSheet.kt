@@ -103,9 +103,9 @@ private fun Mark(lit: Boolean) {
                     center = Offset(size.width / 2, size.height / 2),
                 )
             }
-            MonolithMark(color = MidnightPalette.light, coreColor = MidnightPalette.core, size = 20.dp)
+            MonolithMark(color = MidnightPalette.light, height = 20.dp)
         } else {
-            MonolithMark(color = DarkMark, size = 20.dp)
+            MonolithMark(color = DarkMark, height = 20.dp)
         }
     }
 }
