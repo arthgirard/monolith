@@ -8,6 +8,7 @@ import com.monolith.app.domain.model.Identity
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.ShareSettings
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -36,8 +37,13 @@ interface LeaderboardRepository {
     suspend fun restore(recoveryCode: String): LeaderboardResult<Unit>
     suspend fun refreshGroups(): LeaderboardResult<Unit>
 
-    /** Null leaves a field alone; an empty [name] clears it. */
-    suspend fun updateGroup(groupId: String, share: ShareSettings? = null, name: String? = null): LeaderboardResult<Unit>
+    /** Null leaves a field alone; an empty [name] clears it. [color] is this member's own stone there. */
+    suspend fun updateGroup(
+        groupId: String,
+        share: ShareSettings? = null,
+        name: String? = null,
+        color: StoneColor? = null,
+    ): LeaderboardResult<Unit>
     suspend fun leaveGroup(groupId: String): LeaderboardResult<Unit>
     suspend fun sync(
         days: List<DayAggregate>,

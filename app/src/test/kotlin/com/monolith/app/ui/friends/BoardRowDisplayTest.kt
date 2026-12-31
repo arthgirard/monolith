@@ -2,6 +2,8 @@ package com.monolith.app.ui.friends
 
 import com.monolith.app.domain.model.BoardRow
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
+import com.monolith.app.ui.components.stone.StoneLightFrame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
@@ -152,5 +154,23 @@ class BoardRowDisplayTest {
     fun `my key does not collide with a member named me`() {
         assertEquals(memberKey(hidden.copy(isMe = true, name = "Alex")), memberKey(hidden.copy(isMe = true, name = "Alex")))
         assertFalse(memberKey(hidden.copy(isMe = true, name = "Alex")) == memberKey(hidden.copy(name = "me")))
+    }
+
+    @Test
+    fun `picking a colour changes only this member's stone`() {
+        val rows = listOf(hidden.copy(isMe = true), hidden.copy(name = "Sam", color = StoneColor.MINT))
+        assertEquals(listOf(StoneColor.VIOLET, StoneColor.MINT), rows.withMyColor(StoneColor.VIOLET).map { it.color })
+    }
+
+    @Test
+    fun `only this member's dark stone lights for the preview`() {
+        val me = hidden.copy(isMe = true)
+        assertEquals(StoneLightFrame.Dark, memberLight(me, preview = 0f))
+        assertEquals(StoneLightFrame.Lit, memberLight(me, preview = 1f))
+        assertEquals(StoneLightFrame.Dark, memberLight(hidden, preview = 1f))
+        assertEquals(StoneLightFrame.Lit, memberLight(hidden.copy(active = true), preview = 0f))
+        val climbing = memberLight(me, preview = 0.4f)
+        assertEquals(0.5f, climbing.climb, 0.001f)
+        assertEquals(0f, climbing.core, 0.001f)
     }
 }

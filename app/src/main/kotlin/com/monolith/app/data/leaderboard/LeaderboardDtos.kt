@@ -8,6 +8,7 @@ import com.monolith.app.domain.model.GroupInfo
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.ShareSettings
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -52,8 +53,8 @@ data class GroupDto(
 @Serializable data class MeResponse(val displayName: String, val groups: List<GroupDto>, val backupAt: Long? = null)
 @Serializable data class UpdateMeRequest(val displayName: String)
 
-/** An empty [name] clears the group's name. */
-@Serializable data class UpdateGroupRequest(val share: ShareDto? = null, val name: String? = null)
+/** An empty [name] clears the group's name. [color] is this member's own stone in the group. */
+@Serializable data class UpdateGroupRequest(val share: ShareDto? = null, val name: String? = null, val color: String? = null)
 @Serializable data class SyncDayDto(val date: String, val savedMs: Long? = null, val bypassCount: Int? = null, val unlockCount: Int? = null)
 /** [active] is always sent, off included: no share setting hides it, and absent reads as an older app. */
 @OptIn(ExperimentalSerializationApi::class)
@@ -80,6 +81,7 @@ data class BoardRowDto(
     val lastSyncAt: Long? = null,
     val apps: List<SharedAppDto>? = null,
     val active: Boolean = false,
+    val color: String? = null,
 )
 
 @Serializable data class BoardResponse(val rows: List<BoardRowDto>)
@@ -139,6 +141,7 @@ fun BoardRowDto.toDomain() = BoardRow(
     lastSyncAt = lastSyncAt,
     blockedApps = apps?.map(SharedAppDto::toDomain),
     active = active,
+    color = StoneColor.of(color),
 )
 
 /** The upload body, with every signal [share] hides left out before it reaches the network. */

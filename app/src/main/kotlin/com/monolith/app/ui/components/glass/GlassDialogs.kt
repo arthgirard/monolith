@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.LocalContentColor
 import com.monolith.app.ui.theme.GlassSheetShape
@@ -75,12 +77,16 @@ fun GlassAlertDialog(
  * A bottom sheet on glass: its window blurs the screen behind it where the phone allows (else
  * the stronger fallback tint), the sheet shape, no tonal lift. Opens all the way: the app's sheets
  * are short, and a half-open one hid its last rows (and "Leave group") behind a drag.
+ *
+ * [clearBehind] leaves the screen above it sharp and undimmed, for a sheet that changes something
+ * up there while it is open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassBottomSheet(
     onDismissRequest: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    clearBehind: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val lockedIn = isLockedInTheme()
@@ -94,8 +100,10 @@ fun GlassBottomSheet(
         containerColor = style.tint,
         contentColor = MaterialTheme.colorScheme.onBackground,
         tonalElevation = 0.dp,
+        // Still there when transparent: a tap above the sheet closes it.
+        scrimColor = if (clearBehind) Color.Transparent else BottomSheetDefaults.ScrimColor,
     ) {
-        blurred = rememberWindowBlurBehind()
+        if (!clearBehind) blurred = rememberWindowBlurBehind()
         CompositionLocalProvider(LocalSceneBackdrop provides null) {
             Column(content = content)
         }

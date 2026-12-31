@@ -8,6 +8,7 @@ import com.monolith.app.domain.model.Identity
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.ShareSettings
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
 import com.monolith.app.domain.repository.LeaderboardRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ class FakeLeaderboardRepository(identity: Identity? = null) : LeaderboardReposit
     var restoreResult: LeaderboardResult<Unit> = LeaderboardResult.Ok(Unit)
 
     val removedNotice = MutableStateFlow(false)
+    var boardRows: List<BoardRow> = emptyList()
 
     override fun observeIdentity(): Flow<Identity?> = identity
     override fun observeSelectedGroupId(): Flow<String?> = selectedGroupId
@@ -44,7 +46,15 @@ class FakeLeaderboardRepository(identity: Identity? = null) : LeaderboardReposit
         return restoreResult
     }
     override suspend fun refreshGroups() = LeaderboardResult.Ok(Unit)
-    override suspend fun updateGroup(groupId: String, share: ShareSettings?, name: String?) = LeaderboardResult.Ok(Unit)
+    val savedColors = mutableListOf<Pair<String, StoneColor>>()
+
+    /** What a colour save answers, once it does: a test can hold it to act meanwhile. */
+    var onColor: suspend () -> LeaderboardResult<Unit> = { LeaderboardResult.Ok(Unit) }
+    override suspend fun updateGroup(groupId: String, share: ShareSettings?, name: String?, color: StoneColor?): LeaderboardResult<Unit> {
+        if (color == null) return LeaderboardResult.Ok(Unit)
+        savedColors += groupId to color
+        return onColor()
+    }
     override suspend fun leaveGroup(groupId: String) = LeaderboardResult.Ok(Unit)
     override suspend fun sync(
         days: List<DayAggregate>,
@@ -60,5 +70,5 @@ class FakeLeaderboardRepository(identity: Identity? = null) : LeaderboardReposit
         return syncResult
     }
     override suspend fun board(groupId: String, window: BoardWindow, today: LocalDate): LeaderboardResult<List<BoardRow>> =
-        LeaderboardResult.Ok(emptyList())
+        LeaderboardResult.Ok(boardRows)
 }

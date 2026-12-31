@@ -56,6 +56,9 @@ object MonolithIcons {
     /** A life ring, by the grooves' rules: an octagon round a square, held by four bands. */
     val LifeRing by groove("LifeRing", P("M8 3H16L21 8V16L16 21H8L3 16V8Z"), R(9, 9, 6, 6), P("M9 9L5.5 5.5M15 9L18.5 5.5M9 15L5.5 18.5M15 15L18.5 18.5"))
 
+    /** A stone on the ground, for its colour. */
+    val Stone by groove("Stone", P("M8 20V3H16V20M12 8V20M3 20H21"))
+
     /** No tag linked: two halves of a link, apart, struck through. */
     val Unlink by groove("Unlink", P("M9 7H3V17H9M15 7H21V17H15M4 4L20 20"))
 
@@ -80,7 +83,7 @@ object MonolithIcons {
     val all: List<ImageVector>
         get() = listOf(
             Settings, Tune, Apps, People, Person, Schedule, ScreenTime, Lock, Unlock, Tag, Computer, Backup, Key,
-            Restore, Language, Update, Shield, Unlink, Add, Share, Copy, Edit, Delete, Check,
+            Restore, Language, Update, Shield, Stone, Unlink, Add, Share, Copy, Edit, Delete, Check,
             Selected, Unselected, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Back, Forward,
         )
 }

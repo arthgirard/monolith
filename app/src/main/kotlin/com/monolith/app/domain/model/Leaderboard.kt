@@ -46,6 +46,28 @@ fun isValidDisplayName(name: String): Boolean = name.trim().length in 1..DISPLAY
 /** What a group is called on screen; [isCode] while it is still just its invite code. */
 data class GroupLabel(val text: String, val isCode: Boolean)
 
+/**
+ * The colours a member can give their stone on a group's horizon, in picker order. [apiName] is
+ * what the server stores; how each looks is the UI's.
+ */
+enum class StoneColor(val apiName: String) {
+    PEARL("pearl"),
+    SKY("sky"),
+    COBALT("cobalt"),
+    VIOLET("violet"),
+    ORCHID("orchid"),
+    PINK("pink"),
+    CORAL("coral"),
+    AMBER("amber"),
+    LIME("lime"),
+    MINT("mint");
+
+    companion object {
+        /** Pearl for a member who never picked, and for a colour from a newer app. */
+        fun of(apiName: String?): StoneColor = entries.find { it.apiName == apiName } ?: PEARL
+    }
+}
+
 enum class BoardWindow(val apiName: String) { DAY("day"), WEEK("week"), MONTH("month") }
 
 /**
@@ -66,6 +88,8 @@ data class BoardRow(
     val blockedApps: List<SharedApp>? = null,
     /** Monolith is on for this member. Every group sees it, whatever they share. */
     val active: Boolean = false,
+    /** The colour they picked for their stone in this group. */
+    val color: StoneColor = StoneColor.PEARL,
 )
 
 /** One local day as uploaded to the leaderboard. */

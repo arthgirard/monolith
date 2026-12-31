@@ -54,6 +54,8 @@ fun SettingsRow(
     locked: Boolean = false,
     /** A line under the label, for a destination whose name needs a word of context. */
     supporting: String? = null,
+    /** Shown before the arrow, for a value that is seen rather than read, like a colour. */
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     Row(
@@ -95,6 +97,10 @@ fun SettingsRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                 maxLines = 1,
             )
+            Spacer(Modifier.width(8.dp))
+        }
+        if (trailing != null) {
+            trailing()
             Spacer(Modifier.width(8.dp))
         }
         Icon(

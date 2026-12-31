@@ -6,6 +6,7 @@ import com.monolith.app.domain.model.GroupInfo
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.ShareSettings
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -148,5 +149,19 @@ class LeaderboardDtosTest {
             """{"share":{"saved":true,"streak":true,"pauses":true,"apps":false}}""",
             LeaderboardJson.encodeToString(CreateGroupRequest(share = ShareDto(true, true, true))),
         )
+    }
+
+    @Test
+    fun `a stone's colour is read by name, and an absent or unknown one is Pearl`() {
+        val rows = LeaderboardJson.decodeFromString<BoardResponse>(
+            """{"rows":[{"name":"A","isMe":true,"color":"violet"},{"name":"B","isMe":false},{"name":"C","isMe":false,"color":"plaid"}]}""",
+        ).rows.map { it.toDomain().color }
+
+        assertEquals(listOf(StoneColor.VIOLET, StoneColor.PEARL, StoneColor.PEARL), rows)
+    }
+
+    @Test
+    fun `saving a colour sends nothing else`() {
+        assertEquals("""{"color":"mint"}""", LeaderboardJson.encodeToString(UpdateGroupRequest(color = StoneColor.MINT.apiName)))
     }
 }

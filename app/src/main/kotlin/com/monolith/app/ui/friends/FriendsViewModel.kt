@@ -11,6 +11,7 @@ import com.monolith.app.domain.model.Identity
 import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.ShareSettings
+import com.monolith.app.domain.model.StoneColor
 import com.monolith.app.domain.repository.LeaderboardRepository
 import com.monolith.app.service.LeaderboardSyncer
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -56,7 +57,7 @@ enum class FriendsMessage(@StringRes val text: Int) {
 
 enum class BoardStatus { LOADING, READY, OFFLINE, FAILED }
 
-enum class FriendsSheet { SETTINGS, ADD }
+enum class FriendsSheet { SETTINGS, ADD, COLOR }
 
 data class FriendsUiState(
     val loaded: Boolean = false,
@@ -67,7 +68,10 @@ data class FriendsUiState(
     val selectedGroupId: String? = null,
     val sheet: FriendsSheet? = null,
     val window: BoardWindow = BoardWindow.WEEK,
+    /** As the server last sent them; the screen shows [board]. */
     val rows: List<BoardRow> = emptyList(),
+    /** A colour picked but not saved yet. */
+    val pickedColor: StoneColor? = null,
     val boardStatus: BoardStatus = BoardStatus.LOADING,
     val busy: Boolean = false,
     val message: FriendsMessage? = null,
@@ -78,6 +82,12 @@ data class FriendsUiState(
     val expanded: String? = null,
 ) {
     val groups: List<GroupInfo> get() = identity?.groups.orEmpty()
+
+    /** [rows], with this member's stone already in the colour they just picked. */
+    val board: List<BoardRow> get() = pickedColor?.let { rows.withMyColor(it) } ?: rows
+
+    /** This member's own colour here, or null while the board hasn't loaded. */
+    val myColor: StoneColor? get() = board.find { it.isMe }?.color
     val selectedGroup: GroupInfo? get() = groups.find { it.id == selectedGroupId }
 }
 
@@ -91,6 +101,7 @@ class FriendsViewModel @Inject constructor(
     val uiState: StateFlow<FriendsUiState> = state.asStateFlow()
 
     private var boardJob: Job? = null
+    private var colorJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -108,16 +119,20 @@ class FriendsViewModel @Inject constructor(
                 val moved = selected != groupId
                 token = identity?.token
                 groupId = selected
-                if (switched) boardJob?.cancel()
+                if (switched) {
+                    boardJob?.cancel()
+                    colorJob?.cancel()
+                }
                 state.update {
                     it.copy(
                         loaded = true,
                         identity = identity,
                         selectedGroupId = selected,
-                        // The settings sheet edits the selected group: if the selection moved under
-                        // it (a not_member drop fell back to another group), close it, don't retarget.
-                        sheet = if (selected == null || (moved && it.sheet == FriendsSheet.SETTINGS)) null else it.sheet,
+                        // These sheets edit the selected group: if the selection moved under them
+                        // (a not_member drop fell back to another group), close, don't retarget.
+                        sheet = if (selected == null || (moved && it.sheet != FriendsSheet.ADD)) null else it.sheet,
                         rows = if (switched) emptyList() else it.rows,
+                        pickedColor = if (switched) null else it.pickedColor,
                         expanded = if (switched) null else it.expanded,
                         boardStatus = if (switched) BoardStatus.LOADING else it.boardStatus,
                         message = if (appeared && it.message == FriendsMessage.REMOVED) null else it.message,
@@ -237,6 +252,45 @@ class FriendsViewModel @Inject constructor(
     }) {
         val groupId = state.value.selectedGroupId ?: return@submit LeaderboardResult.Ok(Unit)
         repository.updateGroup(groupId, share = share)
+    }
+
+    /**
+     * Shows [color] on this member's stone at once and saves it. Saves go one at a time: colours
+     * tried while one is on its way wait, and only the last of them is sent.
+     */
+    fun pickColor(color: StoneColor) {
+        val groupId = state.value.selectedGroupId ?: return
+        if (state.value.myColor == color) return
+        state.update { it.copy(pickedColor = color, message = null) }
+        if (colorJob?.isActive == true) return
+        colorJob = viewModelScope.launch {
+            var saved: StoneColor? = null
+            while (true) {
+                val next = state.value.pickedColor ?: return@launch
+                if (next == saved) break
+                val result = try {
+                    repository.updateGroup(groupId, color = next)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    LeaderboardResult.Err(LeaderboardError.SERVER)
+                }
+                when (result) {
+                    is LeaderboardResult.Ok -> {
+                        saved = next
+                        state.update { it.copy(rows = it.rows.withMyColor(next)) }
+                    }
+                    is LeaderboardResult.Err -> {
+                        // Back to the last colour the server took.
+                        state.update { it.copy(pickedColor = null, message = FriendsMessage.of(result.error)) }
+                        return@launch
+                    }
+                }
+            }
+            state.update { it.copy(pickedColor = null) }
+            // Replaces a board fetch that left before the save and would bring the old colour back.
+            refresh()
+        }
     }
 
     fun leaveSelectedGroup() {

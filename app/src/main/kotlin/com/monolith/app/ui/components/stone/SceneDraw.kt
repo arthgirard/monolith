@@ -133,17 +133,25 @@ class StonePathCache {
 
 /**
  * The stone filling [slab]: the slab's face, the carving, the light as far as it has climbed and
- * the core at [breath] brightness, with the horizon light lying at its foot.
+ * the core at [breath] brightness, with the horizon light lying at its foot. [color] and [core]
+ * are the light's: Pearl round a white core, unless it is a friend's stone in their own colour.
  */
-fun DrawScope.drawStoneAt(slab: Rect, light: StoneLightFrame, breath: Float, cache: StonePathCache) {
+fun DrawScope.drawStoneAt(
+    slab: Rect,
+    light: StoneLightFrame,
+    breath: Float,
+    cache: StonePathCache,
+    color: Color = MidnightPalette.light,
+    core: Color = MidnightPalette.core,
+) {
     val paths = cache.forSize(slab.size)
     val g = SlabTransform(slab.size)
     translate(slab.left, slab.top) {
-        drawHorizonLight(g, light)
+        drawHorizonLight(g, light, color)
         clipRect(0f, 0f, slab.width, slab.height) {
             drawRect(lerp(OffPalette.slab, MidnightPalette.slab, light.climb), Offset.Zero, slab.size)
             drawCarving(paths.spiral, paths.core, paths.grooveFill, paths.groovePx, light.climb)
-            drawLight(g, light, breath)
+            drawLight(g, light, breath, color, core)
         }
     }
 }
@@ -162,7 +170,7 @@ private fun strokeOutline(path: Path, width: Float): Path {
 }
 
 /** A wide, soft glow lying on the horizon at the slab's foot. */
-private fun DrawScope.drawHorizonLight(g: SlabTransform, light: StoneLightFrame) {
+private fun DrawScope.drawHorizonLight(g: SlabTransform, light: StoneLightFrame, color: Color) {
     val amount = maxOf(light.climb, light.core)
     if (amount <= 0f) return
     val center = g.at(StonePoint(50f, StoneGeometry.horizonY))
@@ -170,8 +178,8 @@ private fun DrawScope.drawHorizonLight(g: SlabTransform, light: StoneLightFrame)
     scale(scaleX = 1f, scaleY = 5f / 70f, pivot = center) {
         drawCircle(
             brush = Brush.radialGradient(
-                0f to MidnightPalette.light.copy(alpha = 0.5f * amount),
-                0.55f to MidnightPalette.light.copy(alpha = 0.16f * amount),
+                0f to color.copy(alpha = 0.5f * amount),
+                0.55f to color.copy(alpha = 0.16f * amount),
                 1f to Color.Transparent,
                 center = center,
                 radius = rx,
@@ -205,16 +213,16 @@ private fun DrawScope.drawCarving(spiral: Path, core: Path, grooveFill: Path, gr
     }
 }
 
-/** Pearl light in the grooves as far as it has climbed, and the white core. */
-private fun DrawScope.drawLight(g: SlabTransform, light: StoneLightFrame, breath: Float) {
+/** Light in the grooves as far as it has climbed, and the core. */
+private fun DrawScope.drawLight(g: SlabTransform, light: StoneLightFrame, breath: Float, color: Color, coreColor: Color) {
     if (light.climb > 0f) {
         val lit = g.path(StoneGeometry.spiralUpTo(light.climb), close = false)
         val px = StoneGeometry.lightStroke * g.scale
         // Under the light, its bloom: see StoneGeometry.bloom.
         for (stroke in StoneGeometry.bloom) {
-            drawPath(lit, MidnightPalette.light, alpha = stroke.alpha, style = Stroke(stroke.width * g.scale, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+            drawPath(lit, color, alpha = stroke.alpha, style = Stroke(stroke.width * g.scale, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
         }
-        drawPath(lit, MidnightPalette.light, style = Stroke(px, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+        drawPath(lit, color, style = Stroke(px, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
     }
     val coreAlpha = light.core * breath
     if (coreAlpha <= 0f) return
@@ -226,7 +234,7 @@ private fun DrawScope.drawLight(g: SlabTransform, light: StoneLightFrame, breath
     val glow = 7f * g.scale
     drawCircle(
         brush = Brush.radialGradient(
-            0f to MidnightPalette.core.copy(alpha = 0.45f * coreAlpha),
+            0f to coreColor.copy(alpha = 0.45f * coreAlpha),
             1f to Color.Transparent,
             center = center,
             radius = glow,
@@ -234,5 +242,5 @@ private fun DrawScope.drawLight(g: SlabTransform, light: StoneLightFrame, breath
         radius = glow,
         center = center,
     )
-    drawRect(MidnightPalette.core, tl, Size(br.x - tl.x, br.y - tl.y), alpha = coreAlpha)
+    drawRect(coreColor, tl, Size(br.x - tl.x, br.y - tl.y), alpha = coreAlpha)
 }

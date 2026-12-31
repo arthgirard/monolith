@@ -24,6 +24,7 @@ import com.monolith.app.domain.model.LeaderboardError
 import com.monolith.app.domain.model.LeaderboardResult
 import com.monolith.app.domain.model.ShareSettings
 import com.monolith.app.domain.model.SharedApp
+import com.monolith.app.domain.model.StoneColor
 import com.monolith.app.domain.model.andThen
 import com.monolith.app.domain.model.map
 import com.monolith.app.domain.repository.LeaderboardRepository
@@ -106,9 +107,14 @@ class LeaderboardRepositoryImpl @Inject constructor(
         api.me(identity.token).andThen { me -> cacheGroups(identity.token, me.groups.map(GroupDto::toDomain)) }
     }
 
-    override suspend fun updateGroup(groupId: String, share: ShareSettings?, name: String?): LeaderboardResult<Unit> =
+    override suspend fun updateGroup(
+        groupId: String,
+        share: ShareSettings?,
+        name: String?,
+        color: StoneColor?,
+    ): LeaderboardResult<Unit> =
         authed { identity ->
-            api.updateGroup(identity.token, groupId, UpdateGroupRequest(share?.toDto(), name?.trim()))
+            api.updateGroup(identity.token, groupId, UpdateGroupRequest(share?.toDto(), name?.trim(), color?.apiName))
                 .andThen { response ->
                     val updated = response.group.toDomain()
                     val groups = store.identity.first()?.groups ?: return@andThen

@@ -7,6 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
@@ -182,16 +185,21 @@ fun FriendsScreen(
     var sceneOrigin by remember { mutableStateOf(Offset.Zero) }
     val lockedIn = isLockedInTheme()
     val night by animateFloatAsState(if (lockedIn) 1f else 0f, label = "night")
-    val glow = MaterialTheme.colorScheme.tertiary
     val stoneCache = remember { StonePathCache() }
-    val rows = uiState.rows
+    val rows = uiState.board
+    val pickingColor = uiState.sheet == FriendsSheet.COLOR
+    val colorPreview by animateFloatAsState(
+        targetValue = if (pickingColor) 1f else 0f,
+        animationSpec = tween(if (rememberAnimationsEnabled()) ColorPreviewMillis else 0),
+        label = "colorPreview",
+    )
     val backdrop = rememberSceneBackdrop {
         val horizon = if (horizonInWindow.isNaN()) DefaultHorizon.toPx() else horizonInWindow - sceneOrigin.y
         drawSceneSky(horizon, night)
         if (group != null) {
             rows.forEachIndexed { index, row ->
                 val slot = stoneSlots[index]?.translate(-sceneOrigin) ?: return@forEachIndexed
-                drawMemberStone(slot, row.active, glow, stoneCache)
+                drawMemberStone(slot, memberLight(row, colorPreview), row.color.light, stoneCache)
             }
         }
     }
@@ -232,6 +240,15 @@ fun FriendsScreen(
                     }
 
                     val circleScroll = rememberScrollState()
+                    val colorLabel = stringResource(R.string.friends_color)
+                    val slotWidth = with(LocalDensity.current) { SlotWidth.roundToPx() }
+                    LaunchedEffect(pickingColor) {
+                        // In a big group your own stone may be off to the side: bring it into view.
+                        val mine = rows.indexOfFirst { it.isMe }
+                        if (pickingColor && mine >= 0) {
+                            circleScroll.animateScrollTo(slotWidth * mine - (circleScroll.viewportSize - slotWidth) / 2)
+                        }
+                    }
                     if (group != null && rows.isNotEmpty()) {
                         // The circle: one slot per member, in board order; the scene draws a stone in each.
                         CircleRow(
@@ -241,10 +258,24 @@ fun FriendsScreen(
                                 .padding(top = 12.dp)
                                 .onGloballyPositioned { horizonInWindow = it.rectInWindow().bottom },
                         ) { index ->
+                            // Your own stone opens its colour. No ripple: the stone isn't a button,
+                            // and a grey box flashing over the sky would say it is.
+                            val mine = if (rows[index].isMe) {
+                                Modifier
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        role = Role.Button,
+                                    ) { viewModel.openSheet(FriendsSheet.COLOR) }
+                                    .semantics { contentDescription = colorLabel }
+                            } else {
+                                Modifier
+                            }
                             Box(
                                 Modifier
                                     .size(SlotWidth, CircleHeight)
-                                    .onGloballyPositioned { stoneSlots[index] = it.rectInWindow() },
+                                    .onGloballyPositioned { stoneSlots[index] = it.rectInWindow() }
+                                    .then(mine),
                             )
                         }
                     } else {
@@ -348,6 +379,14 @@ fun FriendsScreen(
             onJoin = { code -> viewModel.join(code, ShareAll) },
             onDismiss = viewModel::closeSheet,
         )
+        FriendsSheet.COLOR -> uiState.myColor?.let { color ->
+            StoneColorSheet(
+                selected = color,
+                message = uiState.message,
+                onPick = viewModel::pickColor,
+                onDismiss = viewModel::closeSheet,
+            )
+        }
         null -> Unit
     }
 }
@@ -538,6 +577,15 @@ private fun BoardContent(
     // The group's actions, under the board. Adding another group lives in the group menu.
     val context = LocalContext.current
     SettingsGroup {
+        uiState.myColor?.let { color ->
+            SettingsRow(
+                MonolithIcons.Stone,
+                stringResource(R.string.friends_color),
+                { viewModel.openSheet(FriendsSheet.COLOR) },
+                trailing = { StoneSwatch(color, 20.dp) },
+            )
+            SettingsDivider()
+        }
         SettingsRow(MonolithIcons.Share, stringResource(R.string.friends_invite_share), { shareInvite(context, group.inviteCode) })
         SettingsDivider()
         SettingsRow(MonolithIcons.Tune, stringResource(R.string.friends_group_settings), { viewModel.openSheet(FriendsSheet.SETTINGS) })
@@ -752,6 +800,8 @@ private val GroundInset = 24.dp
 /** Where the horizon sits before anything is measured. */
 private val DefaultHorizon = 160.dp
 private val MemberStoneHeight = 64.dp
+/** Your own dark stone lighting up while you pick its colour, and going out after. */
+private const val ColorPreviewMillis = 500
 
 /**
  * [count] slots spread across the screen's width, scrolling sideways with [scroll] once they no
@@ -792,23 +842,23 @@ private fun CircleRow(
     }
 }
 
-/** A member's stone standing at the foot of [slot], lit with a glow at its foot while they are locked in. */
-private fun DrawScope.drawMemberStone(slot: Rect, active: Boolean, glow: Color, cache: StonePathCache) {
+/** A member's stone standing at the foot of [slot], its [light] in their [color] with a glow at its foot. */
+private fun DrawScope.drawMemberStone(slot: Rect, light: StoneLightFrame, color: Color, cache: StonePathCache) {
     val height = MemberStoneHeight.toPx()
     val width = height * (StoneGeometry.slabRight - StoneGeometry.slabLeft) / (StoneGeometry.horizonY - StoneGeometry.slabTop)
     val centre = slot.center.x
-    if (active) {
+    if (light.climb > 0f) {
         val glowWidth = 70.dp.toPx()
         val glowHeight = 14.dp.toPx()
         val foot = Offset(centre, slot.bottom)
         scale(scaleX = 1f, scaleY = glowHeight / glowWidth, pivot = foot) {
             drawCircle(
-                brush = Brush.radialGradient(0f to glow.copy(alpha = 0.9f), 0.7f to Color.Transparent, center = foot, radius = glowWidth / 2f),
+                brush = Brush.radialGradient(0f to color.copy(alpha = 0.9f * light.climb), 0.7f to Color.Transparent, center = foot, radius = glowWidth / 2f),
                 radius = glowWidth / 2f,
                 center = foot,
             )
         }
     }
     val slab = Rect(centre - width / 2f, slot.bottom - height, centre + width / 2f, slot.bottom)
-    drawStoneAt(slab, if (active) StoneLightFrame.Lit else StoneLightFrame.Dark, 1f, cache)
+    drawStoneAt(slab, light, 1f, cache, color = color, core = color)
 }
