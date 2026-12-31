@@ -45,6 +45,9 @@ export function shareOf(c: ShareColumns): Share {
 
 export const MAX_GROUPS = 10;
 
+/** The colours a stone can take on a group's horizon. An app that doesn't know a name shows Pearl. */
+export const STONE_COLORS = ["pearl", "sky", "cobalt", "violet", "orchid", "pink", "coral", "amber", "lime", "mint"];
+
 export const MAX_MEMBERS = 20;
 export const MAX_BLOCKED_APPS = 200;
 export const RETENTION_DAYS = 35;

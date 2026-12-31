@@ -1,6 +1,6 @@
 import { addDays, isIsoDate, utcToday } from "./dates";
 import { HttpError, invalidBody } from "./http";
-import { DAY_MS, MAX_BLOCKED_APPS, RETENTION_DAYS, type Share } from "./types";
+import { DAY_MS, MAX_BLOCKED_APPS, RETENTION_DAYS, STONE_COLORS, type Share } from "./types";
 
 /** [apps] is undefined from a client older than the blocked-apps signal, which never shares it. */
 export type ShareInput = Omit<Share, "apps"> & { apps: boolean | undefined };
@@ -36,6 +36,11 @@ export function parseGroupName(v: unknown): string | null {
   if (name === "") return null;
   if ([...name].length > 32) throw invalidBody();
   return name;
+}
+
+export function parseStoneColor(v: unknown): string {
+  if (typeof v !== "string" || !STONE_COLORS.includes(v)) throw invalidBody();
+  return v;
 }
 
 export interface SyncDay {

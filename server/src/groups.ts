@@ -3,7 +3,7 @@ import { newInviteCode, normalizeInviteCode, sha256Hex } from "./codes";
 import { empty, HttpError, json, readJson } from "./http";
 import { MAX_GROUPS, MAX_MEMBERS, shareOf, type Env, type Share, type ShareColumns, type UserRow } from "./types";
 import { invariantStatements } from "./invariants";
-import { parseDisplayName, parseGroupName, parseShare, parseToken, type ShareInput } from "./validate";
+import { parseDisplayName, parseGroupName, parseShare, parseStoneColor, parseToken, type ShareInput } from "./validate";
 
 export interface GroupInfo {
   id: string;
@@ -195,6 +195,11 @@ export async function updateGroup(req: Request, env: Env, user: UserRow, _now: n
            WHERE user_id = ?1 AND group_id = ?2`,
         )
         .bind(user.id, groupId, +share.saved, +share.streak, +share.pauses, share.apps === undefined ? null : +share.apps),
+    );
+  }
+  if (body.color !== undefined) {
+    statements.push(
+      db.prepare("UPDATE memberships SET color = ?3 WHERE user_id = ?1 AND group_id = ?2").bind(user.id, groupId, parseStoneColor(body.color)),
     );
   }
   if (body.name !== undefined) {

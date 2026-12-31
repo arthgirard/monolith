@@ -128,7 +128,7 @@ describe("project", () => {
   // 2026-09-29 10:00 UTC.
   const t0 = Date.parse("2026-09-29T10:00:00Z");
   const row = (over: Partial<BoardQueryRow>): BoardQueryRow => ({
-    id: "u", display_name: "Ana", share_saved: 1, share_streak: 1, share_pauses: 1, share_apps: 1, blocked_apps: null,
+    id: "u", display_name: "Ana", share_saved: 1, share_streak: 1, share_pauses: 1, share_apps: 1, blocked_apps: null, color: null,
     streak_started_at: t0 - HOUR, last_sync_at: t0, accruing_since: t0, utc_offset_min: 0, active: 0,
     saved: 1000, bypass: 0, unlock: 0, ...over,
   });

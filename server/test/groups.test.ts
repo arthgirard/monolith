@@ -276,3 +276,43 @@ describe("phone-generated identity", () => {
     expect((await call("GET", "/me", undefined, token)).body).toEqual({ displayName: "Ana", groups: [], backupAt: null });
   });
 });
+
+describe("stone colours", () => {
+  const row = async (token: string, groupId: string, name: string) => {
+    const date = new Date().toISOString().slice(0, 10);
+    const res = await call("GET", `/groups/${groupId}/board?window=day&date=${date}`, undefined, token);
+    return res.body.rows.find((r: { name: string }) => r.name === name);
+  };
+
+  it("a member's colour shows to the group, and only on their own row", async () => {
+    const ana = await newUser("Ana");
+    const ben = await join(ana.group.inviteCode, "Ben");
+    expect((await call("POST", `/groups/${ana.group.id}`, { color: "violet" }, ana.token)).status).toBe(200);
+    expect((await row(ben.token, ana.group.id, "Ana")).color).toBe("violet");
+    expect((await row(ben.token, ana.group.id, "Ben")).color).toBeUndefined();
+  });
+
+  it("each group has its own colour", async () => {
+    const ana = await newUser("Ana");
+    const second = await anotherGroup(ana.token);
+    await call("POST", `/groups/${ana.group.id}`, { color: "mint" }, ana.token);
+    expect((await row(ana.token, ana.group.id, "Ana")).color).toBe("mint");
+    expect((await row(ana.token, second.id, "Ana")).color).toBeUndefined();
+  });
+
+  it("changing share or name leaves the colour alone", async () => {
+    const ana = await newUser("Ana");
+    await call("POST", `/groups/${ana.group.id}`, { color: "amber" }, ana.token);
+    await call("POST", `/groups/${ana.group.id}`, { share: share(false, false, false, false) }, ana.token);
+    expect((await row(ana.token, ana.group.id, "Ana")).color).toBe("amber");
+  });
+
+  it("an unknown colour is refused, and so is a group you are not in", async () => {
+    const ana = await newUser("Ana");
+    const zed = await newUser("Zed");
+    for (const color of ["red", "", 3, null]) {
+      expect((await call("POST", `/groups/${ana.group.id}`, { color }, ana.token)).status).toBe(400);
+    }
+    expect((await call("POST", `/groups/${ana.group.id}`, { color: "sky" }, zed.token)).status).toBe(404);
+  });
+});
