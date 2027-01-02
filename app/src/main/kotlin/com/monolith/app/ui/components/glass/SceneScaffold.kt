@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalOverscrollConfiguration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,8 +63,10 @@ internal fun scaffoldHorizon(headerBottomPx: Float, minSkyPx: Float): Float = ma
  *
  * [scene] is for a page with something standing on its horizon: it goes in the sky under the title,
  * edge to edge, and reaches [sceneFoot] past the horizon into the ground. Such a sky can be most of
- * a small screen, so there the whole page scrolls, horizon and all.
+ * a small screen, so there the whole page scrolls, horizon and all. It doesn't stretch when pulled
+ * past its ends: the sky is drawn behind the page, so what stands on the horizon would come off it.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SceneScaffold(
     title: String,
@@ -104,22 +108,21 @@ fun SceneScaffold(
                 bottomBar = bottomBar,
                 floatingActionButton = floatingActionButton,
             ) { padding ->
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .then(if (scene != null) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-                ) {
-                    if (scene != null) {
-                        val foot = with(LocalDensity.current) { sceneFoot.toPx() }
-                        Column(Modifier.fillMaxWidth().onGloballyPositioned { headerBottomInWindow = it.rectInWindow().bottom - foot }) {
-                            SceneHeader(title = title, onBack = onBack, subtitle = subtitle, step = step, bottomSpace = 0.dp)
-                            scene()
+                if (scene != null) {
+                    val foot = with(LocalDensity.current) { sceneFoot.toPx() }
+                    CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
+                        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+                            Column(Modifier.fillMaxWidth().onGloballyPositioned { headerBottomInWindow = it.rectInWindow().bottom - foot }) {
+                                SceneHeader(title = title, onBack = onBack, subtitle = subtitle, step = step, bottomSpace = 0.dp)
+                                scene()
+                            }
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), content = content)
+                            Spacer(Modifier.height(24.dp))
                         }
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), content = content)
-                        Spacer(Modifier.height(24.dp))
-                        return@Column
                     }
+                    return@Scaffold
+                }
+                Column(Modifier.fillMaxSize().padding(padding)) {
                     SceneHeader(
                         title = title,
                         onBack = onBack,
