@@ -18,6 +18,7 @@ import com.monolith.app.ui.components.glass.SceneBox
 import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.stone.StoneGeometry
 import com.monolith.app.ui.components.glass.LocalHoldNight
+import com.monolith.app.ui.components.glass.holdInk
 import com.monolith.app.ui.components.stone.StoneLightFrame
 import com.monolith.app.ui.components.stone.StoneTiming
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
@@ -166,68 +167,71 @@ fun HomeScreen(
         snackbarHost = { MonolithSnackbarHost(snackbarHostState, Modifier.padding(bottom = TabBarReservedHeight)) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize().padding(padding)) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 24.dp, end = 12.dp)
-                        .height(64.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MonolithLockup(
-                        text = stringResource(R.string.home_wordmark),
-                        style = MonolithBrandStyle,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    if (computers.showButton) {
-                        ComputerButton(
-                            showDot = computers.showDot,
-                            onClick = { showComputers = true; computersViewModel.sheetOpened() },
+        // Everything on the scene is written in this ink, so it stays readable as the hold's night comes.
+        MaterialTheme(MaterialTheme.colorScheme.copy(onBackground = holdInk())) {
+            SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize().padding(padding)) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 24.dp, end = 12.dp)
+                            .height(64.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MonolithLockup(
+                            text = stringResource(R.string.home_wordmark),
+                            style = MonolithBrandStyle,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        if (computers.showButton) {
+                            ComputerButton(
+                                showDot = computers.showDot,
+                                onClick = { showComputers = true; computersViewModel.sheetOpened() },
+                            )
+                        }
+                        PlainIconButton(
+                            icon = MonolithIcons.Settings,
+                            contentDescription = stringResource(R.string.settings_title),
+                            onClick = onOpenSettings,
                         )
                     }
-                    PlainIconButton(
-                        icon = MonolithIcons.Settings,
-                        contentDescription = stringResource(R.string.settings_title),
-                        onClick = onOpenSettings,
+
+                    // The stone's room. The stone itself is drawn by the scene behind; this box is
+                    // where it stands and what a hold presses on.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .onGloballyPositioned { stoneArea = it.boundsInParent() }
+                            .holdToLock(
+                                enabled = status is HomeStatus.Ready,
+                                onFrame = {
+                                    holdLight = it
+                                    if (it != null) holdNight = it.climb else if (!heldLit && !isActive) holdNight = 0f
+                                },
+                                onActivate = { onResult ->
+                                    // Set before the lock turns on: the state can flip before activate returns.
+                                    heldLit = true
+                                    viewModel.activate { on ->
+                                        if (!on) heldLit = false
+                                        onResult(on)
+                                    }
+                                },
+                                onClickLabel = holdLabel,
+                                onSteady = onHoldingStone,
+                            ),
                     )
-                }
 
-                // The stone's room. The stone itself is drawn by the scene behind; this box is
-                // where it stands and what a hold presses on.
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .onGloballyPositioned { stoneArea = it.boundsInParent() }
-                        .holdToLock(
-                            enabled = status is HomeStatus.Ready,
-                            onFrame = {
-                                holdLight = it
-                                if (it != null) holdNight = it.climb else if (!heldLit && !isActive) holdNight = 0f
-                            },
-                            onActivate = { onResult ->
-                                // Set before the lock turns on: the state can flip before activate returns.
-                                heldLit = true
-                                viewModel.activate { on ->
-                                    if (!on) heldLit = false
-                                    onResult(on)
-                                }
-                            },
-                            onClickLabel = holdLabel,
-                            onSteady = onHoldingStone,
-                        ),
-                )
-
-                // On the ground, no panel. The top gap clears the glow at the stone's foot.
-                Column(
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
+                    // On the ground, no panel. The top gap clears the glow at the stone's foot.
+                    Column(
+                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = GroundTopGap),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        HomePanel(status, uiState, onLinkTag, onOpenProgress, onEmergency = { showBypassConfirm = true }, onResume = viewModel::resumeBlocking)
+                    }
+                    Spacer(Modifier.height(TabBarReservedHeight + 16.dp))
                 }
-                Spacer(Modifier.height(TabBarReservedHeight + 16.dp))
             }
         }
     }

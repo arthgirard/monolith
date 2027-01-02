@@ -2,6 +2,8 @@ package com.monolith.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
+import com.monolith.app.ui.components.stone.groundColor
+import com.monolith.app.ui.components.stone.skyStops
 import org.junit.Test
 
 class MonolithPaletteTest {
@@ -60,5 +62,8 @@ class MonolithPaletteTest {
     fun window_bars_follow_the_scene() {
         assertEquals(DayPalette.skyTop to DayPalette.ground, windowBarColors(lockedIn = false))
         assertEquals(MidnightPalette.skyTop to MidnightPalette.ground, windowBarColors(lockedIn = true))
+        val (status, navigation) = windowBarColors(night = 0.5f)
+        assertEquals(skyStops(0.5f).first().second, status)
+        assertEquals(groundColor(0.5f), navigation)
     }
 }

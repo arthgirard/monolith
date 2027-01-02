@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,7 +41,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.alpha
 import com.monolith.app.ui.theme.GlassControlShape
-import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.OffPalette
 import com.monolith.app.ui.theme.SmallControlShape
 import com.monolith.app.ui.theme.mono
@@ -222,12 +220,6 @@ fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit,
 /** The least height of a word on the tab bar. */
 private val TabHeight = 40.dp
 
-/**
- * How far words have gone to Midnight's ink at [night]. They turn quickly, halfway: changing as
- * slowly as the glass, both would meet at the same grey and the words would vanish.
- */
-internal fun inkNight(night: Float): Float = ((night - 0.4f) / 0.2f).coerceIn(0f, 1f)
-
 /** How strongly a tab that isn't chosen reads. */
 private const val RESTING_TAB_ALPHA = 0.55f
 
@@ -263,7 +255,7 @@ fun <T> GlassTabBar(
 ) {
     val holdNight = LocalHoldNight.current.floatValue
     val night = if (isLockedInTheme()) 1f else holdNight
-    val ink = lerp(MaterialTheme.colorScheme.onBackground, MidnightPalette.text, inkNight(holdNight))
+    val ink = holdInk()
     GlassSurface(modifier = modifier, shape = GlassControlShape, night = night, elevation = ControlElevation) {
         Layout(
             modifier = Modifier

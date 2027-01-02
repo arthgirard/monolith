@@ -35,6 +35,9 @@ import com.monolith.app.ui.navigation.MonolithDestination
 import com.monolith.app.ui.navigation.MonolithNavHost
 import com.monolith.app.ui.navigation.rememberMainPagerState
 import com.monolith.app.ui.navigation.showsTabBar
+import com.monolith.app.ui.components.glass.LocalHoldNight
+import com.monolith.app.ui.components.glass.inkNight
+import com.monolith.app.ui.theme.HoldNightWindowBars
 import com.monolith.app.ui.theme.MonolithTheme
 import com.monolith.app.ui.update.UpdateDialogs
 import com.monolith.app.util.AppLocale
@@ -70,6 +73,9 @@ class MainActivity : ComponentActivity() {
                 // its start destination later, so it waits rather than guessing at onboarding.
                 val startDestination by viewModel.startRoute.collectAsState()
                 val route = startDestination ?: return@MonolithTheme
+
+                val holdNight = LocalHoldNight.current
+                HoldNightWindowBars(night = { holdNight.floatValue }, iconsTurned = { inkNight(it) >= 0.5f })
 
                 val navController = rememberNavController()
                 val backStack by navController.currentBackStackEntryAsState()

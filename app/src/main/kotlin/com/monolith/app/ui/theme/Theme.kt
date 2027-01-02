@@ -12,12 +12,16 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import kotlinx.coroutines.flow.drop
 
 // Every M3 role is set explicitly in both schemes. Any role left unset falls back to Material's
 // baseline purple. `surface` is the card colour in both (grouped rows, dialogs); `background` is
@@ -192,5 +196,31 @@ fun MonolithTheme(
 }
 
 /** The system bars continue the scene: the status bar is the top of the sky, the navigation bar the ground. */
-internal fun windowBarColors(lockedIn: Boolean): Pair<Color, Color> =
-    if (lockedIn) MidnightPalette.skyTop to MidnightPalette.ground else DayPalette.skyTop to DayPalette.ground
+internal fun windowBarColors(lockedIn: Boolean): Pair<Color, Color> = windowBarColors(if (lockedIn) 1f else 0f)
+
+/** As above, [night] of the way from day to Midnight. */
+internal fun windowBarColors(night: Float): Pair<Color, Color> =
+    lerp(DayPalette.skyTop, MidnightPalette.skyTop, night) to lerp(DayPalette.ground, MidnightPalette.ground, night)
+
+/**
+ * The system bars going dark with the scene while the stone is held, ahead of the lock. The theme
+ * has them again once it is on. [iconsTurned] says when their icons go light.
+ */
+@Composable
+fun HoldNightWindowBars(night: () -> Float, iconsTurned: (Float) -> Boolean) {
+    val view = LocalView.current
+    val lockedIn = LocalLockedIn.current
+    LaunchedEffect(lockedIn) {
+        if (lockedIn) return@LaunchedEffect
+        val window = (view.context as Activity).window
+        val insets = WindowCompat.getInsetsController(window, view)
+        // The first value is the day the theme has just applied.
+        snapshotFlow(night).drop(1).collect { at ->
+            val (statusBar, navigationBar) = windowBarColors(at)
+            window.statusBarColor = statusBar.toArgb()
+            window.navigationBarColor = navigationBar.toArgb()
+            insets.isAppearanceLightStatusBars = !iconsTurned(at)
+            insets.isAppearanceLightNavigationBars = !iconsTurned(at)
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package com.monolith.app.ui.components.glass
 
 import android.os.Build
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -11,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.theme.GlassPalette
 import com.monolith.app.ui.theme.LocalLockedIn
+import com.monolith.app.ui.theme.MidnightPalette
 
 /**
  * How a glass surface paints: its [tint] over the blurred scene, a thin [border], a [highlight]
@@ -73,6 +75,17 @@ private val BlurRadius = 22.dp
  * it; whatever floats over Home follows it, since the theme only changes once the lock is on.
  */
 val LocalHoldNight = staticCompositionLocalOf<MutableFloatState> { mutableFloatStateOf(0f) }
+
+/**
+ * How far words have gone to Midnight's ink at [night]. They turn quickly, halfway: changing as
+ * slowly as the glass, both would meet at the same grey and the words would vanish.
+ */
+internal fun inkNight(night: Float): Float = ((night - 0.4f) / 0.2f).coerceIn(0f, 1f)
+
+/** The theme's ink for words and icons on the scene, turned for the night a hold has brought. */
+@Composable
+fun holdInk(): Color =
+    lerp(MaterialTheme.colorScheme.onBackground, MidnightPalette.text, inkNight(LocalHoldNight.current.floatValue))
 
 /**
  * The glass for a pop-up (a dialog, a sheet): the panel glass with a firmer tint, since a pop-up
