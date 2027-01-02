@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +38,8 @@ val ControlElevation = 6.dp
  * blur, the surface draws that scene again behind itself, shifted to line up with the real one
  * (it follows scrolling, since both positions are read in window space), and blurs it. Then the
  * tint, a thin border and a highlight along the top edge. With no scene or no blur it is the
- * same surface with a stronger tint. A pop-up passes its own [style] (see popupGlassStyle).
+ * same surface with a stronger tint. [night] is the palette, 0 day to 1 Midnight. A pop-up passes
+ * its own [style] (see popupGlassStyle).
  *
  * [elevation] is how deep its shadow falls. The window ends above the gesture bar, so a control
  * floating near the bottom takes [ControlElevation]: its shadow fades out before it is cut off.
@@ -46,16 +48,16 @@ val ControlElevation = 6.dp
 fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = GlassPanelShape,
-    lockedIn: Boolean = isLockedInTheme(),
+    night: Float = if (isLockedInTheme()) 1f else 0f,
     style: GlassStyle? = null,
     elevation: Dp = 14.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val backdrop = LocalSceneBackdrop.current
     val blur = backdrop != null && blurSupported()
-    val style = style ?: glassStyle(lockedIn, blur)
+    val style = style ?: glassStyle(night, blur)
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val shadowColor = if (lockedIn) Color.Black.copy(alpha = 0.6f) else OffPalette.text.copy(alpha = 0.30f)
+    val shadowColor = lerp(OffPalette.text.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.6f), night)
 
     Box(
         modifier
@@ -100,7 +102,7 @@ fun GlassSurface(
 @Composable
 private fun GlassOverDayPreview() {
     SceneBox(draw = { drawSceneSky(size.height * 0.5f, night = 0f) }, modifier = Modifier.size(260.dp, 300.dp)) {
-        GlassSurface(Modifier.size(220.dp, 120.dp), lockedIn = false) {}
+        GlassSurface(Modifier.size(220.dp, 120.dp), night = 0f) {}
     }
 }
 
@@ -108,6 +110,6 @@ private fun GlassOverDayPreview() {
 @Composable
 private fun GlassOverNightPreview() {
     SceneBox(draw = { drawSceneSky(size.height * 0.5f, night = 1f) }, modifier = Modifier.size(260.dp, 300.dp)) {
-        GlassSurface(Modifier.size(220.dp, 120.dp), lockedIn = true) {}
+        GlassSurface(Modifier.size(220.dp, 120.dp), night = 1f) {}
     }
 }

@@ -80,7 +80,7 @@ fun rememberStoneSceneDraw(
     val animationsEnabled = rememberAnimationsEnabled()
     val sky = animateFloatAsState(
         targetValue = if (showSky) 1f else 0f,
-        animationSpec = tween(if (animationsEnabled) 600 else 0),
+        animationSpec = tween(if (animationsEnabled) StoneTiming.SkyMillis else 0),
         label = "sky",
     )
     val phase: State<Float> = if (breathing && animationsEnabled) {

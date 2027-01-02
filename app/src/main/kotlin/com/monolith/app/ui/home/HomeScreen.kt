@@ -17,7 +17,9 @@ import com.monolith.app.ui.components.glass.PlainIconButton
 import com.monolith.app.ui.components.glass.SceneBox
 import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.stone.StoneGeometry
+import com.monolith.app.ui.components.glass.LocalHoldNight
 import com.monolith.app.ui.components.stone.StoneLightFrame
+import com.monolith.app.ui.components.stone.StoneTiming
 import com.monolith.app.ui.components.stone.rememberStoneSceneDraw
 import com.monolith.app.ui.components.stone.stoneSlabRect
 import com.monolith.app.ui.theme.MonolithBrandStyle
@@ -43,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -78,6 +81,7 @@ import com.monolith.app.util.appLocale
 import com.monolith.app.util.formatClock
 import com.monolith.app.util.formatDuration
 import com.monolith.app.util.formatNextFire
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -133,12 +137,17 @@ fun HomeScreen(
     val lockLight by rememberStoneLight(lit = uiState.stoneLit, snapNext = heldLit)
     // A hold already climbed the light, so the lock coming on snaps to lit instead of replaying.
     // Cleared a frame after the lock lands, once the stone light has read it.
+    // The night the hold brought stays until the sky and the theme have caught up with the lock.
+    var holdNight by LocalHoldNight.current
     LaunchedEffect(isActive) {
         if (isActive) {
             withFrameMillis { }
             heldLit = false
+            delay(StoneTiming.SkyMillis.toLong())
         }
+        holdNight = 0f
     }
+    DisposableEffect(Unit) { onDispose { holdNight = 0f } }
     val light = holdLight ?: if (heldLit && !isActive) StoneLightFrame.Lit else lockLight
 
     // The stone stands in its room, its foot on the horizon; the words sit on the ground below.
@@ -148,7 +157,7 @@ fun HomeScreen(
         breathing = light.core >= 1f,
         showSky = isActive,
         daySky = true,
-        nightAtLeast = holdLight?.climb ?: 0f,
+        nightAtLeast = holdNight,
         slabIn = { canvas -> homeSlab(stoneArea, canvas, StoneTopGap.toPx()) },
     )
     val holdLabel = stringResource(R.string.home_lock_in_cta)
@@ -194,7 +203,10 @@ fun HomeScreen(
                         .onGloballyPositioned { stoneArea = it.boundsInParent() }
                         .holdToLock(
                             enabled = status is HomeStatus.Ready,
-                            onFrame = { holdLight = it },
+                            onFrame = {
+                                holdLight = it
+                                if (it != null) holdNight = it.climb else if (!heldLit && !isActive) holdNight = 0f
+                            },
                             onActivate = { onResult ->
                                 // Set before the lock turns on: the state can flip before activate returns.
                                 heldLit = true

@@ -31,6 +31,9 @@ object StoneTiming {
     /** The core coming on once the light reaches it. */
     const val CoreMillis = 400
 
+    /** The sky turning to night or back once the lock changes. */
+    const val SkyMillis = 600
+
     /** One breath of the core while locked in. */
     const val BreathMillis = 5000
 

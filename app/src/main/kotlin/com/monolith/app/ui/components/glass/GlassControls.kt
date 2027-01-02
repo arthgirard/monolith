@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.alpha
 import com.monolith.app.ui.theme.GlassControlShape
+import com.monolith.app.ui.theme.MidnightPalette
 import com.monolith.app.ui.theme.OffPalette
 import com.monolith.app.ui.theme.SmallControlShape
 import com.monolith.app.ui.theme.mono
@@ -56,15 +58,12 @@ fun glassButtonContentAlpha(enabled: Boolean): Float = if (enabled) 1f else 0.4f
 /** The soft fill under the chosen segment of a plain picker: ink at this alpha. */
 fun plainSelectedAlpha(lockedIn: Boolean): Float = if (lockedIn) 0.10f else 0.07f
 
-/** The selected item's fill inside a glass control, with a hairline shadow when off. */
-@Composable
-private fun Modifier.selectedFill(selected: Boolean, shape: Shape): Modifier {
-    if (!selected) return this
-    val lockedIn = isLockedInTheme()
-    val style = glassStyle(lockedIn, blur = false)
+/** The selected item's fill inside a glass control, with a hairline shadow by day that goes as [night] comes. */
+private fun Modifier.selectedFill(night: Float, shape: Shape): Modifier {
+    val shadow = OffPalette.text.copy(alpha = 0.12f * (1f - night))
     return this
-        .then(if (lockedIn) Modifier else Modifier.shadow(1.dp, shape, ambientColor = OffPalette.text.copy(alpha = 0.12f), spotColor = OffPalette.text.copy(alpha = 0.12f)))
-        .background(style.selected, shape)
+        .then(if (night >= 1f) Modifier else Modifier.shadow(1.dp, shape, ambientColor = shadow, spotColor = shadow))
+        .background(glassStyle(night, blur = false).selected, shape)
 }
 
 /**
@@ -223,6 +222,12 @@ fun GlassFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit,
 /** The least height of a word on the tab bar. */
 private val TabHeight = 40.dp
 
+/**
+ * How far words have gone to Midnight's ink at [night]. They turn quickly, halfway: changing as
+ * slowly as the glass, both would meet at the same grey and the words would vanish.
+ */
+internal fun inkNight(night: Float): Float = ((night - 0.4f) / 0.2f).coerceIn(0f, 1f)
+
 /** How strongly a tab that isn't chosen reads. */
 private const val RESTING_TAB_ALPHA = 0.55f
 
@@ -244,7 +249,8 @@ internal fun highlightSpan(position: Float, starts: List<Int>, widths: List<Int>
 /**
  * A row of words on a floating glass bar, the chosen one on the selected fill. The tab bar.
  * [position] is where the highlight lies, as a tab index with a fraction, so it can follow the
- * pages as they slide. It is only read while measuring and drawing.
+ * pages as they slide. It is only read while measuring and drawing. While the stone is held the
+ * bar darkens with the sky (see [LocalHoldNight]).
  */
 @Composable
 fun <T> GlassTabBar(
@@ -255,13 +261,16 @@ fun <T> GlassTabBar(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassSurface(modifier = modifier, shape = GlassControlShape, elevation = ControlElevation) {
+    val holdNight = LocalHoldNight.current.floatValue
+    val night = if (isLockedInTheme()) 1f else holdNight
+    val ink = lerp(MaterialTheme.colorScheme.onBackground, MidnightPalette.text, inkNight(holdNight))
+    GlassSurface(modifier = modifier, shape = GlassControlShape, night = night, elevation = ControlElevation) {
         Layout(
             modifier = Modifier
                 .padding(4.dp)
                 .selectableGroup(),
             content = {
-                Box(Modifier.selectedFill(true, SmallControlShape))
+                Box(Modifier.selectedFill(night, SmallControlShape))
                 items.forEachIndexed { index, item ->
                     val isSelected = item == selected
                     val style = MaterialTheme.typography.labelLarge
@@ -283,7 +292,7 @@ fun <T> GlassTabBar(
                         Text(
                             label(item),
                             style = style.copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onBackground,
+                            color = ink,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = RESTING_TAB_ALPHA + (1f - RESTING_TAB_ALPHA) * tabNearness(position(), index)

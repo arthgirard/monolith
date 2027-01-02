@@ -2,7 +2,11 @@ package com.monolith.app.ui.components.glass
 
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.monolith.app.ui.theme.GlassPalette
@@ -45,7 +49,30 @@ fun glassStyle(lockedIn: Boolean, blur: Boolean): GlassStyle = if (lockedIn) {
     )
 }
 
+/** The glass [night] of the way from day (0) to Midnight (1), for a surface that follows a hold's sky. */
+fun glassStyle(night: Float, blur: Boolean): GlassStyle {
+    val day = glassStyle(lockedIn = false, blur = blur)
+    val midnight = glassStyle(lockedIn = true, blur = blur)
+    return when {
+        night <= 0f -> day
+        night >= 1f -> midnight
+        else -> GlassStyle(
+            tint = lerp(day.tint, midnight.tint, night),
+            border = lerp(day.border, midnight.border, night),
+            highlight = lerp(day.highlight, midnight.highlight, night),
+            selected = lerp(day.selected, midnight.selected, night),
+            blurRadius = day.blurRadius,
+        )
+    }
+}
+
 private val BlurRadius = 22.dp
+
+/**
+ * How far night has come ahead of the lock while the stone is held: 0 day, 1 Midnight. Home sets
+ * it; whatever floats over Home follows it, since the theme only changes once the lock is on.
+ */
+val LocalHoldNight = staticCompositionLocalOf<MutableFloatState> { mutableFloatStateOf(0f) }
 
 /**
  * The glass for a pop-up (a dialog, a sheet): the panel glass with a firmer tint, since a pop-up
