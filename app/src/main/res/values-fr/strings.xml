@@ -516,7 +516,7 @@
     <string name="home_computers">Vos ordinateurs</string>
     <string name="computers_manage">Gérer les ordinateurs</string>
     <string name="home_released_title">Libéré</string>
-    <string name="home_released_line">Associez un nouveau tag dans les Paramètres pour vous reconcentrer.</string>
+    <string name="home_released_line">Tag perdu pour de bon ? Associez-en un nouveau dans les Paramètres avant de recommencer.</string>
     <string name="settings_lost_tag">Tag perdu pour de bon</string>
     <string name="lost_tag_title">Tag perdu pour de bon</string>
     <string name="lost_tag_lede">Votre tag déverrouille Monolith. Un autre de vos tags, ou un tag partagé, fonctionne aussi.</string>

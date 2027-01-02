@@ -516,7 +516,7 @@
     <string name="home_computers">I Suoi computer</string>
     <string name="computers_manage">Gestisci i computer</string>
     <string name="home_released_title">Sbloccato</string>
-    <string name="home_released_line">Colleghi un nuovo tag nelle Impostazioni per concentrarsi di nuovo.</string>
+    <string name="home_released_line">Ha perso il tag per sempre? Ne colleghi uno nuovo nelle Impostazioni prima di ricominciare.</string>
     <string name="settings_lost_tag">Tag perso per sempre</string>
     <string name="lost_tag_title">Tag perso per sempre</string>
     <string name="lost_tag_lede">Il tag sblocca Monolith. Funziona anche un altro dei suoi tag, o uno condiviso.</string>
