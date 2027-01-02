@@ -63,7 +63,7 @@ internal fun scaffoldHorizon(headerBottomPx: Float, minSkyPx: Float): Float = ma
  *
  * [scene] is for a page with something standing on its horizon: it goes in the sky under the title,
  * edge to edge, and reaches [sceneFoot] past the horizon into the ground. Such a sky can be most of
- * a small screen, so there the whole page scrolls, horizon and all. It doesn't stretch when pulled
+ * a small screen, so there the whole page scrolls if it doesn't fit, horizon and all. It doesn't stretch when pulled
  * past its ends: the sky is drawn behind the page, so what stands on the horizon would come off it.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -116,8 +116,8 @@ fun SceneScaffold(
                                 SceneHeader(title = title, onBack = onBack, subtitle = subtitle, step = step, bottomSpace = 0.dp)
                                 scene()
                             }
+                            // No room of its own at the foot: a page that fits must not scroll for the sake of it.
                             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), content = content)
-                            Spacer(Modifier.height(24.dp))
                         }
                     }
                     return@Scaffold
