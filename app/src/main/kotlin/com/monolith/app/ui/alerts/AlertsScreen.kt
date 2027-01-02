@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +68,7 @@ fun AlertsScreen(
     viewModel: AlertsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val topApps by viewModel.topApps.collectAsState()
+    val todayApps by viewModel.todayApps.collectAsState()
     val showsHint by viewModel.showsHint.collectAsState()
     var picksRemindAgain by rememberSaveable { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -117,7 +118,7 @@ fun AlertsScreen(
         SettingsDivider(startInset = 0.dp)
 
         if (state.todayMillis != null && state.blockedCount > 0) {
-            Today(state.todayMillis, topApps)
+            Today(state.todayMillis, todayApps)
         }
         SettingsRow(
             icon = MonolithIcons.Apps,
@@ -175,7 +176,7 @@ private fun remindAgainLabel(remindAgain: RemindAgain): String = stringResource(
 
 /** The day on blocked apps, marked with a piece of the horizon's own line, and what it went to. */
 @Composable
-private fun Today(totalMillis: Long, apps: List<AppToday>) {
+private fun Today(totalMillis: Long, apps: TodayApps) {
     val line = MaterialTheme.colorScheme.tertiary
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Row(
@@ -196,22 +197,32 @@ private fun Today(totalMillis: Long, apps: List<AppToday>) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        val top = apps.firstOrNull()?.millis ?: 0L
-        apps.forEach { app -> AppTodayRow(app, share = app.millis.toFloat() / top) }
+        // Against the longest row, which the others together may well be.
+        val longest = maxOf(apps.top.firstOrNull()?.millis ?: 0L, apps.othersMillis).toFloat()
+        apps.top.forEach { app ->
+            TodayRow(app.label, app.millis, share = app.millis / longest) {
+                val icon = remember(app.icon) { app.icon?.asImageBitmap() }
+                if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            }
+        }
+        if (apps.othersMillis > 0) {
+            TodayRow(stringResource(R.string.alerts_others), apps.othersMillis, share = apps.othersMillis / longest) {
+                Icon(MonolithIcons.More, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
 @Composable
-private fun AppTodayRow(app: AppToday, share: Float) {
+private fun TodayRow(label: String, millis: Long, share: Float, icon: @Composable () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val icon = remember(app.icon) { app.icon?.asImageBitmap() }
-        if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(24.dp)) else Spacer(Modifier.size(24.dp))
+        Box(Modifier.size(24.dp)) { icon() }
         Text(
-            app.label,
+            label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -222,7 +233,7 @@ private fun AppTodayRow(app: AppToday, share: Float) {
             Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).height(3.dp).background(MaterialTheme.colorScheme.tertiary))
         }
         Text(
-            formatDuration(app.millis),
+            formatDuration(millis),
             style = MaterialTheme.typography.bodyMedium.mono(),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,

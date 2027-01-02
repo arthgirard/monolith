@@ -33,6 +33,9 @@ object MonolithIcons {
     )
     val Tune by groove("Tune", P("M3 8H12M20 8H21M3 16H5M13 16H21"), R(13, 5, 6, 6), R(6, 13, 6, 6))
     val Apps by groove("Apps", R(4, 4, 6, 6), R(14, 4, 6, 6), R(4, 14, 6, 6), R(14, 14, 6, 6))
+
+    /** More of the same, in one: three squares in a row. */
+    val More by groove("More", R(3, 10, 4, 4), R(10, 10, 4, 4), R(17, 10, 4, 4))
     val People by groove("People", R(4, 5, 5, 5), R(15, 5, 5, 5), P("M3 20V14H10V20M14 20V14H21V20"))
     val Person by groove("Person", R(9, 4, 6, 6), P("M5 20V14H19V20"))
     val Schedule by groove("Schedule", R(3, 3, 18, 18), P("M12 7V12H16"))
@@ -82,7 +85,7 @@ object MonolithIcons {
 
     val all: List<ImageVector>
         get() = listOf(
-            Settings, Tune, Apps, People, Person, Schedule, ScreenTime, Lock, Unlock, Tag, Computer, Backup, Key,
+            Settings, Tune, Apps, More, People, Person, Schedule, ScreenTime, Lock, Unlock, Tag, Computer, Backup, Key,
             Restore, Language, Update, Shield, Stone, Unlink, Add, Share, Copy, Edit, Delete, Check,
             Selected, Unselected, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Back, Forward,
         )

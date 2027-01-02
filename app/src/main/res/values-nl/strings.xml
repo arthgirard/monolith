@@ -580,6 +580,7 @@
     <string name="remind_again_half_hour">Elke 30 min</string>
     <string name="remind_again_hour">Elk uur</string>
     <string name="alerts_choose_apps">Apps kiezen om te blokkeren</string>
+    <string name="alerts_others">Overige</string>
     <string name="suggest_title">Apps voorstellen om te blokkeren</string>
     <string name="suggest_supporting">Vraagt naar een app die op 3 dagen in een week meer dan een uur kost.</string>
     <string name="suggest_ask">Ook blokkeren?</string>

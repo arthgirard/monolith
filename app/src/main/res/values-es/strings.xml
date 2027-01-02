@@ -583,6 +583,7 @@
     <string name="remind_again_half_hour">Cada 30 min</string>
     <string name="remind_again_hour">Cada hora</string>
     <string name="alerts_choose_apps">Elegir apps para bloquear</string>
+    <string name="alerts_others">Otras</string>
     <string name="suggest_title">Sugerir apps para bloquear</string>
     <string name="suggest_supporting">Pregunta por una app que ocupa más de una hora 3 días en una semana.</string>
     <string name="suggest_ask">¿Bloquearla?</string>

@@ -7,6 +7,7 @@ import com.monolith.app.domain.model.RemindAgain
 import com.monolith.app.domain.model.ScreenTimeSettings
 import com.monolith.app.domain.repository.AppRepository
 import com.monolith.app.domain.repository.ScreenTimeRepository
+import com.monolith.app.domain.screentime.DayBreakdown
 import com.monolith.app.domain.screentime.ScreenTimeAlertRule
 import com.monolith.app.domain.screentime.ScreenTimeDay
 import com.monolith.app.domain.usecase.ObserveBlockStateUseCase
@@ -51,6 +52,9 @@ sealed interface BreakNote {
 
 /** An app under "Today". */
 data class AppToday(val packageName: String, val label: String, val icon: Bitmap?, val millis: Long)
+
+/** What today went to: the [top] apps, and the time on all the others together. */
+data class TodayApps(val top: List<AppToday> = emptyList(), val othersMillis: Long = 0L)
 
 data class AlertsUiState(
     val settings: ScreenTimeSettings,
@@ -125,14 +129,19 @@ class AlertsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    /** The blocked apps used most today, with their names and icons. */
-    val topApps: StateFlow<List<AppToday>> = today
-        .map { it?.topApps().orEmpty() }
+    /** The blocked apps used most today, with their names and icons, and the time on the rest. */
+    val todayApps: StateFlow<TodayApps> = today
+        .map { it?.breakdown() ?: DayBreakdown() }
         .distinctUntilChanged()
-        .mapLatest { top ->
-            top.map { AppToday(it.packageName, apps.getAppLabel(it.packageName), apps.getAppIcon(it.packageName, ICON_DP), it.millis) }
+        .mapLatest { day ->
+            TodayApps(
+                top = day.top.map {
+                    AppToday(it.packageName, apps.getAppLabel(it.packageName), apps.getAppIcon(it.packageName, ICON_DP), it.millis)
+                },
+                othersMillis = day.othersMillis,
+            )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayApps())
 
     /** Whether the stone should show, once, that it moves. */
     val showsHint: StateFlow<Boolean> = repository.observeLimitHintShown().map { !it }

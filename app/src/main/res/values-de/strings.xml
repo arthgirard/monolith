@@ -580,6 +580,7 @@
     <string name="remind_again_half_hour">Alle 30 Min.</string>
     <string name="remind_again_hour">Jede Stunde</string>
     <string name="alerts_choose_apps">Apps zum Sperren wählen</string>
+    <string name="alerts_others">Andere</string>
     <string name="suggest_title">Apps zum Sperren vorschlagen</string>
     <string name="suggest_supporting">Fragt nach einer App, die an 3 Tagen einer Woche über eine Stunde braucht.</string>
     <string name="suggest_ask">Auch sperren?</string>

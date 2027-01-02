@@ -19,6 +19,9 @@ data class UsageEvent(val atMillis: Long, val kind: UsageKind, val packageName: 
 
 data class AppTime(val packageName: String, val millis: Long)
 
+/** A day split into its [top] apps and the time on all the others together, 0 when that is under a minute. */
+data class DayBreakdown(val top: List<AppTime> = emptyList(), val othersMillis: Long = 0L)
+
 /** The day so far: the total, and what it went to, the most used app first. */
 data class ScreenTimeDay(val totalMillis: Long = 0L, val apps: List<AppTime> = emptyList()) {
 
@@ -28,12 +31,20 @@ data class ScreenTimeDay(val totalMillis: Long = 0L, val apps: List<AppTime> = e
     fun only(packages: Set<String>): ScreenTimeDay = apps.filter { it.packageName in packages }
         .let { kept -> ScreenTimeDay(kept.sumOf { it.millis }, kept) }
 
-    /** The apps worth naming: the most used first, without the ones barely opened. */
+    /** The whole day: the most used apps by name, and the rest in one figure. */
+    fun breakdown(): DayBreakdown {
+        val top = apps.filter { it.millis >= MINUTE_MILLIS }.take(MAX_TOP_APPS)
+        val others = totalMillis - top.sumOf { it.millis }
+        return DayBreakdown(top, others.takeIf { it >= MINUTE_MILLIS } ?: 0L)
+    }
+
+    /** The apps worth naming in the reminder: the most used first, without the ones barely opened. */
     fun topApps(): List<AppTime> = apps.filter { it.millis >= MIN_TOP_APP_MILLIS }.take(MAX_TOP_APPS)
 
     private companion object {
         const val MAX_TOP_APPS = 3
-        const val MIN_TOP_APP_MILLIS = 5 * 60_000L
+        const val MINUTE_MILLIS = 60_000L
+        const val MIN_TOP_APP_MILLIS = 5 * MINUTE_MILLIS
     }
 }
 
