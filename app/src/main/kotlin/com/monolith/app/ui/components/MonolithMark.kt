@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import kotlin.math.roundToInt
 
 /** Cut's width as a share of its height. */
@@ -59,6 +60,21 @@ private const val GAP_EM = 0.3f
 private const val X_HEIGHT_EM = 0.547f
 
 /**
+ * Nudges words so that the centre of a lowercase letter of [fontSize] on their baseline falls on
+ * their own centre. Words of any size given the same [fontSize] share a baseline in a centred row.
+ */
+internal fun Modifier.centreOnXHeight(fontSize: TextUnit): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val baseline = placeable[FirstBaseline]
+    val lift = if (baseline == AlignmentLine.Unspecified) {
+        0
+    } else {
+        (baseline - fontSize.toPx() * X_HEIGHT_EM / 2f - placeable.height / 2f).roundToInt()
+    }
+    layout(placeable.width, placeable.height) { placeable.place(0, -lift) }
+}
+
+/**
  * The mark beside the "monolith" wordmark, standing on the word's baseline like a letter, as tall
  * as its ascenders.
  *
@@ -80,16 +96,7 @@ fun MonolithLockup(
     val fontPx = with(density) { style.fontSize.toPx() }
     val markPx = fontPx * MARK_EM
     Row(
-        modifier.layout { measurable, constraints ->
-            val placeable = measurable.measure(constraints)
-            val baseline = placeable[FirstBaseline]
-            val lift = if (!centreOnXHeight || baseline == AlignmentLine.Unspecified) {
-                0
-            } else {
-                (baseline - fontPx * X_HEIGHT_EM / 2f - placeable.height / 2f).roundToInt()
-            }
-            layout(placeable.width, placeable.height) { placeable.place(0, -lift) }
-        },
+        if (centreOnXHeight) modifier.centreOnXHeight(style.fontSize) else modifier,
     ) {
         MonolithMark(
             color = color,

@@ -32,6 +32,8 @@ import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.OutlinedWordButton
 import com.monolith.app.ui.components.glass.SegmentedPicker
 import com.monolith.app.ui.components.glass.GlassButton
+import com.monolith.app.ui.components.TabHeader
+import com.monolith.app.ui.components.TabTitle
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
@@ -219,16 +221,8 @@ fun FriendsScreen(
                     .nestedScroll(pull.nestedScrollConnection),
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(R.string.friends_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f),
-                        )
+                    TabHeader {
+                        TabTitle(stringResource(R.string.friends_title), Modifier.weight(1f))
                         if (group != null) {
                             GroupMenu(
                                 groups = uiState.groups,
@@ -255,7 +249,6 @@ fun FriendsScreen(
                             count = rows.size,
                             scroll = circleScroll,
                             modifier = Modifier
-                                .padding(top = 12.dp)
                                 .onGloballyPositioned { horizonInWindow = it.rectInWindow().bottom },
                         ) { index ->
                             // Your own stone opens its colour. No ripple: the stone isn't a button,
@@ -282,7 +275,7 @@ fun FriendsScreen(
                         Spacer(
                             Modifier
                                 .fillMaxWidth()
-                                .height(if (group != null) CircleHeight else 72.dp)
+                                .height(if (group != null) CircleHeight else 56.dp)
                                 .onGloballyPositioned { horizonInWindow = it.rectInWindow().bottom },
                         )
                     }

@@ -71,6 +71,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.monolith.app.R
 import com.monolith.app.ui.components.MonolithLockup
+import com.monolith.app.ui.components.TabHeader
 import com.monolith.app.ui.components.dottedUnderline
 import com.monolith.app.service.EnforcementStatus
 import com.monolith.app.ui.components.MonolithSnackbarHost
@@ -171,13 +172,7 @@ fun HomeScreen(
         MaterialTheme(MaterialTheme.colorScheme.copy(onBackground = holdInk())) {
             SceneBox(draw = sceneDraw, modifier = Modifier.fillMaxSize().padding(padding)) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 24.dp, end = 12.dp)
-                            .height(64.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    TabHeader(endPadding = 12.dp) {
                         MonolithLockup(
                             text = stringResource(R.string.home_wordmark),
                             style = MonolithBrandStyle,

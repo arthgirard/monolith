@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.sp
 import com.monolith.app.ui.components.HairlineAlpha
 import com.monolith.app.ui.components.MonolithIcons
 import com.monolith.app.ui.components.glass.SegmentedPicker
+import com.monolith.app.ui.components.TabHeader
+import com.monolith.app.ui.components.TabTitle
 import com.monolith.app.ui.components.glass.LocalSceneBackdrop
 import com.monolith.app.ui.components.glass.TabBarReservedHeight
 import com.monolith.app.ui.components.glass.isLockedInTheme
@@ -106,19 +108,14 @@ fun TimeSavedScreen(
                 .onGloballyPositioned { sceneOrigin = it.positionInWindow() }
                 .sceneBackdrop(backdrop),
         ) {
-            Text(
-                stringResource(R.string.time_saved_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
-            )
+            TabHeader { TabTitle(stringResource(R.string.time_saved_title)) }
             val periods = listOf(TimePeriodType.DAY, TimePeriodType.WEEK, TimePeriodType.MONTH, TimePeriodType.YEAR)
             SegmentedPicker(
                 items = periods,
                 selected = uiState.periodType,
                 label = { stringResource(periodLabelRes(it)) },
                 onSelect = viewModel::selectPeriodType,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
