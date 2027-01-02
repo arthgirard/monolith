@@ -172,12 +172,13 @@ fun Modifier.holdToLock(
         }
     }
 
+    // Stopped only by recomposition, never by itself: a press can land between the tick that ends
+    // one hold and the recomposition that would notice, and a loop already gone would not come back.
     val running = state != HoldState.Idle
     LaunchedEffect(running) {
         while (running) {
             withFrameMillis { }
             dispatch(HoldEvent.Tick(SystemClock.uptimeMillis()))
-            if (state == HoldState.Idle) break
         }
     }
 
