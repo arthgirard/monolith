@@ -10,9 +10,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -70,7 +69,7 @@ private val AboveStone = 16.dp
 private val ScaleStart = 24.dp
 private val ScaleEnd = 40.dp
 
-/** How near the stone a touch takes hold of it, instead of calling it over. */
+/** How near the stone a touch takes hold of it. */
 private val Reach = 44.dp
 private val Lift = 4.dp
 
@@ -85,10 +84,16 @@ internal fun xOfHours(hours: Float, start: Float, end: Float): Float = start + h
 internal fun draggedHours(x: Float, grip: Float, start: Float, end: Float): Float =
     hoursAt(x - grip, start, end).coerceIn(LEAST_HOURS, HOURS.toFloat())
 
+/** The hours a tap at [x] asks for, or null beside the scale, where an edge swipe that came to nothing lands. */
+internal fun tappedHours(x: Float, start: Float, end: Float): Float? {
+    val halfStep = (end - start) / HOURS * ScreenTimeSettings.STEP_MINUTES / 60f / 2f
+    return hoursAt(x, start, end).takeIf { x in start..end + halfStep }
+}
+
 /**
  * The limit as a stone on the page's horizon, the time riding above it, the hours marked below.
- * Take hold of the stone and it follows the finger, the limit going by quarter hours; touch
- * elsewhere and it comes over. The coloured line is today so far.
+ * Take hold of the stone and it follows the finger, the limit going by quarter hours; tap the
+ * scale and it comes over. Any other swipe passes it by. The coloured line is today so far.
  */
 @Composable
 fun LimitHorizon(
@@ -155,33 +160,40 @@ fun LimitHorizon(
         Modifier
     } else {
         Modifier
-            // The ends of the scale sit near the edges, where a drag would otherwise be Android's back.
-            .systemGestureExclusion()
             .pointerInput(start, endInset) {
                 val reach = Reach.toPx()
                 awaitEachGesture {
                     val end = size.width - endInset
                     val down = awaitFirstDown()
                     val beside = down.position.x - xOfHours(limitNow / 60f, start, end)
-                    val grip = if (kotlin.math.abs(beside) < reach) beside else 0f
+                    if (kotlin.math.abs(beside) > reach) {
+                        // Away from the stone only a tap on the scale counts: a swipe here is on its way
+                        // somewhere else, Android's back from the edge above all.
+                        val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                        if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                        tappedHours(down.position.x, start, end)?.let {
+                            pick(it)
+                            done()
+                        }
+                        return@awaitEachGesture
+                    }
+                    val before = limitNow
                     held = true
                     try {
                         val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                         if (slop != null) {
                             fun follow(x: Float) {
-                                val hours = draggedHours(x, grip, start, end)
+                                val hours = draggedHours(x, beside, start, end)
                                 dragged = hours
                                 pick(hours)
                             }
                             follow(slop.position.x)
-                            horizontalDrag(slop.id) { change ->
+                            val letGo = horizontalDrag(slop.id) { change ->
                                 change.consume()
                                 follow(change.position.x)
                             }
-                            done()
-                        } else if (grip == 0f && currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
-                            // A tap away from the stone. A page scroll starting here ends up consumed instead.
-                            pick(hoursAt(down.position.x, start, end))
+                            // Taken away by Android (a back swipe begun on the stone): as if never touched.
+                            if (!letGo) move(before)
                             done()
                         }
                     } finally {

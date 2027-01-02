@@ -3,6 +3,7 @@ package com.monolith.app.ui.alerts
 import com.monolith.app.domain.model.RemindAgain
 import com.monolith.app.domain.model.ScreenTimeSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AlertsScreenTest {
@@ -55,6 +56,14 @@ class AlertsScreenTest {
         assertEquals(165, ScreenTimeSettings.snap(hoursAt(at + 30f, 20f, 820f)))
         assertEquals(30, ScreenTimeSettings.snap(hoursAt(-50f, 20f, 820f)))
         assertEquals(240, ScreenTimeSettings.snap(hoursAt(2_000f, 20f, 820f)))
+    }
+
+    @Test fun `a tap counts on the scale, not beside it`() {
+        assertEquals(3f, tappedHours(620f, start = 20f, end = 820f)!!, 0.001f)
+        assertEquals(4f, tappedHours(820f, start = 20f, end = 820f)!!, 0.001f)
+        assertEquals(240, ScreenTimeSettings.snap(tappedHours(840f, start = 20f, end = 820f)!!))
+        assertNull(tappedHours(850f, start = 20f, end = 820f))
+        assertNull(tappedHours(10f, start = 20f, end = 820f))
     }
 
     @Test fun `taken by its edge, the stone doesn't jump under the finger`() {
